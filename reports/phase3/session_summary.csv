@@ -1,0 +1,2 @@
+sessions,multi_user_sessions,single_event_sessions,single_event_session_pct,median_events_per_session,p95_events_per_session,median_duration_seconds,p95_duration_seconds
+9244421,348,3269577,35.3681,2.0,16.0,63.0,1265.0

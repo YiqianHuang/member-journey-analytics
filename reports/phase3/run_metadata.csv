@@ -1,0 +1,2 @@
+source_path,source_size_bytes,source_sha256,source_row_count,source_cache_schema_version,source_cache_loaded_at_utc,source_cache_reused,sample_rule,engine,profile_sql_sha256,profiled_at_utc,profile_sql_seconds
+data/raw/2019-Oct.csv.gz,1741928540,8EBCA1AD741295297368F2CF0315E3F36853A1A11768FB16BABF8C9B83838147,42448764,1,2026-07-23 00:01:21.01061,true,none — full file,DuckDB 1.3.2,9ECFA2C47589B5A06BDE4DCB197DA60353547E1A4A0DB75D0D7A809327C873D1,2026-07-23 00:04:58.542661,98.14268589019775

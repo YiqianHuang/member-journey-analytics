@@ -1,0 +1,2 @@
+users_in_single_user_sessions,users_with_multiple_sessions,users_with_multiple_sessions_pct,median_sessions_per_user,p95_sessions_per_user,median_events_per_user,p95_events_per_user
+3021899,1546642,51.1811,2.0,10.0,4.0,57.0

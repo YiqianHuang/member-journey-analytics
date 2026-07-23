@@ -1,0 +1,2 @@
+source_path,source_size_bytes,source_sha256,row_count,cache_schema_version,loaded_at_utc
+data/raw/2019-Oct.csv.gz,1741928540,8EBCA1AD741295297368F2CF0315E3F36853A1A11768FB16BABF8C9B83838147,42448764,1,2026-07-23 00:01:21.01061

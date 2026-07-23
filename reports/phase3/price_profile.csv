@@ -1,0 +1,5 @@
+event_type,rows_total,null_price_rows,nonpositive_price_rows,min_price,p25_price,median_price,p75_price,p99_price,max_price
+ALL,42448764,0,68673,0.0,65.98,162.93,358.57,1741.34,2574.07
+cart,926516,0,150,0.0,130.48,197.04,394.3,1681.13,2574.04
+purchase,742849,0,0,0.77,87.49,179.84,375.21,1639.82,2574.07
+view,40779399,0,68523,0.0,64.35,161.34,358.31,1741.34,2574.07

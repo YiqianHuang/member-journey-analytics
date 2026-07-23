@@ -1,0 +1,25 @@
+# Raw & large processed data
+data/raw/
+data/processed/
+*.csv.gz
+*.feather
+
+# Ignore large local dumps by default; allow small committed aggregates via explicit add -f if needed
+# Prefer committing only tiny QA fixtures / aggregate extracts under reports/ or data/aggregates/
+*.duckdb
+*.duckdb.wal
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+*.zip

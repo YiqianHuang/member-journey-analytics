@@ -1,0 +1,2 @@
+row_count,user_count,session_count,product_count,category_id_count,category_code_count,brand_count,min_event_time_utc,max_event_time_utc,observed_calendar_days
+42448764,3022290,9244421,166794,624,126,3445,2019-10-01 00:00:00,2019-10-31 23:59:59,31

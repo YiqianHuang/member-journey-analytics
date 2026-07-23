@@ -1,0 +1,7 @@
+check_name,failing_rows,failing_pct
+event_outside_oct_2019,0,0.0
+nonpositive_category_id,0,0.0
+nonpositive_product_id,0,0.0
+nonpositive_user_id,0,0.0
+null_or_blank_session,2,5e-06
+unexpected_event_type,0,0.0

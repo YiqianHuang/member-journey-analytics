@@ -1,0 +1,8 @@
+check_name,eligible_sessions,failing_sessions,failing_pct
+cart_without_strictly_earlier_view,573097,3220,0.5619
+purchase_without_cart_before_any_purchase,629560,339331,53.8997
+purchase_without_cart_before_first_purchase,629560,348910,55.4212
+purchase_without_strictly_earlier_view,629560,1637,0.26
+remove_without_strictly_earlier_cart,0,0,
+tied_first_cart_purchase_timestamp,629560,0,0.0
+tied_first_view_cart_timestamp,573097,1624,0.2834

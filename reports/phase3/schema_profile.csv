@@ -1,0 +1,10 @@
+ordinal_position,column_name,duckdb_type,declared_not_null
+0,event_time,TIMESTAMP,false
+1,event_type,VARCHAR,false
+2,product_id,BIGINT,false
+3,category_id,BIGINT,false
+4,category_code,VARCHAR,false
+5,brand,VARCHAR,false
+6,price,DOUBLE,false
+7,user_id,BIGINT,false
+8,user_session,VARCHAR,false

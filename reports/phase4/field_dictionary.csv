@@ -1,0 +1,10 @@
+ordinal_position,field_name,duckdb_type,null_count,null_pct,operational_meaning,valid_use,limitation
+0,event_time,TIMESTAMP,0,0.0,UTC event timestamp at one-second resolution.,Order events with strict < comparisons.,Events sharing a timestamp have unknown within-second order.
+1,event_type,VARCHAR,0,0.0,Observed event name.,Restrict to the documented event dictionary.,Availability differs by source month.
+2,product_id,BIGINT,0,0.0,Source product identifier.,Identify event-level product context.,Not a stable product dimension supplied with attributes.
+3,category_id,BIGINT,0,0.0,Source category identifier.,Retain source category context.,Hierarchy semantics are not documented in the file.
+4,category_code,VARCHAR,13515609,31.8398,Optional dot-delimited category label.,Use first-view top-level value for Phase 7 segmentation.,Missing values must remain an explicit unknown segment.
+5,brand,VARCHAR,6113008,14.4009,Optional brand label.,Use for descriptive checks only.,Missingness is material; do not silently filter.
+6,price,DOUBLE,0,0.0,Event-level listed price in source currency.,Use first-view price for the locked price-band assignment.,Currency is not supplied; zero prices require sensitivity analysis.
+7,user_id,BIGINT,0,0.0,Source pseudonymous user identifier.,Use for user-level secondary journeys and cohorts.,First observed is not proven new; do not publish raw IDs in replay outputs.
+8,user_session,VARCHAR,2,0.0,Source session UUID.,Primary grain for the ordered funnel.,Two null rows and rare multi-user sessions require isolation.

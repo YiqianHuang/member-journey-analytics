@@ -1,0 +1,51 @@
+replay_type,session_alias,user_alias,display_sequence,timestamp_group,display_position_within_timestamp,event_time_utc,seconds_from_session_start,events_at_same_timestamp,timestamp_order_status,timestamp_tie_note,event_type,product_id,category_id,category_code,brand,price
+exact_duplicate_cart,S-001,U-006,1,1,1,2019-10-21 16:29:17,0,1,unique_second,,view,1004939,2053013555631882655,electronics.smartphone,vivo,141.55
+exact_duplicate_cart,S-001,U-006,2,2,1,2019-10-21 16:36:28,431,1,unique_second,,view,1004779,2053013555631882655,electronics.smartphone,xiaomi,195.37
+exact_duplicate_cart,S-001,U-006,3,3,1,2019-10-21 16:37:37,500,1,unique_second,,view,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,4,4,1,2019-10-21 16:37:54,517,1,unique_second,,cart,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,5,5,1,2019-10-21 16:39:31,614,3,unknown_within_second,true order unknown; view/cart/purchase is a display-only convention,cart,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,6,5,2,2019-10-21 16:39:31,614,3,unknown_within_second,true order unknown; view/cart/purchase is a display-only convention,cart,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,7,5,3,2019-10-21 16:39:31,614,3,unknown_within_second,true order unknown; view/cart/purchase is a display-only convention,cart,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,8,6,1,2019-10-21 16:39:32,615,1,unique_second,,cart,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,9,7,1,2019-10-21 16:39:34,617,1,unique_second,,cart,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+exact_duplicate_cart,S-001,U-006,10,8,1,2019-10-21 16:40:35,678,1,unique_second,,purchase,1004777,2053013555631882655,electronics.smartphone,xiaomi,135.01
+multi_user_session_quality_anomaly,S-002,U-008,1,1,1,2019-10-05 10:00:48,0,1,unique_second,,view,1004750,2053013555631882655,electronics.smartphone,samsung,197.79
+multi_user_session_quality_anomaly,S-002,U-009,2,2,1,2019-10-05 10:00:56,8,1,unique_second,,view,1004750,2053013555631882655,electronics.smartphone,samsung,197.79
+multi_view_browse_only,S-003,U-001,1,1,1,2019-10-08 04:02:14,0,1,unique_second,,view,2200982,2053013560555995845,,canon,1977.27
+multi_view_browse_only,S-003,U-001,2,2,1,2019-10-08 04:04:09,115,1,unique_second,,view,2240038,2053013560555995845,,canon,2557.72
+multi_view_browse_only,S-003,U-001,3,3,1,2019-10-08 04:04:55,161,1,unique_second,,view,2201098,2053013560555995845,,canon,2314.57
+multi_view_browse_only,S-003,U-001,4,4,1,2019-10-08 04:06:13,239,1,unique_second,,view,1005105,2053013555631882655,electronics.smartphone,apple,1415.48
+multi_view_browse_only,S-003,U-001,5,5,1,2019-10-08 04:06:35,261,1,unique_second,,view,1005135,2053013555631882655,electronics.smartphone,apple,1747.79
+multi_view_browse_only,S-003,U-001,6,6,1,2019-10-08 04:07:07,293,1,unique_second,,view,1005112,2053013555631882655,electronics.smartphone,apple,975.57
+ordered_cart_no_purchase_higher_regime,S-004,U-003,1,1,1,2019-10-19 03:46:36,0,1,unique_second,,view,1004144,2053013555631882655,electronics.smartphone,xiaomi,133.53
+ordered_cart_no_purchase_higher_regime,S-004,U-003,2,2,1,2019-10-19 03:46:38,2,1,unique_second,,cart,1004144,2053013555631882655,electronics.smartphone,xiaomi,133.53
+ordered_cart_no_purchase_higher_regime,S-004,U-003,3,3,1,2019-10-19 03:46:45,9,1,unique_second,,view,1004144,2053013555631882655,electronics.smartphone,xiaomi,133.53
+ordered_cart_no_purchase_higher_regime,S-004,U-003,4,4,1,2019-10-19 03:48:06,90,1,unique_second,,view,1004026,2053013555631882655,electronics.smartphone,xiaomi,138.74
+ordered_cart_no_purchase_higher_regime,S-004,U-003,5,5,1,2019-10-19 03:48:28,112,1,unique_second,,view,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,6,6,1,2019-10-19 03:48:38,122,1,unique_second,,view,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,7,7,1,2019-10-19 03:48:49,133,1,unique_second,,view,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,8,8,1,2019-10-19 03:49:45,189,1,unique_second,,view,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,9,9,1,2019-10-19 03:51:04,268,1,unique_second,,view,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,10,10,1,2019-10-19 03:51:14,278,1,unique_second,,cart,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,11,11,1,2019-10-19 03:51:36,300,1,unique_second,,cart,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_higher_regime,S-004,U-003,12,12,1,2019-10-19 03:52:09,333,1,unique_second,,view,1004133,2053013555631882655,electronics.smartphone,xiaomi,141.86
+ordered_cart_no_purchase_lower_regime,S-005,U-004,1,1,1,2019-10-12 05:01:17,0,1,unique_second,,view,1004249,2053013555631882655,electronics.smartphone,apple,766.76
+ordered_cart_no_purchase_lower_regime,S-005,U-004,2,2,1,2019-10-12 05:02:23,66,1,unique_second,,view,1002524,2053013555631882655,electronics.smartphone,apple,513.53
+ordered_cart_no_purchase_lower_regime,S-005,U-004,3,3,1,2019-10-12 05:03:30,133,1,unique_second,,cart,1002524,2053013555631882655,electronics.smartphone,apple,513.53
+ordered_cart_no_purchase_lower_regime,S-005,U-004,4,4,1,2019-10-12 05:03:45,148,1,unique_second,,view,1002524,2053013555631882655,electronics.smartphone,apple,513.53
+ordered_converter,S-006,U-002,1,1,1,2019-10-06 05:34:39,0,1,unique_second,,view,4803977,2053013554658804075,electronics.audio.headphone,samsung,107.71
+ordered_converter,S-006,U-002,2,2,1,2019-10-06 05:34:41,2,1,unique_second,,cart,4803977,2053013554658804075,electronics.audio.headphone,samsung,107.71
+ordered_converter,S-006,U-002,3,3,1,2019-10-06 05:35:15,36,1,unique_second,,purchase,4803977,2053013554658804075,electronics.audio.headphone,samsung,107.71
+purchase_session_without_cart_before_first_purchase,S-007,U-007,1,1,1,2019-10-08 18:55:16,0,1,unique_second,,view,26400393,2053013563651392361,,,50.97
+purchase_session_without_cart_before_first_purchase,S-007,U-007,2,2,1,2019-10-08 18:55:44,28,1,unique_second,,purchase,26400393,2053013563651392361,,,50.97
+purchase_session_without_cart_before_first_purchase,S-007,U-007,3,3,1,2019-10-08 18:56:07,51,1,unique_second,,view,26400393,2053013563651392361,,,50.97
+purchase_session_without_cart_before_first_purchase,S-007,U-007,4,4,1,2019-10-08 18:56:20,64,1,unique_second,,view,26400393,2053013563651392361,,,50.97
+purchase_session_without_cart_before_first_purchase,S-007,U-007,5,5,1,2019-10-08 18:57:03,107,1,unique_second,,view,26403213,2053013563651392361,,,55.34
+purchase_session_without_cart_before_first_purchase,S-007,U-007,6,6,1,2019-10-08 18:57:27,131,1,unique_second,,purchase,26403213,2053013563651392361,,,55.34
+purchase_session_without_cart_before_first_purchase,S-007,U-007,7,7,1,2019-10-08 18:58:03,167,1,unique_second,,view,26403213,2053013563651392361,,,55.34
+purchase_session_without_cart_before_first_purchase,S-007,U-007,8,8,1,2019-10-08 18:58:16,180,1,unique_second,,view,26201192,2053013563693335403,,lucente,90.86
+purchase_session_without_cart_before_first_purchase,S-007,U-007,9,9,1,2019-10-08 18:58:50,214,1,unique_second,,purchase,26201192,2053013563693335403,,lucente,90.86
+purchase_session_without_cart_before_first_purchase,S-007,U-007,10,10,1,2019-10-08 18:59:29,253,1,unique_second,,view,26201192,2053013563693335403,,lucente,90.86
+purchase_session_without_cart_before_first_purchase,S-007,U-007,11,11,1,2019-10-08 18:59:58,282,1,unique_second,,view,5100816,2053013553375346967,,xiaomi,28.73
+tied_first_view_cart_timestamp,S-008,U-005,1,1,1,2019-10-14 09:59:57,0,2,unknown_within_second,true order unknown; view/cart/purchase is a display-only convention,view,1005169,2053013555631882655,electronics.smartphone,samsung,228.11
+tied_first_view_cart_timestamp,S-008,U-005,2,1,2,2019-10-14 09:59:57,0,2,unknown_within_second,true order unknown; view/cart/purchase is a display-only convention,cart,1005169,2053013555631882655,electronics.smartphone,samsung,228.11

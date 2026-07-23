@@ -1,0 +1,9 @@
+replay_type,session_alias,user_alias,session_start_utc,session_end_utc,duration_seconds,event_count,distinct_users,view_events,cart_events,purchase_events,first_view_time,first_ordered_cart_time,first_ordered_purchase_time,example_role
+exact_duplicate_cart,S-001,U-006,2019-10-21 16:29:17,2019-10-21 16:40:35,678,10,1,3,6,1,2019-10-21 16:29:17,2019-10-21 16:37:54,2019-10-21 16:40:35,quality/anomaly example
+multi_user_session_quality_anomaly,S-002,multiple-users,2019-10-05 10:00:48,2019-10-05 10:00:56,8,2,2,2,0,0,2019-10-05 10:00:48,,,quality/anomaly example
+multi_view_browse_only,S-003,U-001,2019-10-08 04:02:14,2019-10-08 04:07:07,293,6,1,6,0,0,2019-10-08 04:02:14,,,journey example
+ordered_cart_no_purchase_higher_regime,S-004,U-003,2019-10-19 03:46:36,2019-10-19 03:52:09,333,12,1,9,3,0,2019-10-19 03:46:36,2019-10-19 03:46:38,,journey example
+ordered_cart_no_purchase_lower_regime,S-005,U-004,2019-10-12 05:01:17,2019-10-12 05:03:45,148,4,1,3,1,0,2019-10-12 05:01:17,2019-10-12 05:03:30,,journey example
+ordered_converter,S-006,U-002,2019-10-06 05:34:39,2019-10-06 05:35:15,36,3,1,1,1,1,2019-10-06 05:34:39,2019-10-06 05:34:41,2019-10-06 05:35:15,journey example
+purchase_session_without_cart_before_first_purchase,S-007,U-007,2019-10-08 18:55:16,2019-10-08 18:59:58,282,11,1,8,0,3,2019-10-08 18:55:16,,,journey example
+tied_first_view_cart_timestamp,S-008,U-005,2019-10-14 09:59:57,2019-10-14 09:59:57,0,2,1,1,1,0,2019-10-14 09:59:57,,,quality/anomaly example

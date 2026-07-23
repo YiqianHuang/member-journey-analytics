@@ -70,7 +70,7 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 
 1. Locked business question (above).
 2. Exactly **three** competing mechanisms, each with metric, eligible population, distinguishing prediction, and support / refute / inconclusive criteria.
-3. Event dictionary + ability to replay representative user/session journeys.
+3. Event dictionary + ability to replay deterministic illustrative user/session journeys.
 4. Analyses: **ordered** funnel + return/cohort (with censoring rules) + ≥1 segmentation cut with unambiguous assignment rules.
 5. PM decision section: what to test, primary metric, guardrails, launch / iterate / kill criteria (paper A/B).
 6. Boundary statement: observational limits, censoring, schema gaps (no checkout-step events).
@@ -127,7 +127,7 @@ CAST(user_id AS BIGINT) % 100 < 10
 
 ---
 
-## 4. Competing mechanisms (draft — revise after data)
+## 4. Competing mechanisms (preregistered in Phase 4 — not yet evaluated)
 
 | ID | Name | Observable claim | Not automatically claiming |
 |---|---|---|---|
@@ -135,15 +135,60 @@ CAST(user_id AS BIGINT) % 100 < 10
 | **M2** | **Cart-to-purchase completion gap** | Among sessions/users with cart, purchase within the defined window is weak | **Checkout UI friction** (no checkout-start, payment, shipping, or inventory events in schema). Checkout friction is only an unverified sub-hypothesis |
 | **M3** | Weak observable return | Low return among the **primary index cohort** (see §5.4) under censoring rules | “Habit failed” as a psychological certainty |
 
-For each mechanism, before calling Supported/Refuted, define:
+Phase 4 locks the following project decision bands. They are **not industry
+benchmarks**, mechanisms may coexist, and `Inconclusive` is valid:
 
-1. Exact metric + eligible population  
-2. Predicted time / segment pattern  
-3. Pattern that **differentiates** it from the other two  
-4. Support / refute / inconclusive criteria  
-5. Remaining observational limitation  
+| Mechanism | Supported | Refuted | Inconclusive |
+|---|---|---|---|
+| M1 | Strict V2C <20% overall and in ≥4/5 regimes; segments covering ≥75% of eligible sessions each <25% | V2C ≥30% overall, ≥25% in ≥4/5 regimes, and ≥25% across ≥75% segment coverage | Otherwise; especially regime/segment reversals or insufficient known-category coverage |
+| M2 | Strict C2P <40% overall, <50% in ≥4/5 regimes, and D1–7 later-session recovery <25% | C2P ≥60% overall with ≥4/5 regimes ≥50%, or recovery-adjusted completion ≥75% | C2P 40–60%, regime disagreement, or incomplete recovery observation |
+| M3 | Purchase-indexed D7 <15% overall and <20% across segments covering ≥75% of eligible users | D7 ≥30% overall and ≥25% across segments covering ≥75% of eligible users | D7 15–30%, divergent segments, small cells, or incomplete follow-up |
 
-`Inconclusive` is a valid outcome. Mechanisms need not be mutually exclusive.
+Full populations, distinguishing predictions, and limitations are registered in
+`reports/phase4/mechanism_preregistration.csv`. Executable formulas and segment
+operations are separately locked in `reports/phase4/metric_preregistration.csv`
+and `reports/phase4/segment_preregistration.csv`. Any post-result change requires
+a new version and explanation; do not retrofit thresholds silently.
+
+### Locked M2 recovery definitions
+
+- One index per user: the user's first valid ordered-cart session, ordered by
+  qualifying-cart timestamp then session ID as deterministic tie-breaker, and
+  restricted to index-cart dates on or before **2019-10-24** for a complete
+  October D7 window.
+- An index abandoner has no qualifying purchase after the cart in the index
+  session. D1–7 recovery requires a purchase in a **different** session on UTC
+  calendar day 1–7; day 0 is excluded.
+- Recovery rate = recovered eligible abandoners / all eligible abandoners.
+- Recovery-adjusted completion = `(eligible index users completing in the index
+  session + eligible index abandoners recovered on D1–7) / all eligible index
+  users`. The states are mutually exclusive, and this user-level denominator is
+  not the full-month session C2P denominator.
+
+### Locked M1/M3 segment breadth rule
+
+M1 assigns `SPLIT_PART(category_code, '.', 1)` from the eligible session's first
+view. M3 applies the same transform to the first view of the session containing
+the user's first-observed purchase. Missing/blank values remain `unknown` and are included.
+Eligible cells require at least 1,000 denominator records and at least 1% of the
+full mechanism denominator. Sort eligible cells by denominator descending and
+include whole cells until cumulative coverage first reaches ≥75%; never split a
+cell. Coverage below 75% is Inconclusive. If `unknown` exceeds 25%, category
+breadth alone cannot decide the mechanism; first-view price-band sensitivity
+must point in the same direction or the result is Inconclusive. Price is a
+secondary sensitivity only (`null` = `unknown`; nonpositive =
+`zero_or_invalid`). Positive prices use `quantile_cont` cut points at 25/50/75%
+from the full eligible mechanism population, computed once and labeled Q1–Q4
+with inclusive upper boundaries. The price-band check uses the same minimum-cell,
+descending-coverage, ≥75% breadth, and mechanism-specific segment thresholds.
+
+### M1/M2 comparative interpretation
+
+Define `stage gap = strict C2P% − strict V2C%`. M1 is dominant only when the gap
+is ≥+15 percentage points overall and positive in ≥4/5 regimes. M2 is dominant
+only when the gap is ≤−15 points overall and negative in ≥4/5 regimes. If both
+meet their own support bands but neither dominance rule passes, report
+**coexisting / no clear dominant mechanism**. M3 may coexist independently.
 
 ---
 
@@ -266,7 +311,7 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
 | Candidate | Predicted time/slices | Evidence checked | Result |
 |---|---|---|---|
 | M1 Upstream intent gap | Broad V→C deterioration | Ordered funnel + segment deltas | Supported / Refuted / Inconclusive |
-| M2 Cart-to-purchase completion gap | Concentrated among cart sessions | Removal rate, delay, revisit, purchase timing | Supported / Refuted / Inconclusive |
+| M2 Cart-to-purchase completion gap | Concentrated among cart sessions | Strict ordered C2P, delay, later-session recovery, purchase timing | Supported / Refuted / Inconclusive |
 | M3 Weak observable return | Low return among eligible index users | Censored D7 return by segment | Supported / Refuted / Inconclusive |
 | Mix shift (optional) | Growth in high-volume low-conversion slices | Mix vs within-segment contribution | Supported / Refuted / Inconclusive |
 
@@ -320,8 +365,27 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
   SHA256, row count, and cache version match the current file. Phase 3 aggregate
   tables are rebuilt on every run and tagged with the profile SQL SHA256.
 
+### Phase 4 event contract and replay — completed 2026-07-22
+
+- Observed event contract: `view`, `cart`, and `purchase` are available;
+  `remove_from_cart` is unavailable and cannot produce a removal rate.
+- Timestamps resolve only to seconds; tied events cannot qualify a strict later
+  step. Purchase rows are item lines, not identified orders.
+- Eight deterministic illustrative replay examples cover clean conversion,
+  browse-only, cart abandonment in lower/higher regimes, a purchase session with
+  no cart before its first purchase, exact duplicate carts, timestamp ties, and a
+  multi-user quality anomaly. The readability filter admits only 2–20 event
+  sessions (3–20 for browse/converter); it is not a representative sample of
+  long journeys.
+- Within a tied second, exports display `view` → `cart` → `purchase` and mark the
+  rows `unknown_within_second`; the displayed order is not ordered evidence.
+- Replay exports use sample-local aliases and contain no raw user/session IDs.
+- M1/M2/M3 support/refute/inconclusive decision bands are frozen in §4 before
+  Phase 5 outcomes. Full artifacts: `docs/phase4_event_dictionary_and_mechanisms.md`,
+  `notebooks/04_event_dictionary_replay.ipynb`, and `reports/phase4/`.
+
 ### Immediate next step
 
-Phase 4: draft the event dictionary, replay representative and anomalous
-sessions, and pre-register M1/M2/M3 support/refute/inconclusive criteria before
-running the ordered funnel.
+Phase 5: calculate the strict ordered session funnel using first view → first
+strictly later cart → first strictly later purchase; report full-month and five-
+regime sensitivity before evaluating M1/M2.

@@ -1,0 +1,6 @@
+regime_id,start_date,end_date,diagnostic_label
+R1,2019-10-01,2019-10-03,observed lower cart-session intensity
+R2,2019-10-04,2019-10-06,observed higher cart-session intensity
+R3,2019-10-07,2019-10-13,observed lower cart-session intensity
+R4,2019-10-14,2019-10-27,observed higher cart-session intensity
+R5,2019-10-28,2019-10-31,observed lower cart-session intensity

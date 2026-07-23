@@ -1,0 +1,9 @@
+replay_type,candidate_sessions
+exact_duplicate_cart,9479
+multi_user_session_quality_anomaly,347
+multi_view_browse_only,3403305
+ordered_cart_no_purchase_higher_regime,193779
+ordered_cart_no_purchase_lower_regime,66446
+ordered_converter,272810
+purchase_session_without_cart_before_first_purchase,329343
+tied_first_view_cart_timestamp,1601

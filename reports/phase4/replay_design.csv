@@ -1,0 +1,6 @@
+design_item,locked_rule
+selection_method,One session per replay type; lowest MD5(user_session) within the fully specified candidate pool.
+illustration_filter,Only sessions with 2-20 events (3-20 for browse/converter) are eligible so replays remain readable.
+representativeness,Illustrative examples only; not a random sample and not evidence about long-session frequency or distribution.
+identifier_handling,"Raw IDs stay in ignored DuckDB tables; exports use sample-local S-### and U-### aliases."
+timestamp_display,"Within a tied second, view/cart/purchase order is a display convention only; true order remains unknown."

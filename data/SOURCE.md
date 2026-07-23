@@ -19,5 +19,6 @@
 | Cache contract | `fact_events_cache_manifest` must match source path, size, SHA256, row count, and cache schema version before reuse |
 | Profile refresh | Complete `phase3` schema rebuilt on every run; `run_metadata` records profile SQL SHA256 |
 | Profile artifacts | `notebooks/03_data_profile.ipynb`; `reports/phase3/` |
+| Event/replay artifacts | `notebooks/04_event_dictionary_replay.ipynb`; `reports/phase4/` |
 
 Raw file is gitignored; do not commit.

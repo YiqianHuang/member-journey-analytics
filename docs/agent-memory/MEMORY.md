@@ -7,32 +7,21 @@ memory if they conflict.
 
 ## Current project and Git baseline
 
-- Date: 2026-07-23
+- Date: 2026-07-24
 - Status: active
-- Source: README.md; git commit a427aa0; explicit user request
-- Review after: 2026-08-15
+- Source: README.md; git commit 1e105a7; merged GitHub PR #1; explicit user decision
+- Review after: 2026-08-31
 
 The repository is `C:\Users\10619\member-journey-analytics`, with private remote
-`YiqianHuang/member-journey-analytics`. The default branch is `main`. At handoff,
-`HEAD`, `origin/main`, and `origin/HEAD` all point to commit `a427aa0`
-(`Complete Phase 4 event replay and mechanism preregistration`), and the
-worktree was clean before this memory file was created. Phase 3 and Phase 4 are
-complete and pushed. Phase 5 has not been formally implemented. Do not commit
-or push future changes unless the user explicitly asks.
+`YiqianHuang/member-journey-analytics`. The default branch is `main`. Commit
+`1e105a7` (`Align diagnostic hypothesis methodology`) was merged through PR #1;
+`origin/main` points to merge commit `ea00d89`. This memory-only follow-up was
+prepared on `codex/align-diagnostic-hypotheses`.
 
-The roadmap remains:
-
-- Phase 5: session composition, the ordered session funnel, and the separate
-  cart-optional VtoP diagnostic. No user-level, cross-session, or journey
-  classification work belongs in Phase 5.
-- Phase 6: purchase-indexed primary D1–7 observable session return
-  (`M-RETURN-D1-7`); cart-indexed D1–7 return reported separately; enforce
-  right-censoring through 2019-10-24.
-- Phase 7: first-view category and price-band segmentation.
-- Phase 8: H1/H2/H3 Consistent / Inconsistent / Indeterminate diagnostic
-  scorecard. The bands are case-study decision rules, not industry benchmarks
-  or causal tests.
-- Phase 9 onward: PM experiment proposal, dashboard/report, portfolio polish.
+Phase 3 and Phase 4 are complete. Phase 5 has not been formally implemented.
+Before new implementation, sync from `origin/main` and verify the branch and
+worktree state. Do not commit, push, or merge future changes unless the user
+explicitly asks.
 
 ## Verified Phase 3 and Phase 4 foundation
 
@@ -107,43 +96,3 @@ is explicitly locked.
 
 Phase 5 stage metrics locate observed progression loss; they do not establish
 causal mechanisms or user intent.
-
-## User-approved Phase 5 scope
-
-- Date: 2026-07-23
-- Status: deprecated
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decisions on 2026-07-23
-- Review after: 2026-07-23
-
-Superseded by “Canonical Phase 5 session-funnel contract.” Do not use this
-entry for implementation or metric interpretation.
-
-## Recommended Phase 5 operational definitions pending final lock
-
-- Date: 2026-07-23
-- Status: deprecated
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decisions on 2026-07-23
-- Review after: 2026-07-23
-
-Superseded by “Canonical Phase 5 session-funnel contract.” Do not use this
-entry for implementation or metric interpretation.
-
-## Phase 5 preflight evidence — not formal results
-
-- Date: 2026-07-23
-- Status: deprecated
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decisions on 2026-07-23
-- Review after: 2026-07-23
-
-Superseded by “Canonical Phase 5 session-funnel contract.” Historical spot
-checks are not formal Phase 5 results and must not control implementation.
-
-## Phase 5 implementation and validation handoff
-
-- Date: 2026-07-23
-- Status: deprecated
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decisions on 2026-07-23
-- Review after: 2026-07-23
-
-Superseded by “Canonical Phase 5 session-funnel contract.” Do not use this
-entry for implementation or metric interpretation.

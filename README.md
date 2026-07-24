@@ -1,6 +1,6 @@
-# Member Journey Analytics
+# E-commerce Journey Diagnostics
 
-Diagnostic portfolio project using **real ecommerce event data**: locate conversion drop-offs, test **competing mechanisms** with confirm / refute / inconclusive criteria, and produce **evidence-bounded** PM recommendations (paper A/B only).
+Diagnostic portfolio project using **real ecommerce event data**: locate observed conversion drop-offs, evaluate **preregistered diagnostic hypotheses** with consistent / inconsistent / indeterminate criteria, and produce **evidence-bounded** PM recommendations (paper A/B only).
 
 **Scope statement (Metric Center):** This project borrows the Metric Center *investigation loop* (detect → hypothesize → slice → validate). It does **not** implement a company-wide metric observability platform. The public dataset has no internal release, experiment, incident, or config logs, so event-calendar attribution is out of scope.
 
@@ -18,8 +18,8 @@ That case is a strong **healthcare + analytics-engineering** flagship: Fabric me
 
 Tooling and end-to-end delivery can dominate the story. What general **Data / Product / Growth Analyst** interviews often probe next is weaker there:
 
-- several **competing mechanisms** for the same drop-off, each with support / refute / inconclusive tests;
-- reconstructing **journey experience**, not only completion KPIs;
+- several **diagnostic hypotheses** for observed drop-off patterns, each with consistent / inconsistent / indeterminate tests;
+- reconstructing **observed session paths**, not only completion KPIs;
 - **primary vs guardrail** metrics and paper experimentation literacy;
 - decision language for a PM (“what to test next”), without claiming guaranteed lift.
 
@@ -36,8 +36,8 @@ A separate product-analytics style take-home (game / live-ops) made that gap con
 
 ### How the two projects sit together in a portfolio
 
-- **Behavioral Health** = domain depth + production-style data platform + statistical caution.  
-- **Member Journey Analytics** = cross-industry product diagnosis + mechanism thinking + decision boundaries.  
+- **Behavioral Health** = domain depth + production-style data platform + statistical caution.
+- **E-commerce Journey Diagnostics** = cross-industry product diagnosis + hypothesis testing + decision boundaries.
 
 Interview talk track: same person, two proofs — “I can ship trustworthy analytics systems” and “I can diagnose user journeys and recommend the next test without overclaiming causality.”
 
@@ -47,9 +47,9 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 
 | # | Lesson | Apply here |
 |---|---|---|
-| 1 | Tools ≠ diagnosis | Lead with problem → mechanisms → evidence → decisions; stack last |
-| 2 | Every claim needs a falsifier | Each mechanism has support / refute / inconclusive criteria |
-| 3 | Same outcome, different experience | Distinguish high-intent abandon vs cold browse using session proxies |
+| 1 | Tools ≠ diagnosis | Lead with problem → hypotheses → evidence → decisions; stack last |
+| 2 | Every claim needs a falsifier | Each diagnostic hypothesis has consistent / inconsistent / indeterminate criteria |
+| 3 | Same outcome, different observed path | Distinguish ordered-cart sessions without purchase from browse-only sessions without inferring motivation |
 | 4 | Primary ≠ retention alone | Funnel-step metrics primary; return as secondary / guardrail |
 | 5 | Correlation ≠ causation | Observational nomination only; A/B is paper design |
 | 6 | Prioritize, don’t enumerate | Ship 2–3 levers; state what you sacrifice |
@@ -62,14 +62,14 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 
 ### Business question (locked)
 
-> In the REES46 multi-category store event log (analysis window), where does conversion fail between view, cart, and purchase; which mechanisms best explain that failure for key segments; and what should we test first?
+> In the REES46 multi-category ecommerce event log, where is observed same-session progression weakest between view, cart, and purchase; which preregistered diagnostic hypotheses are most consistent with the pattern across key segments; and which product or instrumentation hypothesis should be tested next?
 
 **“Multi-category” meaning (locked):** refers to the **dataset / store type** (REES46 multi-category ecommerce), i.e. the full analysis population of sessions in scope after optional user sampling — **not** the subset of sessions that touch more than one product category. Cross-category-within-session may be used later as an optional segment, not as the default denominator.
 
 ### Must ship
 
 1. Locked business question (above).
-2. Exactly **three** competing mechanisms, each with metric, eligible population, distinguishing prediction, and support / refute / inconclusive criteria.
+2. Exactly **three** preregistered diagnostic hypotheses, each with metric, eligible population, distinguishing prediction, and consistent / inconsistent / indeterminate criteria.
 3. Event dictionary + ability to replay deterministic illustrative user/session journeys.
 4. Analyses: **ordered** funnel + return/cohort (with censoring rules) + ≥1 segmentation cut with unambiguous assignment rules.
 5. PM decision section: what to test, primary metric, guardrails, launch / iterate / kill criteria (paper A/B).
@@ -122,35 +122,37 @@ CAST(user_id AS BIGINT) % 100 < 10
 ### Censoring (must state in every return analysis)
 
 - **Left censoring:** First event in the window = *first-observed*, not proven first-ever user. Prefer the label **first-observed user**, not “new user.”
-- **Right censoring:** Index dates near month-end lack a full D7 window. Restrict D7 cohorts to index dates with seven complete follow-up days, or add next-month observation for those users.
+- **Right censoring:** Index dates near month-end lack a complete D1–7 window. Restrict D1–7 cohorts to index dates with seven complete follow-up days, or add next-month observation for those users.
 - Call the metric **observable return**, not proven habit / long-term retention.
 
 ---
 
-## 4. Competing mechanisms (preregistered in Phase 4 — not yet evaluated)
+## 4. Diagnostic hypotheses (preregistered in Phase 4 — not yet evaluated)
 
 | ID | Name | Observable claim | Not automatically claiming |
 |---|---|---|---|
-| **M1** | Upstream intent gap | Weak progression from view to cart in the ordered funnel window | “Users don’t like the product” without segment evidence |
-| **M2** | **Cart-to-purchase completion gap** | Among sessions/users with cart, purchase within the defined window is weak | **Checkout UI friction** (no checkout-start, payment, shipping, or inventory events in schema). Checkout friction is only an unverified sub-hypothesis |
-| **M3** | Weak observable return | Low return among the **primary index cohort** (see §5.4) under censoring rules | “Habit failed” as a psychological certainty |
+| **H1** | View-to-cart progression weakness | Ordered same-session progression from view to cart is weak | User motivation, product dislike, or low intent |
+| **H2** | **Cart-to-purchase progression weakness** | Among VtoC sessions, ordered same-session progression to purchase is weak | **Checkout UI friction** (no checkout-start, payment, shipping, or inventory events in schema). Checkout friction remains an unverified product hypothesis |
+| **H3** | Post-purchase D1–7 observable return weakness | D1–7 observable session return is low among the **primary index cohort** (see §5.4) under censoring rules | Failed habit, loyalty, or long-term retention |
 
 Phase 4 locks the following project decision bands. They are **not industry
-benchmarks**, mechanisms may coexist, and `Inconclusive` is valid:
+benchmarks or causal tests**, diagnostic patterns may coexist, and
+`Indeterminate` is valid. Final reporting must pair these bands with point
+estimates, practical differences, uncertainty, and sensitivity results:
 
-| Mechanism | Supported | Refuted | Inconclusive |
+| Hypothesis | Consistent | Inconsistent | Indeterminate |
 |---|---|---|---|
-| M1 | Strict V2C <20% overall and in ≥4/5 regimes; segments covering ≥75% of eligible sessions each <25% | V2C ≥30% overall, ≥25% in ≥4/5 regimes, and ≥25% across ≥75% segment coverage | Otherwise; especially regime/segment reversals or insufficient known-category coverage |
-| M2 | Strict C2P <40% overall, <50% in ≥4/5 regimes, and D1–7 later-session recovery <25% | C2P ≥60% overall with ≥4/5 regimes ≥50%, or recovery-adjusted completion ≥75% | C2P 40–60%, regime disagreement, or incomplete recovery observation |
-| M3 | Purchase-indexed D7 <15% overall and <20% across segments covering ≥75% of eligible users | D7 ≥30% overall and ≥25% across segments covering ≥75% of eligible users | D7 15–30%, divergent segments, small cells, or incomplete follow-up |
+| H1 | VtoC rate <20% overall and in ≥4/5 regimes; segments covering ≥75% of eligible sessions each <25% | VtoC rate ≥30% overall, ≥25% in ≥4/5 regimes, and ≥25% across ≥75% segment coverage | Otherwise; especially regime/segment reversals or insufficient known-category coverage |
+| H2 | CtoP rate <40% overall, <50% in ≥4/5 regimes, and D1–7 later-session recovery <25% | CtoP rate ≥60% overall with ≥4/5 regimes ≥50%, or recovery-adjusted completion ≥75% | CtoP rate 40–60%, regime disagreement, or incomplete recovery observation |
+| H3 | Purchase-indexed D1–7 return <15% overall and <20% across segments covering ≥75% of eligible users | D1–7 return ≥30% overall and ≥25% across segments covering ≥75% of eligible users | D1–7 return 15–30%, divergent segments, small cells, or incomplete follow-up |
 
 Full populations, distinguishing predictions, and limitations are registered in
-`reports/phase4/mechanism_preregistration.csv`. Executable formulas and segment
+`reports/phase4/diagnostic_hypothesis_preregistration.csv`. Executable formulas and segment
 operations are separately locked in `reports/phase4/metric_preregistration.csv`
 and `reports/phase4/segment_preregistration.csv`. Any post-result change requires
 a new version and explanation; do not retrofit thresholds silently.
 
-### Locked M2 recovery definitions
+### Locked H2 recovery definitions
 
 - One index per user: the user's first valid ordered-cart session, ordered by
   qualifying-cart timestamp then session ID as deterministic tie-breaker, and
@@ -163,51 +165,87 @@ a new version and explanation; do not retrofit thresholds silently.
 - Recovery-adjusted completion = `(eligible index users completing in the index
   session + eligible index abandoners recovered on D1–7) / all eligible index
   users`. The states are mutually exclusive, and this user-level denominator is
-  not the full-month session C2P denominator.
+  not the full-month session CtoP denominator. These user-level recovery
+  metrics are reserved for future Phase 6/8 work and are not part of Phase 5.
 
-### Locked M1/M3 segment breadth rule
+### Locked H1/H3 segment breadth rule
 
-M1 assigns `SPLIT_PART(category_code, '.', 1)` from the eligible session's first
-view. M3 applies the same transform to the first view of the session containing
+H1 assigns `SPLIT_PART(category_code, '.', 1)` from the eligible session's first
+view. H3 applies the same transform to the first view of the session containing
 the user's first-observed purchase. Missing/blank values remain `unknown` and are included.
 Eligible cells require at least 1,000 denominator records and at least 1% of the
-full mechanism denominator. Sort eligible cells by denominator descending and
+full hypothesis denominator. Sort eligible cells by denominator descending and
 include whole cells until cumulative coverage first reaches ≥75%; never split a
-cell. Coverage below 75% is Inconclusive. If `unknown` exceeds 25%, category
-breadth alone cannot decide the mechanism; first-view price-band sensitivity
-must point in the same direction or the result is Inconclusive. Price is a
+cell. Coverage below 75% is Indeterminate. If `unknown` exceeds 25%, category
+breadth alone cannot decide the hypothesis; first-view price-band sensitivity
+must point in the same direction or the result is Indeterminate. Price is a
 secondary sensitivity only (`null` = `unknown`; nonpositive =
 `zero_or_invalid`). Positive prices use `quantile_cont` cut points at 25/50/75%
-from the full eligible mechanism population, computed once and labeled Q1–Q4
+from the full eligible hypothesis population, computed once and labeled Q1–Q4
 with inclusive upper boundaries. The price-band check uses the same minimum-cell,
-descending-coverage, ≥75% breadth, and mechanism-specific segment thresholds.
+descending-coverage, ≥75% breadth, and hypothesis-specific segment thresholds.
 
-### M1/M2 comparative interpretation
+### H1/H2 comparative interpretation
 
-Define `stage gap = strict C2P% − strict V2C%`. M1 is dominant only when the gap
-is ≥+15 percentage points overall and positive in ≥4/5 regimes. M2 is dominant
-only when the gap is ≤−15 points overall and negative in ≥4/5 regimes. If both
-meet their own support bands but neither dominance rule passes, report
-**coexisting / no clear dominant mechanism**. M3 may coexist independently.
+Define `stage gap = CtoP rate − VtoC rate`, in percentage points.
+When the gap is ≥+15 percentage points overall and positive in ≥4/5 regimes,
+View→Cart is the weaker observed conditional transition. When the gap is
+≤−15 points overall and negative in ≥4/5 regimes, Cart→Purchase is the weaker
+observed conditional transition. Otherwise report **no clear conditional-rate
+priority**. Because the two rates have different denominators, final
+prioritization must also report absolute session losses at each stage. H3 is a
+separate post-purchase diagnostic and may coexist with either pattern.
 
 ---
 
 ## 5. Metric / data contract (lock before funnel SQL)
 
-### 5.1 Ordered funnel (must approve before implementation)
+### 5.1 Ordered session funnel
+
+The canonical contract is `docs/PROJECT_HANDOFF.md`; dated amendments are in
+`docs/CHANGELOG.md`.
 
 | Decision | Locked default (change only with explicit note) |
 |---|---|
-| Primary grain | **Session** (`user_session`) for the main funnel; user-level funnel as secondary |
-| Order | Strict time order: first `view` → later `cart` → later `purchase` within the same session for session funnel |
-| Denominator | Step N eligible = reached step N−1 under the order rule |
-| Repeated events | Presence of ≥1 qualifying event at each step (not event counts as funnel steps) |
-| Later-session purchase | Not credited to an earlier session in the **session** funnel; may appear in user-level secondary funnel within analysis window |
+| Primary grain | **Valid session**: non-null `user_session` mapped to exactly one distinct `user_id` |
+| Main stages | `View sessions → VtoC sessions → VtoCtoP sessions` |
+| Order | At least one strict-time `View → Cart → Purchase` subsequence exists within the same session |
+| Intermediate events | Allowed; funnel steps do not need to be adjacent |
+| Repeated events | Allowed; each session contributes at most once to each stage |
+| Timestamp ties | Equal timestamps are not ordered evidence |
+| Later-session purchase | Never credited to an earlier session in Phase 5 |
 | Multiple `purchase` rows | Treat as item lines; session “purchased” = ≥1 purchase event (order ID unknown) |
 | Null / changing session IDs | Drop or isolate null `user_session`; document count |
-| Window | Events within the selected file date range unless multi-month sample is registered |
+| Conversion window | Entire valid session |
+| Product matching | Any-product main sequence; same-product may appear only as a labeled sensitivity |
 
 Checking “session contains view and cart and purchase as a set” is **not** an ordered funnel.
+
+Stage counts and rates:
+
+```text
+View sessions   = valid sessions with at least one view
+VtoC sessions   = valid sessions with at least one view_time < cart_time
+VtoCtoP sessions = valid sessions with at least one
+                   view_time < cart_time < purchase_time
+
+VtoC rate    = VtoC sessions / View sessions
+CtoP rate    = VtoCtoP sessions / VtoC sessions
+VtoCtoP rate = VtoCtoP sessions / View sessions
+```
+
+`VtoP sessions` contain at least one strict-time `View → Purchase` subsequence,
+without requiring cart:
+
+```text
+VtoP rate = VtoP sessions / View sessions
+```
+
+VtoP is displayed separately. It is not a stage in the main three-stage funnel
+and does not introduce journey classification into Phase 5.
+
+These are scoped stage-progression measures, not causal mechanisms or a
+complete customer-journey model.
 
 ### 5.2 Remove-from-cart metric
 
@@ -222,14 +260,15 @@ A session can span many products/categories/prices. Default:
 - **Session price band** = quartile of the **first-view** price (nulls → `unknown` band).
 - Document row counts before/after assignment; never assign segments using post-purchase-only fields for conversion denominators.
 
-### 5.4 D7 / M3 index definition (locked)
+### 5.4 D1–7 / H3 index definition (locked)
 
 | Role | Definition |
 |---|---|
-| **Primary index (M3 + metric `M-RETURN-D7`)** | **First-observed `purchase` date** for the user within the registered analysis files (UTC date of earliest purchase event). Eligible only if +7 calendar days of follow-up data exist after that index date. |
+| **Primary index (H3 + metric `M-RETURN-D1-7`)** | **First-observed `purchase` date** for the user within the registered analysis files (UTC date of earliest purchase event). Eligible only if +7 calendar days of follow-up data exist after that index date. |
 | **Secondary index (report separately, do not mix into primary)** | **First-observed `cart` date** (UTC date of earliest cart event), same +7 follow-up rule. Use to see whether return weakness appears before purchase; label clearly as cart-indexed return. |
 | **Return event** | Any later `user_session` with `event_time` on calendar day 1..7 after index date (day 0 = index date). Tune only with an explicit note if switching to “session on day 7 only.” |
-| **Do not** | Blend purchase-indexed and cart-indexed cohorts into one unlabeled D7 number. |
+| **Metric type** | A custom D1–7 return bracket, not exact Day-7 retention and not on-or-after Day-7 retention. |
+| **Do not** | Blend purchase-indexed and cart-indexed cohorts into one unlabeled D1–7 number. |
 
 ---
 
@@ -239,9 +278,11 @@ Maintain one row per primary/guardrail metric (add rows as metrics are created):
 
 | Metric ID | Name | Business meaning | Formula (num/den/exclusions) | Grain | Source | Time rules | Owner | Version | Dependencies | Limitations |
 |---|---|---|---|---|---|---|---|---|---|---|
-| M-FUNNEL-V2C | View→Cart rate | Upstream intent | sessions with ordered cart / sessions with view | session | fact_events | event_time UTC; analysis window | project | draft | ordered funnel | no intent survey |
-| M-FUNNEL-C2P | Cart→Purchase rate | Completion gap | sessions with ordered purchase / sessions with ordered cart | session | fact_events | same | project | draft | ordered funnel | no checkout steps |
-| M-RETURN-D7 | D7 session return | Short-horizon return after first purchase | users with a session on day 1..7 after **first-observed purchase** / purchase-indexed users with full +7d follow-up | user | session summary | purchase index; §5.4 | project | draft | censoring rules | not habit; cart-indexed D7 is secondary only |
+| M-FUNNEL-VTOC | VtoC rate | View-to-cart progression | VtoC sessions / View sessions | session | fact_events | strict order within one valid session | project | amended | ordered funnel | does not measure motivation or intent |
+| M-FUNNEL-CTOP | CtoP rate | Completion gap | VtoCtoP sessions / VtoC sessions | session | fact_events | strict order within one valid session | project | amended | ordered funnel | no checkout steps |
+| M-FUNNEL-VTOCTOP | VtoCtoP rate | Full-funnel progression | VtoCtoP sessions / View sessions | session | fact_events | strict order within one valid session | project | amended | ordered funnel | no checkout steps or order ID |
+| M-FUNNEL-VTOP | VtoP rate | Cart-optional diagnostic | VtoP sessions / View sessions | session | fact_events | strict View→Purchase order within one valid session | project | amended | separate from main funnel stages | cart not required; not journey classification |
+| M-RETURN-D1-7 | Purchase-indexed D1–7 observable session return | Short-horizon observable return after first purchase | users with a later session on calendar day 1..7 after **first-observed purchase** / purchase-indexed users with complete +7d follow-up | user | session summary | purchase index; §5.4 | project | draft | censoring rules | custom D1–7 bracket, not exact D7 or proven retention; cart-indexed return is secondary only |
 
 ---
 
@@ -253,7 +294,9 @@ data/processed/    # optional parquet (gitignored by default)
 notebooks/         # EDA + diagnosis
 sql/               # ordered funnel, return, segments
 reports/           # screenshots / small exports
-README.md          # single source of truth (this file)
+docs/PROJECT_HANDOFF.md  # highest-priority project contract
+docs/CHANGELOG.md        # dated methodology decisions
+README.md                # project narrative aligned to the contract
 ```
 
 ```
@@ -261,7 +304,7 @@ Raw month CSV
   → clean / types / session QC
   → fact_events, session_summary, user helpers
   → ordered funnel + return + segments
-  → mechanism scorecard (Supported / Refuted / Inconclusive)
+  → diagnostic hypothesis scorecard (Consistent / Inconsistent / Indeterminate)
   → PM recommendations + paper A/B
   → dashboard last
 ```
@@ -291,7 +334,7 @@ Raw month CSV
 5. Implement **ordered** funnel per §5.  
 6. Return/cohort with censoring rules.  
 7. Segments with assignment rules; optional contribution-style comparisons if an anomaly window is studied.  
-8. Mechanism scorecard → Supported / Refuted / Inconclusive.  
+8. Diagnostic hypothesis scorecard → Consistent / Inconsistent / Indeterminate.
 9. Evidence-bounded PM recommendations + paper A/B (eligibility, unit, primary, guardrails, SRM, launch/kill, mixed results).  
 10. Dashboard / report pages.  
 11. Portfolio polish: attribution blurb, screenshots, 90s talk track.
@@ -301,8 +344,8 @@ Raw month CSV
 Specify after Phase 8 evidence: eligibility/exposure, control vs treatment, randomization unit (`user_id`), contamination note (none in historical data), primary formula, guardrails, rough MDE or decision sensitivity, duration assumption, SRM check, launch/iterate/kill, mixed-result interpretation.  
 Frame interventions as **next tests warranted by evidence**, not proven fixes. Example directionality:
 
-- If M2 supported → test reducing cart-to-purchase gap (primary: C2P; guardrails: AOV proxy if available, view→cart).  
-- If M1 supported → test discovery/merchandising for high-view low-cart slices (primary: V2C; guardrail: C2P).
+- If H2 is consistent with the observed pattern → test a specific cart-to-purchase or instrumentation hypothesis (primary: CtoP rate; guardrails: AOV proxy if available, VtoC rate).
+- If H1 is consistent with the observed pattern → test a specific discovery/merchandising hypothesis for high-view low-cart slices (primary: VtoC rate; guardrail: CtoP rate).
 
 ---
 
@@ -310,10 +353,10 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
 
 | Candidate | Predicted time/slices | Evidence checked | Result |
 |---|---|---|---|
-| M1 Upstream intent gap | Broad V→C deterioration | Ordered funnel + segment deltas | Supported / Refuted / Inconclusive |
-| M2 Cart-to-purchase completion gap | Concentrated among cart sessions | Strict ordered C2P, delay, later-session recovery, purchase timing | Supported / Refuted / Inconclusive |
-| M3 Weak observable return | Low return among eligible index users | Censored D7 return by segment | Supported / Refuted / Inconclusive |
-| Mix shift (optional) | Growth in high-volume low-conversion slices | Mix vs within-segment contribution | Supported / Refuted / Inconclusive |
+| H1 View-to-cart progression weakness | Broad V→C deterioration | Ordered funnel + segment deltas | Consistent / Inconsistent / Indeterminate |
+| H2 Cart-to-purchase progression weakness | Concentrated among VtoC sessions | CtoP rate, delay, later-session recovery, purchase timing | Consistent / Inconsistent / Indeterminate |
+| H3 Post-purchase D1–7 observable return weakness | Low return among eligible index users | Censored D1–7 return by segment | Consistent / Inconsistent / Indeterminate |
+| Mix shift (optional) | Growth in high-volume low-conversion slices | Mix vs within-segment contribution | Consistent / Inconsistent / Indeterminate |
 
 ---
 
@@ -322,7 +365,7 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
 | Role family | Use this project for |
 |---|---|
 | Data Analyst | SQL funnel/cohort, segmentation, storytelling |
-| Product / Growth Analyst | Journey diagnosis, mechanisms, paper experiment |
+| Product / Growth Analyst | Journey diagnosis, diagnostic hypotheses, paper experiment |
 | Marketing Analyst | Conversion by category/segment |
 | BI Analyst | Decision-tied dashboard |
 | Healthcare DA | Secondary — keep BH project as domain proof |
@@ -354,7 +397,7 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
   no cart before the first purchase. These are pairwise diagnostics, not the
   Phase 5 funnel; Phase 5 must construct the full qualifying view → cart →
   purchase sequence.
-- October-only D7 cohorts are fully observable only for index dates through
+- October-only D1–7 cohorts are fully observable only for index dates through
   **2019-10-24**. Index dates Oct 25–31 require November data or exclusion.
 - 30,220 excess exact-identical rows were found (0.071192% of all events);
   28,073 are cart rows (3.02995% of cart events). Binary session-presence funnel
@@ -380,12 +423,15 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
 - Within a tied second, exports display `view` → `cart` → `purchase` and mark the
   rows `unknown_within_second`; the displayed order is not ordered evidence.
 - Replay exports use sample-local aliases and contain no raw user/session IDs.
-- M1/M2/M3 support/refute/inconclusive decision bands are frozen in §4 before
-  Phase 5 outcomes. Full artifacts: `docs/phase4_event_dictionary_and_mechanisms.md`,
+- H1/H2/H3 consistent/inconsistent/indeterminate decision bands are frozen in §4
+  before Phase 5 outcomes. Full artifacts: `docs/phase4_event_dictionary_and_hypotheses.md`,
   `notebooks/04_event_dictionary_replay.ipynb`, and `reports/phase4/`.
 
 ### Immediate next step
 
-Phase 5: calculate the strict ordered session funnel using first view → first
-strictly later cart → first strictly later purchase; report full-month and five-
-regime sensitivity before evaluating M1/M2.
+Phase 5: validate the session population, report session composition, and
+calculate the full-month ordered session funnel using the canonical
+`View sessions → VtoC sessions → VtoCtoP sessions` stages plus the separate
+VtoP diagnostic. Do not add user-level, cross-session, or journey-classification
+analysis. Regime reporting waits until one regime anchor is explicitly locked;
+formal H1/H2/H3 classification remains Phase 8.

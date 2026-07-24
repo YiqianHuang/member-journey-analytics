@@ -1,4 +1,4 @@
--- Phase 4: event dictionary, deterministic journey replay, and mechanism preregistration.
+-- Phase 4: event dictionary, deterministic session replay, and diagnostic hypothesis preregistration.
 -- Requires a current Phase 3 run tied to the same fact_events cache manifest.
 
 DROP SCHEMA IF EXISTS phase4 CASCADE;
@@ -17,13 +17,13 @@ CREATE TABLE phase4.event_type_dictionary AS
 WITH definitions AS (
     SELECT * FROM (VALUES
         ('view', 'Product detail or product impression event observed in the source.',
-         'Use as observed exposure and the first eligible step of the ordered funnel.',
+         'Use as observed exposure and as the View sessions event.',
          'Does not prove attention, preference, or unique product discovery.'),
         ('cart', 'Add-to-cart event observed in the source.',
-         'Use as an intent proxy only when it occurs strictly after a qualifying view.',
-         'Does not represent cart state, checkout start, inventory, shipping, or payment.'),
+         'Use as an observed progression event in VtoC sessions only when cart_time is strictly after a prior view_time in the same valid session.',
+         'Does not establish motivation or intent and does not represent cart state, checkout start, inventory, shipping, or payment.'),
         ('purchase', 'Purchased item-line event observed in the source.',
-         'Use session purchased = at least one qualifying purchase event.',
+         'Use in VtoCtoP sessions after a strict View-to-Cart sequence, or in separate VtoP sessions strictly after a view.',
          'No order ID exists; multiple rows are item lines and cannot be counted as orders.'),
         ('remove_from_cart', 'Documented by the provider but absent from the October file.',
          'Mark unavailable for October; do not calculate a removal rate.',
@@ -60,8 +60,8 @@ WITH definitions AS (
         ('category_code', 'Optional dot-delimited category label.', 'Use first-view top-level value for Phase 7 segmentation.', 'Missing values must remain an explicit unknown segment.'),
         ('brand', 'Optional brand label.', 'Use for descriptive checks only.', 'Missingness is material; do not silently filter.'),
         ('price', 'Event-level listed price in source currency.', 'Use first-view price for the locked price-band assignment.', 'Currency is not supplied; zero prices require sensitivity analysis.'),
-        ('user_id', 'Source pseudonymous user identifier.', 'Use for user-level secondary journeys and cohorts.', 'First observed is not proven new; do not publish raw IDs in replay outputs.'),
-        ('user_session', 'Source session UUID.', 'Primary grain for the ordered funnel.', 'Two null rows and rare multi-user sessions require isolation.')
+        ('user_id', 'Source pseudonymous user identifier.', 'Use only for valid-session QA in Phase 5; future user-level work requires a separate specification.', 'First observed is not proven new; do not publish raw IDs in replay outputs.'),
+        ('user_session', 'Source session UUID.', 'Primary and only analytical grain for the Phase 5 ordered funnel.', 'Two null rows and rare multi-user sessions require isolation.')
     ) AS t(field_name, operational_meaning, valid_use, limitation)
 )
 SELECT
@@ -78,6 +78,10 @@ JOIN phase3.schema_profile schema_profile ON definitions.field_name = schema_pro
 JOIN phase3.null_profile null_profile ON definitions.field_name = null_profile.column_name
 ORDER BY schema_profile.ordinal_position;
 
+-- The first-later timestamps below are a deterministic implementation of the
+-- existential hard rule. If any strict View-to-Cart-to-Purchase subsequence
+-- exists in a session, the earliest view, earliest later cart, and earliest
+-- later purchase also form one. These fields do not define journey matching.
 CREATE TABLE phase4.ordered_steps AS
 WITH first_views AS (
     SELECT user_session, first_view_time
@@ -242,7 +246,7 @@ SELECT
     CASE
         WHEN selection.replay_type LIKE '%quality_anomaly%' OR selection.replay_type LIKE 'exact_%'
              OR selection.replay_type LIKE 'tied_%' THEN 'quality/anomaly example'
-        ELSE 'journey example'
+        ELSE 'session replay example'
     END AS example_role
 FROM phase4.replay_selection_internal selection
 JOIN phase4.ordered_steps ordered_steps USING (user_session)
@@ -300,16 +304,26 @@ ORDER BY selection.replay_type, display_sequence;
 
 CREATE TABLE phase4.metric_preregistration AS
 SELECT * FROM (VALUES
-    ('M-FUNNEL-V2C', 'Strict session View-to-Cart rate', 'session',
-     'sessions with first_ordered_cart_time not null / valid single-user sessions with at least one view',
-     'Non-null session ID; exactly one user; first cart must be strictly later than first view.',
-     'Full October window; also calculated separately for all five cart-intensity regimes.',
-     'Binary session presence; exact duplicate event rows do not add funnel steps.'),
-    ('M-FUNNEL-C2P', 'Strict session Cart-to-Purchase rate', 'session',
-     'sessions with first_ordered_purchase_time not null / sessions with first_ordered_cart_time not null',
-     'Valid single-user sessions with a qualifying cart after first view; purchase must be strictly later than that cart.',
-     'Full October window; also calculated separately for all five cart-intensity regimes.',
-     'No checkout steps or order ID; multiple purchase rows are item lines.'),
+    ('M-FUNNEL-VTOC', 'VtoC rate', 'session',
+     'VtoC sessions / View sessions',
+     'Valid sessions with at least one view; VtoC requires at least one strict-time view_time < cart_time subsequence in the same session.',
+     'Full October window. Regime results require a separately locked assignment anchor.',
+     'Count once per session; intermediate and repeated events are allowed; tied timestamps are not ordered evidence.'),
+    ('M-FUNNEL-CTOP', 'CtoP rate', 'session',
+     'VtoCtoP sessions / VtoC sessions',
+     'VtoC sessions; VtoCtoP requires at least one strict-time view_time < cart_time < purchase_time subsequence in the same session.',
+     'Full October window. Regime results require a separately locked assignment anchor.',
+     'No checkout steps or order ID; multiple purchase rows are item lines; count once per session.'),
+    ('M-FUNNEL-VTOCTOP', 'VtoCtoP rate', 'session',
+     'VtoCtoP sessions / View sessions',
+     'Valid sessions with at least one view; numerator requires a strict-time View-to-Cart-to-Purchase subsequence in the same session.',
+     'Full October window. Regime results require a separately locked assignment anchor.',
+     'Main three-stage funnel rate; any-product sequence; same-product may appear only as a labeled sensitivity.'),
+    ('M-FUNNEL-VTOP', 'VtoP rate', 'session',
+     'VtoP sessions / View sessions',
+     'Valid sessions with at least one view; VtoP requires at least one strict-time view_time < purchase_time subsequence; cart is not required.',
+     'Full October window. Regime results require a separately locked assignment anchor.',
+     'Separate cart-optional diagnostic; not a stage in the main funnel and not journey classification.'),
     ('M-CART-RECOVERY-D7', 'D1-7 later-session purchase recovery among cart abandoners', 'user',
      'eligible index abandoner users with a purchase in a different session on calendar day 1-7 / eligible index abandoner users',
      'One index per user via ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY first_ordered_cart_time, user_session); keep rank 1 with cart date <= 2019-10-24. Abandoner means no qualifying purchase after cart in the index session.',
@@ -319,65 +333,65 @@ SELECT * FROM (VALUES
      '(eligible index users completing in the index session + eligible index abandoners recovered on day 1-7) / all eligible index users',
      'Same one-index-per-user population as M-CART-RECOVERY-D7; index session must have qualifying cart date <= 2019-10-24.',
      'Same-session completion and D1-7 recovery are mutually exclusive user states; day-0 different-session purchase is excluded.',
-     'Secondary user-level metric; do not mix its denominator with full-month session C2P.'),
-    ('M-RETURN-D7', 'Purchase-indexed D7 observable return', 'user',
+     'Future Phase 6/8 user-level metric; not part of Phase 5 and do not mix its denominator with full-month session CtoP.'),
+    ('M-RETURN-D1-7', 'Purchase-indexed D1-7 observable session return', 'user',
      'eligible users with any later session on UTC calendar day 1-7 / users indexed on first-observed purchase date',
      'One index per user via earliest purchase timestamp, breaking ties by user_session; index purchase date <= 2019-10-24 and day 0 excluded.',
      'October-only complete follow-up through Oct 31.',
-     'Observable return is not proven habit or causal retention.'),
+     'Future Phase 6/8 user-level metric; not part of Phase 5. This is a custom D1-7 bracket, not exact Day-7 or on-or-after Day-7 retention, and it does not establish habit or loyalty.'),
     ('M-STAGE-GAP-PP', 'Stage-rate difference', 'diagnostic',
-     'strict C2P percentage - strict V2C percentage, in percentage points',
-     'Uses the separately defined V2C and C2P rates; computed overall and in each regime.',
-     'M1-dominant if >= +15pp overall and same sign in at least 4/5 regimes; M2-dominant if <= -15pp with same-sign rule.',
-     'Conditional rates have different denominators; this is a bottleneck diagnostic, not causal decomposition.')
+     'CtoP rate - VtoC rate, in percentage points',
+     'Uses the separately defined VtoC and CtoP rates; computed overall and, only after an anchor is locked, in each regime.',
+     'At >= +15pp overall with a positive gap in at least 4/5 regimes, View-to-Cart is the weaker observed conditional transition; at <= -15pp with a negative gap in at least 4/5 regimes, Cart-to-Purchase is weaker; otherwise there is no clear conditional-rate priority.',
+     'Conditional rates have different denominators; final prioritization must also report absolute session losses. This is not causal decomposition.')
 ) AS t(metric_id, metric_name, grain, formula, eligible_population, time_rule, limitation)
 ORDER BY metric_id;
 
 CREATE TABLE phase4.segment_preregistration AS
 SELECT * FROM (VALUES
-    ('SEG-M1-CATEGORY', 'M1',
+    ('SEG-H1-CATEGORY', 'H1',
      'COALESCE(NULLIF(SPLIT_PART(first_view_category_code, ''.'', 1), ''''), ''unknown'') for each eligible session.',
-     'Eligible sessions in the segment >=1000 and >=1% of the full eligible M1 denominator.',
+     'Eligible sessions in the segment >=1000 and >=1% of the full eligible H1 denominator.',
      'Include unknown. Order eligible segments by denominator descending and include whole segments until cumulative coverage first reaches >=75%; never split a segment.',
-     'If eligible segments cover <75%, result is Inconclusive. If unknown exceeds 25%, category breadth alone cannot support/refute; first-view price-band sensitivity must have the same direction, otherwise Inconclusive.',
-     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive first-view prices use overall eligible-population quantile_cont cut points at 25/50/75%, computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell, descending coverage, >=75% breadth, and M1 per-segment threshold rules.'),
-    ('SEG-M3-CATEGORY', 'M3',
+     'If eligible segments cover <75%, result is Indeterminate. If unknown exceeds 25%, category breadth alone cannot classify H1; first-view price-band sensitivity must have the same direction, otherwise Indeterminate.',
+     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive first-view prices use overall eligible-population quantile_cont cut points at 25/50/75%, computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell, descending coverage, >=75% breadth, and H1 per-segment threshold rules.'),
+    ('SEG-H3-CATEGORY', 'H3',
      'COALESCE(NULLIF(SPLIT_PART(index_session_first_view_category_code, ''.'', 1), ''''), ''unknown'') for the session containing the user''s first-observed purchase.',
-     'Eligible users in the segment >=1000 and >=1% of the full eligible M3 denominator.',
+     'Eligible users in the segment >=1000 and >=1% of the full eligible H3 denominator.',
      'Include unknown. Order eligible segments by denominator descending and include whole segments until cumulative coverage first reaches >=75%; never split a segment.',
-     'If eligible segments cover <75%, result is Inconclusive. If unknown exceeds 25%, category breadth alone cannot support/refute; index-session first-view price-band sensitivity must have the same direction, otherwise Inconclusive.',
-     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive index-session first-view prices use overall eligible-population quantile_cont cut points at 25/50/75%, computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell, descending coverage, >=75% breadth, and M3 per-segment threshold rules.')
-) AS t(segment_rule_id, mechanism_id, assignment_rule, minimum_cell_rule,
+     'If eligible segments cover <75%, result is Indeterminate. If unknown exceeds 25%, category breadth alone cannot classify H3; index-session first-view price-band sensitivity must have the same direction, otherwise Indeterminate.',
+     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive index-session first-view prices use overall eligible-population quantile_cont cut points at 25/50/75%, computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell, descending coverage, >=75% breadth, and H3 per-segment threshold rules.')
+) AS t(segment_rule_id, hypothesis_id, assignment_rule, minimum_cell_rule,
        coverage_accumulation_rule, unknown_handling_rule, secondary_sensitivity_rule)
 ORDER BY segment_rule_id;
 
-CREATE TABLE phase4.mechanism_preregistration AS
+CREATE TABLE phase4.diagnostic_hypothesis_preregistration AS
 SELECT * FROM (VALUES
-    ('M1', 'Upstream intent gap', 'M-FUNNEL-V2C', 'M-STAGE-GAP-PP', 'SEG-M1-CATEGORY',
-     'Valid single-user sessions with a non-null session ID and at least one view; strict cart must occur after the first view.',
-     'Low progression is broad before cart: V2C is weak across cart-intensity regimes and high-volume first-view segments while C2P is not comparably weak.',
-     'Supported if full-month strict V2C <20%, at least 4 of 5 cart-intensity regimes are <20%, and first-view segments covering at least 75% of eligible sessions are <25%.',
-     'Refuted if full-month strict V2C >=30%, at least 4 of 5 regimes are >=25%, and first-view segments covering at least 75% of eligible sessions are >=25%.',
-     'Inconclusive otherwise, or if regime/segment direction reverses materially or unknown-category coverage prevents the 75% check.',
-     'M1-dominant if M-STAGE-GAP-PP >= +15pp overall and is positive in >=4/5 regimes. If M1 and M2 are both Supported but neither dominance rule passes, label coexisting/no clear dominant mechanism.',
-     'Project decision bands, not industry benchmarks; observational telemetry cannot reveal motivation.'),
-    ('M2', 'Cart-to-purchase completion gap', 'M-FUNNEL-C2P', 'M-CART-RECOVERY-D7; M-COMPLETE-ADJ-D7; M-STAGE-GAP-PP', NULL,
-     'Sessions with a qualifying cart strictly after first view; purchase must occur strictly after that qualifying cart.',
-     'High-intent sessions fail after cart across regimes, and only a minority recover with a later purchase in another session.',
-     'Supported if full-month strict C2P <40%, at least 4 of 5 regimes are <50%, and D1-7 later-session purchase recovery among fully observable cart abandoners is <25%.',
-     'Refuted if full-month strict C2P >=60% and at least 4 of 5 regimes are >=50%, or recovery-adjusted completion is >=75%.',
-     'Inconclusive if strict C2P is 40-60%, regimes disagree, or later-session recovery cannot be measured with complete follow-up.',
-     'M2-dominant if M-STAGE-GAP-PP <= -15pp overall and is negative in >=4/5 regimes. If M1 and M2 are both Supported but neither dominance rule passes, label coexisting/no clear dominant mechanism.',
-     'No checkout, payment, shipping, inventory, or order ID fields; support does not prove checkout UI friction.'),
-    ('M3', 'Weak observable return', 'M-RETURN-D7', NULL, 'SEG-M3-CATEGORY',
+    ('H1', 'View-to-cart progression weakness', 'M-FUNNEL-VTOC', 'M-STAGE-GAP-PP', 'SEG-H1-CATEGORY',
+     'Valid sessions with a non-null session ID, exactly one distinct user, and at least one view; VtoC requires a strict later cart in the same session.',
+     'Low progression is broad before cart: VtoC rate is weak across cart-intensity regimes and high-volume first-view segments while CtoP rate is not comparably weak.',
+     'Consistent if full-month VtoC rate <20%, at least 4 of 5 cart-intensity regimes are <20%, and first-view segments covering at least 75% of eligible sessions are <25%.',
+     'Inconsistent if full-month VtoC rate >=30%, at least 4 of 5 regimes are >=25%, and first-view segments covering at least 75% of eligible sessions are >=25%.',
+     'Indeterminate otherwise, or if regime/segment direction reverses materially or unknown-category coverage prevents the 75% check.',
+     'If M-STAGE-GAP-PP >= +15pp overall and is positive in >=4/5 regimes, View-to-Cart is the weaker observed conditional transition. Pair with absolute stage losses.',
+     'Case-study decision bands, not industry benchmarks or causal tests; observational telemetry cannot reveal motivation or intent.'),
+    ('H2', 'Cart-to-purchase progression weakness', 'M-FUNNEL-CTOP', 'M-CART-RECOVERY-D7; M-COMPLETE-ADJ-D7; M-STAGE-GAP-PP', NULL,
+     'VtoC sessions; VtoCtoP requires a purchase strictly after a prior strict View-to-Cart subsequence in the same session.',
+     'Ordered-cart sessions fail to progress to purchase across regimes, and only a minority recover with a later purchase in another session.',
+     'Consistent if full-month CtoP rate <40%, at least 4 of 5 regimes are <50%, and D1-7 later-session purchase recovery among fully observable cart abandoners is <25%.',
+     'Inconsistent if full-month CtoP rate >=60% and at least 4 of 5 regimes are >=50%, or recovery-adjusted completion is >=75%.',
+     'Indeterminate if CtoP rate is 40-60%, regimes disagree, or later-session recovery cannot be measured with complete follow-up.',
+     'If M-STAGE-GAP-PP <= -15pp overall and is negative in >=4/5 regimes, Cart-to-Purchase is the weaker observed conditional transition. Pair with absolute stage losses.',
+     'No checkout, payment, shipping, inventory, or order ID fields; a consistent pattern does not prove checkout UI friction.'),
+    ('H3', 'Post-purchase D1-7 observable return weakness', 'M-RETURN-D1-7', NULL, 'SEG-H3-CATEGORY',
      'Users indexed on first-observed purchase date on or before 2019-10-24; return is any later session on calendar day 1-7.',
      'Return is weak even among completed purchasers and remains weak across high-coverage first-purchase segments.',
-     'Supported if purchase-indexed D7 observable return <15% overall and segments covering at least 75% of eligible users are each <20%.',
-     'Refuted if D7 observable return >=30% overall and segments covering at least 75% of eligible users are each >=25%.',
-     'Inconclusive if overall D7 is 15-30%, segment results diverge, cells are too small, or complete follow-up coverage is insufficient.',
-     'No stage-dominance comparison; M3 may coexist with M1 and/or M2.',
-     'First-observed is not proven new; observable return is not habit or causal retention.' )
-) AS t(mechanism_id, mechanism_name, primary_metric, secondary_metrics, segment_rule_id,
-       eligible_population, distinguishing_prediction, support_rule, refute_rule,
-       inconclusive_rule, comparative_interpretation_rule, limitation)
-ORDER BY mechanism_id;
+     'Consistent if purchase-indexed D1-7 observable session return <15% overall and segments covering at least 75% of eligible users are each <20%.',
+     'Inconsistent if D1-7 observable session return >=30% overall and segments covering at least 75% of eligible users are each >=25%.',
+     'Indeterminate if overall D1-7 return is 15-30%, segment results diverge, cells are too small, or complete follow-up coverage is insufficient.',
+     'No stage-priority comparison; H3 is a separate post-purchase diagnostic and may coexist with H1 and/or H2.',
+     'First-observed is not proven new; this custom D1-7 bracket is not exact Day-7 or on-or-after Day-7 retention and does not establish habit or loyalty.' )
+) AS t(hypothesis_id, hypothesis_name, primary_metric, secondary_metrics, segment_rule_id,
+       eligible_population, distinguishing_prediction, consistent_rule, inconsistent_rule,
+       indeterminate_rule, comparative_interpretation_rule, limitation)
+ORDER BY hypothesis_id;

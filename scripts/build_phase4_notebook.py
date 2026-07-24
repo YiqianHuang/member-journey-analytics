@@ -18,7 +18,7 @@ def markdown(source: str):
 cells = [
     markdown(
         """
-# Phase 4 — Event dictionary, journey replay, and mechanism preregistration
+# Phase 4 — Event dictionary, session replay, and diagnostic hypothesis preregistration
 
 ## tl;dr
 
@@ -27,7 +27,8 @@ October contains three observable event types (`view`, `cart`, `purchase`);
 illustrative session examples cover normal progression, abandonment,
 cross-regime cases, missing cart history, duplicates, timestamp ties, and a
 multi-user quality anomaly. They are not a representative sample.
-M1/M2/M3 decision bands are registered here before Phase 5 outcome calculation.
+H1/H2/H3 diagnostic decision bands are registered here before Phase 5 outcome
+calculation.
 """
     ),
     markdown(
@@ -35,7 +36,7 @@ M1/M2/M3 decision bands are registered here before Phase 5 outcome calculation.
 ## Context & Methods
 
 This notebook turns the Phase 3 quality findings into a safe event contract and
-an inspectable set of user-journey examples. Raw `user_id` and `user_session`
+an inspectable set of session-replay examples. Raw `user_id` and `user_session`
 values never leave the ignored local DuckDB cache; exports use sample-local
 `S-001` / `U-001` aliases that cannot be joined back to the source identifiers.
 
@@ -45,9 +46,14 @@ values never leave the ignored local DuckDB cache; exports use sample-local
 - Strict order uses `<`; events at the same second are not ordered evidence.
 - Repeated purchase rows are item lines, not independently identified orders.
 - Replay candidates are deliberately limited to readable 2-20 event sessions
-  (3-20 for browse/converter examples); they do not describe long journeys.
-- Mechanism thresholds are project decision bands, not industry benchmarks.
-- Phase 4 preregisters rules but does not label any mechanism supported/refuted.
+  (3-20 for browse/converter examples); they do not describe long sessions.
+- Diagnostic thresholds are project decision bands, not industry benchmarks or
+  causal tests.
+- Phase 4 preregisters rules but does not classify any hypothesis before Phase 5.
+- Phase 5 uses `View sessions → VtoC sessions → VtoCtoP sessions`; VtoP is a
+  separate cart-optional diagnostic, not a main-funnel stage.
+- Phase 5 does not include a user-level funnel, cross-session matching, or
+  journey classification.
 """
     ),
     code(
@@ -195,14 +201,18 @@ show_query(con, """
            event_type, product_id, category_code, brand, price
     FROM phase4.session_replay
     ORDER BY replay_type, display_sequence
-""", "De-identified journey replay", limit=160)
+""", "De-identified session replay", limit=160)
 '''
     ),
     code(
         r'''
 show_query(con, "SELECT * FROM phase4.metric_preregistration", "Locked metric definitions")
 show_query(con, "SELECT * FROM phase4.segment_preregistration", "Locked segment operation rules")
-show_query(con, "SELECT * FROM phase4.mechanism_preregistration", "M1/M2/M3 decision rules")
+show_query(
+    con,
+    "SELECT * FROM phase4.diagnostic_hypothesis_preregistration",
+    "H1/H2/H3 diagnostic decision rules",
+)
 '''
     ),
     markdown("### 2. Reconciliation checks"),
@@ -221,12 +231,57 @@ expected_replay_types = {
 selected_types = {row[0] for row in con.execute("SELECT replay_type FROM phase4.replay_summary").fetchall()}
 assert selected_types == expected_replay_types
 assert con.execute("SELECT COUNT(*) FROM phase4.replay_design").fetchone()[0] == 5
-assert con.execute("SELECT COUNT(*) FROM phase4.metric_preregistration").fetchone()[0] == 6
+assert con.execute("SELECT COUNT(*) FROM phase4.metric_preregistration").fetchone()[0] == 8
 assert con.execute("SELECT COUNT(*) FROM phase4.segment_preregistration").fetchone()[0] == 2
-assert con.execute("SELECT COUNT(*) FROM phase4.mechanism_preregistration").fetchone()[0] == 3
+assert con.execute(
+    "SELECT COUNT(*) FROM phase4.diagnostic_hypothesis_preregistration"
+).fetchone()[0] == 3
 assert con.execute("SELECT COUNT(*) FROM phase4.event_type_dictionary").fetchone()[0] == 4
 assert con.execute("SELECT SUM(observed_rows) FROM phase4.event_type_dictionary").fetchone()[0] == manifest[3]
 assert con.execute("SELECT COUNT(*) FROM phase4.replay_candidate_counts WHERE candidate_sessions = 0").fetchone()[0] == 0
+expected_funnel_metrics = {
+    "M-FUNNEL-VTOC",
+    "M-FUNNEL-CTOP",
+    "M-FUNNEL-VTOCTOP",
+    "M-FUNNEL-VTOP",
+}
+actual_funnel_metrics = {
+    row[0]
+    for row in con.execute("""
+        SELECT metric_id
+        FROM phase4.metric_preregistration
+        WHERE metric_id LIKE 'M-FUNNEL-%'
+    """).fetchall()
+}
+assert actual_funnel_metrics == expected_funnel_metrics
+registered_formulas = dict(con.execute("""
+    SELECT metric_name, formula
+    FROM phase4.metric_preregistration
+    WHERE metric_id LIKE 'M-FUNNEL-%'
+""").fetchall())
+assert registered_formulas == {
+    "VtoC rate": "VtoC sessions / View sessions",
+    "CtoP rate": "VtoCtoP sessions / VtoC sessions",
+    "VtoCtoP rate": "VtoCtoP sessions / View sessions",
+    "VtoP rate": "VtoP sessions / View sessions",
+}
+return_metric = con.execute("""
+    SELECT metric_name, formula
+    FROM phase4.metric_preregistration
+    WHERE metric_id = 'M-RETURN-D1-7'
+""").fetchall()
+assert return_metric == [(
+    "Purchase-indexed D1-7 observable session return",
+    "eligible users with any later session on UTC calendar day 1-7 / users indexed on first-observed purchase date",
+)]
+hypothesis_ids = {
+    row[0]
+    for row in con.execute("""
+        SELECT hypothesis_id
+        FROM phase4.diagnostic_hypothesis_preregistration
+    """).fetchall()
+}
+assert hypothesis_ids == {"H1", "H2", "H3"}
 assert con.execute("""
     SELECT COUNT(*) FROM phase4.replay_summary
     WHERE replay_type = 'ordered_converter'
@@ -276,7 +331,8 @@ exports = {
     "session_replay.csv": "SELECT * FROM phase4.session_replay ORDER BY replay_type, display_sequence",
     "metric_preregistration.csv": "SELECT * FROM phase4.metric_preregistration",
     "segment_preregistration.csv": "SELECT * FROM phase4.segment_preregistration",
-    "mechanism_preregistration.csv": "SELECT * FROM phase4.mechanism_preregistration",
+    "diagnostic_hypothesis_preregistration.csv":
+        "SELECT * FROM phase4.diagnostic_hypothesis_preregistration",
     "run_metadata.csv": "SELECT * FROM phase4.run_metadata",
 }
 
@@ -297,9 +353,11 @@ print(f"Exported {len(exports)} files to {EXPORT_DIR.relative_to(ROOT)}")
   within a tie is explicitly a display convention only.
 - Replay examples are deterministic, sample-locally aliased, and illustrative;
   the readability filter excludes long sessions and quality anomalies are not
-  treated as normal journeys.
-- M1/M2/M3 rules, metric formulas, segment coverage, and comparative stage-gap
-  interpretation are frozen before Phase 5 outcomes and allow Inconclusive.
+  treated as normal session examples.
+- H1/H2/H3 rules, metric formulas, segment coverage, and comparative stage-gap
+  interpretation are frozen before Phase 5 outcomes and allow Indeterminate.
+- The active Phase 5 funnel names and formulas match `docs/PROJECT_HANDOFF.md`;
+  journey classification remains deferred.
 - Phase 5 must use the qualifying view → later cart → later purchase chain already
   constructed here, with segment/regime sensitivity and no causal overclaim.
 """

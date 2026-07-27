@@ -1,4 +1,4 @@
-"""Validate the active funnel and diagnostic-hypothesis contracts."""
+"""Validate the active funnel and diagnostic-question contracts."""
 
 from __future__ import annotations
 
@@ -13,14 +13,13 @@ TEXT_TARGETS = [
     ROOT / "README.md",
     ROOT / "docs" / "PROJECT_HANDOFF.md",
     ROOT / "docs" / "phase4_event_dictionary_and_hypotheses.md",
-    ROOT / "docs" / "agent-memory" / "MEMORY.md",
     ROOT / "sql" / "04_event_dictionary_replay.sql",
     ROOT / "scripts" / "build_phase4_notebook.py",
     ROOT / "notebooks" / "04_event_dictionary_replay.ipynb",
     ROOT / "reports" / "phase4" / "event_type_dictionary.csv",
     ROOT / "reports" / "phase4" / "field_dictionary.csv",
     ROOT / "reports" / "phase4" / "metric_preregistration.csv",
-    ROOT / "reports" / "phase4" / "diagnostic_hypothesis_preregistration.csv",
+    ROOT / "reports" / "phase4" / "diagnostic_question_preregistration.csv",
     ROOT / "reports" / "phase4" / "replay_summary.csv",
 ]
 
@@ -47,6 +46,10 @@ FORBIDDEN_ACTIVE_TEXT = [
     "M2-dominant",
     "high-intent sessions",
     "dominant mechanism",
+    "Consistent if",
+    "Inconsistent if",
+    "Indeterminate",
+    "SEG-H3-CATEGORY",
 ]
 
 CANONICAL_FORMULAS = {
@@ -63,6 +66,11 @@ EXPECTED_FUNNEL_IDS = {
     "M-FUNNEL-VTOP",
 }
 
+EXPECTED_LOSS_FORMULAS = {
+    "M-LOSS-VTOC": "View sessions - VtoC sessions",
+    "M-LOSS-CTOP": "VtoC sessions - VtoCtoP sessions",
+}
+
 EXPECTED_RETURN_METRIC = {
     "metric_id": "M-RETURN-D1-7",
     "metric_name": "Purchase-indexed D1-7 observable session return",
@@ -72,65 +80,14 @@ EXPECTED_RETURN_METRIC = {
     ),
 }
 
-EXPECTED_HYPOTHESES = {
+EXPECTED_DIAGNOSTICS = {
     "H1": "View-to-cart progression weakness",
     "H2": "Cart-to-purchase progression weakness",
-    "H3": "Post-purchase D1-7 observable return weakness",
-}
-
-EXPECTED_HYPOTHESIS_RULES = {
-    "H1": {
-        "consistent_rule": (
-            "Consistent if full-month VtoC rate <20%, at least 4 of 5 "
-            "cart-intensity regimes are <20%, and first-view segments covering "
-            "at least 75% of eligible sessions are <25%."
-        ),
-        "inconsistent_rule": (
-            "Inconsistent if full-month VtoC rate >=30%, at least 4 of 5 "
-            "regimes are >=25%, and first-view segments covering at least 75% "
-            "of eligible sessions are >=25%."
-        ),
-        "indeterminate_rule": (
-            "Indeterminate otherwise, or if regime/segment direction reverses "
-            "materially or unknown-category coverage prevents the 75% check."
-        ),
-    },
-    "H2": {
-        "consistent_rule": (
-            "Consistent if full-month CtoP rate <40%, at least 4 of 5 regimes "
-            "are <50%, and D1-7 later-session purchase recovery among fully "
-            "observable cart abandoners is <25%."
-        ),
-        "inconsistent_rule": (
-            "Inconsistent if full-month CtoP rate >=60% and at least 4 of 5 "
-            "regimes are >=50%, or recovery-adjusted completion is >=75%."
-        ),
-        "indeterminate_rule": (
-            "Indeterminate if CtoP rate is 40-60%, regimes disagree, or "
-            "later-session recovery cannot be measured with complete follow-up."
-        ),
-    },
-    "H3": {
-        "consistent_rule": (
-            "Consistent if purchase-indexed D1-7 observable session return "
-            "<15% overall and segments covering at least 75% of eligible users "
-            "are each <20%."
-        ),
-        "inconsistent_rule": (
-            "Inconsistent if D1-7 observable session return >=30% overall and "
-            "segments covering at least 75% of eligible users are each >=25%."
-        ),
-        "indeterminate_rule": (
-            "Indeterminate if overall D1-7 return is 15-30%, segment results "
-            "diverge, cells are too small, or complete follow-up coverage is "
-            "insufficient."
-        ),
-    },
 }
 
 EXPECTED_SEGMENTS = {
     "SEG-H1-CATEGORY": "H1",
-    "SEG-H3-CATEGORY": "H3",
+    "SEG-H2-CATEGORY": "H2",
 }
 
 
@@ -140,6 +97,16 @@ def read_text(path: Path) -> str:
 
 def main() -> int:
     errors: list[str] = []
+
+    retired_registry = (
+        ROOT / "reports" / "phase4"
+        / "diagnostic_hypothesis_preregistration.csv"
+    )
+    if retired_registry.exists():
+        errors.append(
+            "retired diagnostic-hypothesis registry still exists: "
+            f"{retired_registry.relative_to(ROOT)}"
+        )
 
     for path in TEXT_TARGETS:
         if not path.exists():
@@ -189,6 +156,17 @@ def main() -> int:
                 "metric_preregistration formulas differ: "
                 f"expected={CANONICAL_FORMULAS} actual={actual_formulas}"
             )
+        actual_loss_formulas = {
+            row["metric_id"]: row["formula"]
+            for row in registry_rows
+            if row["metric_id"] in EXPECTED_LOSS_FORMULAS
+        }
+        if actual_loss_formulas != EXPECTED_LOSS_FORMULAS:
+            errors.append(
+                "metric_preregistration loss formulas differ: "
+                f"expected={EXPECTED_LOSS_FORMULAS} "
+                f"actual={actual_loss_formulas}"
+            )
         return_rows = [
             row for row in registry_rows
             if row["metric_id"] == EXPECTED_RETURN_METRIC["metric_id"]
@@ -208,26 +186,26 @@ def main() -> int:
                     f"expected={EXPECTED_RETURN_METRIC} actual={actual_return}"
                 )
 
-    hypothesis_path = (
+    diagnostic_path = (
         ROOT / "reports" / "phase4"
-        / "diagnostic_hypothesis_preregistration.csv"
+        / "diagnostic_question_preregistration.csv"
     )
-    if hypothesis_path.exists():
-        with hypothesis_path.open(encoding="utf-8", newline="") as handle:
-            hypothesis_rows = list(csv.DictReader(handle))
-        if hypothesis_rows:
+    if diagnostic_path.exists():
+        with diagnostic_path.open(encoding="utf-8", newline="") as handle:
+            diagnostic_rows = list(csv.DictReader(handle))
+        if diagnostic_rows:
             required_columns = {
-                "hypothesis_id",
-                "hypothesis_name",
-                "consistent_rule",
-                "inconsistent_rule",
-                "indeterminate_rule",
+                "diagnostic_id",
+                "diagnostic_name",
+                "diagnostic_question",
+                "evidence_required",
+                "evidence_strength_rule",
             }
-            actual_columns = set(hypothesis_rows[0])
+            actual_columns = set(diagnostic_rows[0])
             missing_columns = required_columns - actual_columns
             if missing_columns:
                 errors.append(
-                    "diagnostic hypothesis registry is missing columns: "
+                    "diagnostic question registry is missing columns: "
                     f"{sorted(missing_columns)}"
                 )
             retired_columns = {
@@ -236,49 +214,49 @@ def main() -> int:
                 "support_rule",
                 "refute_rule",
                 "inconclusive_rule",
+                "consistent_rule",
+                "inconsistent_rule",
+                "indeterminate_rule",
             } & actual_columns
             if retired_columns:
                 errors.append(
-                    "diagnostic hypothesis registry contains retired columns: "
+                    "diagnostic question registry contains retired columns: "
                     f"{sorted(retired_columns)}"
                 )
-        actual_hypotheses = {
-            row.get("hypothesis_id"): row.get("hypothesis_name")
-            for row in hypothesis_rows
+        actual_diagnostics = {
+            row.get("diagnostic_id"): row.get("diagnostic_name")
+            for row in diagnostic_rows
         }
-        if actual_hypotheses != EXPECTED_HYPOTHESES:
+        if actual_diagnostics != EXPECTED_DIAGNOSTICS:
             errors.append(
-                "diagnostic hypothesis registry differs: "
-                f"expected={EXPECTED_HYPOTHESES} actual={actual_hypotheses}"
+                "diagnostic question registry differs: "
+                f"expected={EXPECTED_DIAGNOSTICS} actual={actual_diagnostics}"
             )
-        actual_rules = {
-            row.get("hypothesis_id"): {
-                rule_name: row.get(rule_name)
-                for rule_name in (
-                    "consistent_rule",
-                    "inconsistent_rule",
-                    "indeterminate_rule",
+        for row in diagnostic_rows:
+            evidence_rule = row.get("evidence_strength_rule", "")
+            for label in ("Robust", "Directional", "Insufficient"):
+                if label not in evidence_rule:
+                    errors.append(
+                        f"{row.get('diagnostic_id')} evidence rule is missing "
+                        f"{label}"
+                    )
+            if "%" in evidence_rule:
+                errors.append(
+                    f"{row.get('diagnostic_id')} evidence rule contains a "
+                    "retired fixed percentage threshold"
                 )
-            }
-            for row in hypothesis_rows
-        }
-        if actual_rules != EXPECTED_HYPOTHESIS_RULES:
-            errors.append(
-                "diagnostic hypothesis numerical bands differ from the locked "
-                "contract"
-            )
 
     segment_path = ROOT / "reports" / "phase4" / "segment_preregistration.csv"
     if segment_path.exists():
         with segment_path.open(encoding="utf-8", newline="") as handle:
             segment_rows = list(csv.DictReader(handle))
         actual_segments = {
-            row.get("segment_rule_id"): row.get("hypothesis_id")
+            row.get("segment_rule_id"): row.get("diagnostic_id")
             for row in segment_rows
         }
         if actual_segments != EXPECTED_SEGMENTS:
             errors.append(
-                "segment hypothesis references differ: "
+                "segment diagnostic references differ: "
                 f"expected={EXPECTED_SEGMENTS} actual={actual_segments}"
             )
 
@@ -301,8 +279,8 @@ def main() -> int:
 
     print(
         "Analysis contract validation passed: funnel formulas, return metric, "
-        "diagnostic hypotheses, segment references, and QA relationships are "
-        "consistent."
+        "absolute-loss metrics, H1/H2 diagnostic questions, segment references, "
+        "and QA relationships are consistent."
     )
     return 0
 

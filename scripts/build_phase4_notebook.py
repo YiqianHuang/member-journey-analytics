@@ -18,7 +18,7 @@ def markdown(source: str):
 cells = [
     markdown(
         """
-# Phase 4 — Event dictionary, session replay, and diagnostic hypothesis preregistration
+# Phase 4 — Event dictionary, session replay, and diagnostic question preregistration
 
 ## tl;dr
 
@@ -27,8 +27,9 @@ October contains three observable event types (`view`, `cart`, `purchase`);
 illustrative session examples cover normal progression, abandonment,
 cross-regime cases, missing cart history, duplicates, timestamp ties, and a
 multi-user quality anomaly. They are not a representative sample.
-H1/H2/H3 diagnostic decision bands are registered here before Phase 5 outcome
-calculation.
+H1/H2 diagnostic questions and their required evidence are registered here
+before Phase 5 outcome calculation. Post-purchase return remains a later,
+separate user-level analysis.
 """
     ),
     markdown(
@@ -47,9 +48,10 @@ values never leave the ignored local DuckDB cache; exports use sample-local
 - Repeated purchase rows are item lines, not independently identified orders.
 - Replay candidates are deliberately limited to readable 2-20 event sessions
   (3-20 for browse/converter examples); they do not describe long sessions.
-- Diagnostic thresholds are project decision bands, not industry benchmarks or
-  causal tests.
-- Phase 4 preregisters rules but does not classify any hypothesis before Phase 5.
+- H1/H2 use absolute losses, rates, uncertainty, transition time, segments, and
+  sensitivities; no fixed conversion-rate threshold determines priority.
+- Phase 4 preregisters diagnostic questions but does not evaluate them before
+  Phase 5.
 - Phase 5 uses `View sessions → VtoC sessions → VtoCtoP sessions`; VtoP is a
   separate cart-optional diagnostic, not a main-funnel stage.
 - Phase 5 does not include a user-level funnel, cross-session matching, or
@@ -210,8 +212,8 @@ show_query(con, "SELECT * FROM phase4.metric_preregistration", "Locked metric de
 show_query(con, "SELECT * FROM phase4.segment_preregistration", "Locked segment operation rules")
 show_query(
     con,
-    "SELECT * FROM phase4.diagnostic_hypothesis_preregistration",
-    "H1/H2/H3 diagnostic decision rules",
+    "SELECT * FROM phase4.diagnostic_question_preregistration",
+    "H1/H2 diagnostic questions and evidence rules",
 )
 '''
     ),
@@ -231,11 +233,11 @@ expected_replay_types = {
 selected_types = {row[0] for row in con.execute("SELECT replay_type FROM phase4.replay_summary").fetchall()}
 assert selected_types == expected_replay_types
 assert con.execute("SELECT COUNT(*) FROM phase4.replay_design").fetchone()[0] == 5
-assert con.execute("SELECT COUNT(*) FROM phase4.metric_preregistration").fetchone()[0] == 8
+assert con.execute("SELECT COUNT(*) FROM phase4.metric_preregistration").fetchone()[0] == 10
 assert con.execute("SELECT COUNT(*) FROM phase4.segment_preregistration").fetchone()[0] == 2
 assert con.execute(
-    "SELECT COUNT(*) FROM phase4.diagnostic_hypothesis_preregistration"
-).fetchone()[0] == 3
+    "SELECT COUNT(*) FROM phase4.diagnostic_question_preregistration"
+).fetchone()[0] == 2
 assert con.execute("SELECT COUNT(*) FROM phase4.event_type_dictionary").fetchone()[0] == 4
 assert con.execute("SELECT SUM(observed_rows) FROM phase4.event_type_dictionary").fetchone()[0] == manifest[3]
 assert con.execute("SELECT COUNT(*) FROM phase4.replay_candidate_counts WHERE candidate_sessions = 0").fetchone()[0] == 0
@@ -274,14 +276,23 @@ assert return_metric == [(
     "Purchase-indexed D1-7 observable session return",
     "eligible users with any later session on UTC calendar day 1-7 / users indexed on first-observed purchase date",
 )]
-hypothesis_ids = {
+loss_metrics = dict(con.execute("""
+    SELECT metric_id, formula
+    FROM phase4.metric_preregistration
+    WHERE metric_id IN ('M-LOSS-VTOC', 'M-LOSS-CTOP')
+""").fetchall())
+assert loss_metrics == {
+    "M-LOSS-VTOC": "View sessions - VtoC sessions",
+    "M-LOSS-CTOP": "VtoC sessions - VtoCtoP sessions",
+}
+diagnostic_ids = {
     row[0]
     for row in con.execute("""
-        SELECT hypothesis_id
-        FROM phase4.diagnostic_hypothesis_preregistration
+        SELECT diagnostic_id
+        FROM phase4.diagnostic_question_preregistration
     """).fetchall()
 }
-assert hypothesis_ids == {"H1", "H2", "H3"}
+assert diagnostic_ids == {"H1", "H2"}
 assert con.execute("""
     SELECT COUNT(*) FROM phase4.replay_summary
     WHERE replay_type = 'ordered_converter'
@@ -308,7 +319,7 @@ tied_display = con.execute("""
 """).fetchall()
 assert tied_display[:2] == [('view', 'unknown_within_second'),
                             ('cart', 'unknown_within_second')]
-print("All dictionary, candidate, ordering, tie-display, de-identification, and preregistration checks passed.")
+print("All dictionary, candidate, ordering, tie-display, de-identification, and diagnostic-question checks passed.")
 '''
     ),
     markdown(
@@ -331,10 +342,14 @@ exports = {
     "session_replay.csv": "SELECT * FROM phase4.session_replay ORDER BY replay_type, display_sequence",
     "metric_preregistration.csv": "SELECT * FROM phase4.metric_preregistration",
     "segment_preregistration.csv": "SELECT * FROM phase4.segment_preregistration",
-    "diagnostic_hypothesis_preregistration.csv":
-        "SELECT * FROM phase4.diagnostic_hypothesis_preregistration",
+    "diagnostic_question_preregistration.csv":
+        "SELECT * FROM phase4.diagnostic_question_preregistration",
     "run_metadata.csv": "SELECT * FROM phase4.run_metadata",
 }
+
+retired_export = EXPORT_DIR / "diagnostic_hypothesis_preregistration.csv"
+if retired_export.exists():
+    retired_export.unlink()
 
 for filename, query in exports.items():
     destination = EXPORT_DIR / filename
@@ -354,8 +369,11 @@ print(f"Exported {len(exports)} files to {EXPORT_DIR.relative_to(ROOT)}")
 - Replay examples are deterministic, sample-locally aliased, and illustrative;
   the readability filter excludes long sessions and quality anomalies are not
   treated as normal session examples.
-- H1/H2/H3 rules, metric formulas, segment coverage, and comparative stage-gap
-  interpretation are frozen before Phase 5 outcomes and allow Indeterminate.
+- H1/H2 questions require rates, absolute losses, uncertainty, transition time,
+  segment coverage, and registered sensitivities. Evidence strength is Robust,
+  Directional, or Insufficient; no fixed percentage band determines priority.
+- Post-purchase D1–7 observable return is deferred to a separate user-level
+  phase and is not scored alongside the Phase 5 funnel.
 - The active Phase 5 funnel names and formulas match `docs/PROJECT_HANDOFF.md`;
   journey classification remains deferred.
 - Phase 5 must use the qualifying view → later cart → later purchase chain already

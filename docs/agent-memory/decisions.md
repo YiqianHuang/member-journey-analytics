@@ -55,9 +55,11 @@ duration profile and locked before inspecting funnel outcomes.
 ## Uncertainty supports practical decision bands
 
 - Date: 2026-07-24
-- Status: active
+- Status: deprecated
 - Source: README.md; docs/phase4_event_dictionary_and_hypotheses.md; explicit user decision on 2026-07-24
 - Review after: 2026-08-31
+
+Superseded by `Phase 5 uses evidence strength without fixed rate bands`.
 
 Every reported rate will include its numerator, denominator, and point estimate.
 Individual conversion proportions will use 95% Wilson intervals when an
@@ -68,6 +70,25 @@ repeated sessions from the same user are not treated as fully independent.
 H1, H2, and H3 classifications remain governed by the preregistered practical
 decision bands. Statistical significance alone must not determine a
 Consistent, Inconsistent, or Indeterminate classification.
+
+## Phase 5 uses evidence strength without fixed rate bands
+
+- Date: 2026-07-27
+- Status: active
+- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decision on 2026-07-27
+- Review after: 2026-08-31
+
+Phase 5 retains H1 and H2 as diagnostic questions but does not classify them
+with fixed conversion-rate thresholds. Each question must be evaluated with
+stage numerators and denominators, point estimates, uncertainty, absolute
+session losses, transition-time distributions, segment coverage, and registered
+sensitivities.
+
+Evidence is summarized as Robust, Directional, or Insufficient according to
+whether the stage-priority ordering survives uncertainty and sensitivity
+checks. Absolute loss is primary because VtoC and CtoP rates use different
+denominators. Post-purchase D1-7 observable return is deferred to a separate
+user-level phase and is not H3 in the active Phase 5 framework.
 
 ## Segment analysis separates preregistered and exploratory findings
 

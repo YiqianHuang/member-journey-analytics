@@ -1,6 +1,9 @@
 # E-commerce Journey Diagnostics
 
-Diagnostic portfolio project using **real ecommerce event data**: locate observed conversion drop-offs, evaluate **preregistered diagnostic hypotheses** with consistent / inconsistent / indeterminate criteria, and produce **evidence-bounded** PM recommendations (paper A/B only).
+Diagnostic portfolio project using **real ecommerce event data**: locate observed
+conversion drop-offs, answer two **preregistered diagnostic questions** with
+rates, absolute losses, uncertainty, and sensitivity checks, and produce
+**evidence-bounded** PM recommendations (paper A/B only).
 
 **Scope statement (Metric Center):** This project borrows the Metric Center *investigation loop* (detect → hypothesize → slice → validate). It does **not** implement a company-wide metric observability platform. The public dataset has no internal release, experiment, incident, or config logs, so event-calendar attribution is out of scope.
 
@@ -18,7 +21,8 @@ That case is a strong **healthcare + analytics-engineering** flagship: Fabric me
 
 Tooling and end-to-end delivery can dominate the story. What general **Data / Product / Growth Analyst** interviews often probe next is weaker there:
 
-- several **diagnostic hypotheses** for observed drop-off patterns, each with consistent / inconsistent / indeterminate tests;
+- focused **diagnostic questions** that compare observed drop-off patterns
+  without inventing unsupported scoring thresholds;
 - reconstructing **observed session paths**, not only completion KPIs;
 - **primary vs guardrail** metrics and paper experimentation literacy;
 - decision language for a PM (“what to test next”), without claiming guaranteed lift.
@@ -48,7 +52,7 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 | # | Lesson | Apply here |
 |---|---|---|
 | 1 | Tools ≠ diagnosis | Lead with problem → hypotheses → evidence → decisions; stack last |
-| 2 | Every claim needs a falsifier | Each diagnostic hypothesis has consistent / inconsistent / indeterminate criteria |
+| 2 | Every claim needs a falsifier | Each diagnostic question states the evidence that would strengthen, weaken, or leave the stage-priority interpretation unresolved |
 | 3 | Same outcome, different observed path | Distinguish ordered-cart sessions without purchase from browse-only sessions without inferring motivation |
 | 4 | Primary ≠ retention alone | Funnel-step metrics primary; return as secondary / guardrail |
 | 5 | Correlation ≠ causation | Observational nomination only; A/B is paper design |
@@ -62,16 +66,24 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 
 ### Business question (locked)
 
-> In the REES46 multi-category ecommerce event log, where is observed same-session progression weakest between view, cart, and purchase; which preregistered diagnostic hypotheses are most consistent with the pattern across key segments; and which product or instrumentation hypothesis should be tested next?
+> In the REES46 multi-category ecommerce event log, where is observed
+> same-session progression weakest between view, cart, and purchase; how stable
+> is that stage-priority interpretation across uncertainty, segments, and
+> sensitivity checks; and which product or instrumentation hypothesis should be
+> tested next?
 
 **“Multi-category” meaning (locked):** refers to the **dataset / store type** (REES46 multi-category ecommerce), i.e. the full analysis population of sessions in scope after optional user sampling — **not** the subset of sessions that touch more than one product category. Cross-category-within-session may be used later as an optional segment, not as the default denominator.
 
 ### Must ship
 
 1. Locked business question (above).
-2. Exactly **three** preregistered diagnostic hypotheses, each with metric, eligible population, distinguishing prediction, and consistent / inconsistent / indeterminate criteria.
+2. Exactly **two** preregistered Phase 5 diagnostic questions, each with a
+   primary rate, absolute session-loss metric, eligible population, required
+   evidence, limitations, and evidence-strength interpretation.
 3. Event dictionary + ability to replay deterministic illustrative user/session journeys.
-4. Analyses: **ordered** funnel + return/cohort (with censoring rules) + ≥1 segmentation cut with unambiguous assignment rules.
+4. Analyses: **ordered** session funnel + absolute stage losses + transition
+   time + ≥1 segmentation cut with unambiguous assignment rules. Post-purchase
+   return/cohort analysis is a later, separate user-level phase.
 5. PM decision section: what to test, primary metric, guardrails, launch / iterate / kill criteria (paper A/B).
 6. Boundary statement: observational limits, censoring, schema gaps (no checkout-step events).
 7. README narrative ~60% diagnosis/decisions, ~40% methods/tools.
@@ -127,74 +139,63 @@ CAST(user_id AS BIGINT) % 100 < 10
 
 ---
 
-## 4. Diagnostic hypotheses (preregistered in Phase 4 — not yet evaluated)
+## 4. Phase 5 diagnostic questions (preregistered, not yet evaluated)
 
-| ID | Name | Observable claim | Not automatically claiming |
+The H1/H2 identifiers are retained for continuity, but they now represent
+diagnostic questions rather than threshold-scored hypotheses.
+
+| ID | Diagnostic question | Primary evidence | Not automatically claiming |
 |---|---|---|---|
-| **H1** | View-to-cart progression weakness | Ordered same-session progression from view to cart is weak | User motivation, product dislike, or low intent |
-| **H2** | **Cart-to-purchase progression weakness** | Among VtoC sessions, ordered same-session progression to purchase is weak | **Checkout UI friction** (no checkout-start, payment, shipping, or inventory events in schema). Checkout friction remains an unverified product hypothesis |
-| **H3** | Post-purchase D1–7 observable return weakness | D1–7 observable session return is low among the **primary index cohort** (see §5.4) under censoring rules | Failed habit, loyalty, or long-term retention |
+| **H1** | Does View→Cart account for the larger observed session loss, with supporting rate evidence stable across registered checks? | VtoC numerator, denominator, rate, 95% Wilson interval, `View sessions − VtoC sessions`, transition time, segments, and sensitivities | User motivation, product dislike, or low intent |
+| **H2** | Does Cart→Purchase account for the larger observed session loss, with supporting rate evidence stable across registered checks? | CtoP numerator, denominator, rate, 95% Wilson interval, `VtoC sessions − VtoCtoP sessions`, transition time, segments, and sensitivities | Checkout UI friction; the schema has no checkout-start, payment, shipping, or inventory events |
 
-Phase 4 locks the following project decision bands. They are **not industry
-benchmarks or causal tests**, diagnostic patterns may coexist, and
-`Indeterminate` is valid. Final reporting must pair these bands with point
-estimates, practical differences, uncertainty, and sensitivity results:
+No fixed conversion-rate threshold determines either answer. The full-month
+result must report:
 
-| Hypothesis | Consistent | Inconsistent | Indeterminate |
-|---|---|---|---|
-| H1 | VtoC rate <20% overall and in ≥4/5 regimes; segments covering ≥75% of eligible sessions each <25% | VtoC rate ≥30% overall, ≥25% in ≥4/5 regimes, and ≥25% across ≥75% segment coverage | Otherwise; especially regime/segment reversals or insufficient known-category coverage |
-| H2 | CtoP rate <40% overall, <50% in ≥4/5 regimes, and D1–7 later-session recovery <25% | CtoP rate ≥60% overall with ≥4/5 regimes ≥50%, or recovery-adjusted completion ≥75% | CtoP rate 40–60%, regime disagreement, or incomplete recovery observation |
-| H3 | Purchase-indexed D1–7 return <15% overall and <20% across segments covering ≥75% of eligible users | D1–7 return ≥30% overall and ≥25% across segments covering ≥75% of eligible users | D1–7 return 15–30%, divergent segments, small cells, or incomplete follow-up |
+- the numerator, denominator, point estimate, and 95% Wilson interval for each rate;
+- the absolute session loss at each stage;
+- median, 75th-percentile, and 90th-percentile transition time;
+- segment coverage, including `unknown`; and
+- registered sensitivity results, including same-product matching and relevant
+  duplicate/session-tail checks. Regime results remain optional until one
+  assignment anchor is locked.
 
-Full populations, distinguishing predictions, and limitations are registered in
-`reports/phase4/diagnostic_hypothesis_preregistration.csv`. Executable formulas and segment
-operations are separately locked in `reports/phase4/metric_preregistration.csv`
-and `reports/phase4/segment_preregistration.csv`. Any post-result change requires
-a new version and explanation; do not retrofit thresholds silently.
+Because VtoC and CtoP use different denominators, their rate difference is
+descriptive context rather than a standalone priority score. Absolute loss is
+the primary stage-priority quantity.
 
-### Locked H2 recovery definitions
+### Evidence-strength interpretation
 
-- One index per user: the user's first valid ordered-cart session, ordered by
-  qualifying-cart timestamp then session ID as deterministic tie-breaker, and
-  restricted to index-cart dates on or before **2019-10-24** for a complete
-  October D7 window.
-- An index abandoner has no qualifying purchase after the cart in the index
-  session. D1–7 recovery requires a purchase in a **different** session on UTC
-  calendar day 1–7; day 0 is excluded.
-- Recovery rate = recovered eligible abandoners / all eligible abandoners.
-- Recovery-adjusted completion = `(eligible index users completing in the index
-  session + eligible index abandoners recovered on D1–7) / all eligible index
-  users`. The states are mutually exclusive, and this user-level denominator is
-  not the full-month session CtoP denominator. These user-level recovery
-  metrics are reserved for future Phase 6/8 work and are not part of Phase 5.
+| Evidence strength | Interpretation |
+|---|---|
+| **Robust** | The overall absolute-loss priority and supporting rate direction remain stable across the registered sensitivity checks, and uncertainty is narrow enough to support the ordering. |
+| **Directional** | The overall result points toward one stage, but uncertainty, segment coverage, or sensitivity results weaken the ordering. |
+| **Insufficient** | The evidence does not support a stable stage ordering or required coverage/quality checks are incomplete. |
 
-### Locked H1/H3 segment breadth rule
+These labels summarize evidence quality; they are not percentage score bands,
+industry benchmarks, or business targets. H1 and H2 may both show material
+losses even when one stage is prioritized for investigation.
 
-H1 assigns `SPLIT_PART(category_code, '.', 1)` from the eligible session's first
-view. H3 applies the same transform to the first view of the session containing
-the user's first-observed purchase. Missing/blank values remain `unknown` and are included.
-Eligible cells require at least 1,000 denominator records and at least 1% of the
-full hypothesis denominator. Sort eligible cells by denominator descending and
-include whole cells until cumulative coverage first reaches ≥75%; never split a
-cell. Coverage below 75% is Indeterminate. If `unknown` exceeds 25%, category
-breadth alone cannot decide the hypothesis; first-view price-band sensitivity
-must point in the same direction or the result is Indeterminate. Price is a
-secondary sensitivity only (`null` = `unknown`; nonpositive =
-`zero_or_invalid`). Positive prices use `quantile_cont` cut points at 25/50/75%
-from the full eligible hypothesis population, computed once and labeled Q1–Q4
-with inclusive upper boundaries. The price-band check uses the same minimum-cell,
-descending-coverage, ≥75% breadth, and hypothesis-specific segment thresholds.
+### Segment breadth operation
 
-### H1/H2 comparative interpretation
+H1 assigns `SPLIT_PART(category_code, '.', 1)` from each View session's first
+view. H2 uses the same entry-assigned category for each VtoC session.
+Missing/blank values remain `unknown` and are included. A category is eligible
+for the primary breadth summary only when it contains at least 1,000 denominator
+records and at least 1% of the relevant full diagnostic denominator. Sort
+eligible categories by denominator descending and include whole categories
+until cumulative coverage first reaches at least 75%; never split a category.
 
-Define `stage gap = CtoP rate − VtoC rate`, in percentage points.
-When the gap is ≥+15 percentage points overall and positive in ≥4/5 regimes,
-View→Cart is the weaker observed conditional transition. When the gap is
-≤−15 points overall and negative in ≥4/5 regimes, Cart→Purchase is the weaker
-observed conditional transition. Otherwise report **no clear conditional-rate
-priority**. Because the two rates have different denominators, final
-prioritization must also report absolute session losses at each stage. H3 is a
-separate post-purchase diagnostic and may coexist with either pattern.
+Coverage below 75% is reported as incomplete evidence rather than converted
+into a rate score. If `unknown` exceeds 25%, disclose the limitation and require
+the first-view price-band sensitivity before describing segment evidence as
+robust. Positive price bands use overall-population `quantile_cont` cut points
+at 25/50/75%, computed once with inclusive upper boundaries.
+
+The complete definitions are registered in
+`reports/phase4/diagnostic_question_preregistration.csv`,
+`reports/phase4/metric_preregistration.csv`, and
+`reports/phase4/segment_preregistration.csv`.
 
 ---
 
@@ -260,11 +261,11 @@ A session can span many products/categories/prices. Default:
 - **Session price band** = quartile of the **first-view** price (nulls → `unknown` band).
 - Document row counts before/after assignment; never assign segments using post-purchase-only fields for conversion denominators.
 
-### 5.4 D1–7 / H3 index definition (locked)
+### 5.4 Future post-purchase D1–7 index definition
 
 | Role | Definition |
 |---|---|
-| **Primary index (H3 + metric `M-RETURN-D1-7`)** | **First-observed `purchase` date** for the user within the registered analysis files (UTC date of earliest purchase event). Eligible only if +7 calendar days of follow-up data exist after that index date. |
+| **Primary index (`M-RETURN-D1-7`)** | **First-observed `purchase` date** for the user within the registered analysis files (UTC date of earliest purchase event). Eligible only if +7 calendar days of follow-up data exist after that index date. |
 | **Secondary index (report separately, do not mix into primary)** | **First-observed `cart` date** (UTC date of earliest cart event), same +7 follow-up rule. Use to see whether return weakness appears before purchase; label clearly as cart-indexed return. |
 | **Return event** | Any later `user_session` with `event_time` on calendar day 1..7 after index date (day 0 = index date). Tune only with an explicit note if switching to “session on day 7 only.” |
 | **Metric type** | A custom D1–7 return bracket, not exact Day-7 retention and not on-or-after Day-7 retention. |
@@ -282,6 +283,8 @@ Maintain one row per primary/guardrail metric (add rows as metrics are created):
 | M-FUNNEL-CTOP | CtoP rate | Completion gap | VtoCtoP sessions / VtoC sessions | session | fact_events | strict order within one valid session | project | amended | ordered funnel | no checkout steps |
 | M-FUNNEL-VTOCTOP | VtoCtoP rate | Full-funnel progression | VtoCtoP sessions / View sessions | session | fact_events | strict order within one valid session | project | amended | ordered funnel | no checkout steps or order ID |
 | M-FUNNEL-VTOP | VtoP rate | Cart-optional diagnostic | VtoP sessions / View sessions | session | fact_events | strict View→Purchase order within one valid session | project | amended | separate from main funnel stages | cart not required; not journey classification |
+| M-LOSS-VTOC | View-stage session loss | Absolute observed loss before qualifying Cart | View sessions − VtoC sessions | session count | ordered funnel | full October primary result | project | amended | View and VtoC stage counts | descriptive loss, not causal attribution |
+| M-LOSS-CTOP | Cart-stage session loss | Absolute observed loss before qualifying Purchase | VtoC sessions − VtoCtoP sessions | session count | ordered funnel | full October primary result | project | amended | VtoC and VtoCtoP stage counts | smaller denominator than M-LOSS-VTOC |
 | M-RETURN-D1-7 | Purchase-indexed D1–7 observable session return | Short-horizon observable return after first purchase | users with a later session on calendar day 1..7 after **first-observed purchase** / purchase-indexed users with complete +7d follow-up | user | session summary | purchase index; §5.4 | project | draft | censoring rules | custom D1–7 bracket, not exact D7 or proven retention; cart-indexed return is secondary only |
 
 ---
@@ -303,8 +306,8 @@ README.md                # project narrative aligned to the contract
 Raw month CSV
   → clean / types / session QC
   → fact_events, session_summary, user helpers
-  → ordered funnel + return + segments
-  → diagnostic hypothesis scorecard (Consistent / Inconsistent / Indeterminate)
+  → ordered funnel + absolute losses + transition time + segments
+  → H1/H2 evidence summary (Robust / Directional / Insufficient)
   → PM recommendations + paper A/B
   → dashboard last
 ```
@@ -332,31 +335,37 @@ Raw month CSV
 3. Profile: schema, dates, nulls, duplicates, event mix, user/session relations, price validity, sequence anomalies.  
 4. Finalize event dictionary; replay a few sessions.  
 5. Implement **ordered** funnel per §5.  
-6. Return/cohort with censoring rules.  
+6. Calculate absolute stage losses, transition-time distributions, and uncertainty.
 7. Segments with assignment rules; optional contribution-style comparisons if an anomaly window is studied.  
-8. Diagnostic hypothesis scorecard → Consistent / Inconsistent / Indeterminate.
+8. H1/H2 evidence summary → Robust / Directional / Insufficient.
 9. Evidence-bounded PM recommendations + paper A/B (eligibility, unit, primary, guardrails, SRM, launch/kill, mixed results).  
 10. Dashboard / report pages.  
-11. Portfolio polish: attribution blurb, screenshots, 90s talk track.
+11. Run post-purchase return/cohort analysis as a separate user-level phase.
+12. Portfolio polish: attribution blurb, screenshots, 90s talk track.
 
 ### Paper A/B (prospective only)
 
 Specify after Phase 8 evidence: eligibility/exposure, control vs treatment, randomization unit (`user_id`), contamination note (none in historical data), primary formula, guardrails, rough MDE or decision sensitivity, duration assumption, SRM check, launch/iterate/kill, mixed-result interpretation.  
 Frame interventions as **next tests warranted by evidence**, not proven fixes. Example directionality:
 
-- If H2 is consistent with the observed pattern → test a specific cart-to-purchase or instrumentation hypothesis (primary: CtoP rate; guardrails: AOV proxy if available, VtoC rate).
-- If H1 is consistent with the observed pattern → test a specific discovery/merchandising hypothesis for high-view low-cart slices (primary: VtoC rate; guardrail: CtoP rate).
+- If evidence robustly or directionally prioritizes H2 → test a specific
+  cart-to-purchase or instrumentation hypothesis (primary: CtoP rate;
+  guardrails: AOV proxy if available, VtoC rate).
+- If evidence robustly or directionally prioritizes H1 → test a specific
+  discovery/merchandising hypothesis for high-view low-cart slices (primary:
+  VtoC rate; guardrail: CtoP rate).
 
 ---
 
 ## 9. Investigation scorecard template
 
-| Candidate | Predicted time/slices | Evidence checked | Result |
+| Diagnostic question | Evidence checked | Evidence strength | Priority implication |
 |---|---|---|---|
-| H1 View-to-cart progression weakness | Broad V→C deterioration | Ordered funnel + segment deltas | Consistent / Inconsistent / Indeterminate |
-| H2 Cart-to-purchase progression weakness | Concentrated among VtoC sessions | CtoP rate, delay, later-session recovery, purchase timing | Consistent / Inconsistent / Indeterminate |
-| H3 Post-purchase D1–7 observable return weakness | Low return among eligible index users | Censored D1–7 return by segment | Consistent / Inconsistent / Indeterminate |
-| Mix shift (optional) | Growth in high-volume low-conversion slices | Mix vs within-segment contribution | Consistent / Inconsistent / Indeterminate |
+| H1 View-to-cart progression weakness | VtoC count/rate/interval, absolute loss, transition time, segments, sensitivities | Robust / Directional / Insufficient | Prioritize View→Cart investigation only when the ordering is supported |
+| H2 Cart-to-purchase progression weakness | CtoP count/rate/interval, absolute loss, transition time, segments, sensitivities | Robust / Directional / Insufficient | Prioritize Cart→Purchase investigation only when the ordering is supported |
+
+Post-purchase D1–7 observable return is reported later as a separate user-level
+analysis and is not scored alongside the Phase 5 session funnel.
 
 ---
 
@@ -423,8 +432,10 @@ Frame interventions as **next tests warranted by evidence**, not proven fixes. E
 - Within a tied second, exports display `view` → `cart` → `purchase` and mark the
   rows `unknown_within_second`; the displayed order is not ordered evidence.
 - Replay exports use sample-local aliases and contain no raw user/session IDs.
-- H1/H2/H3 consistent/inconsistent/indeterminate decision bands are frozen in §4
-  before Phase 5 outcomes. Full artifacts: `docs/phase4_event_dictionary_and_hypotheses.md`,
+- H1/H2 are registered as Phase 5 diagnostic questions. Unsupported fixed
+  percentage bands have been retired before Phase 5 outcomes; H3 has moved to a
+  later, separate post-purchase return phase. Full artifacts:
+  `docs/phase4_event_dictionary_and_hypotheses.md`,
   `notebooks/04_event_dictionary_replay.ipynb`, and `reports/phase4/`.
 
 ### Immediate next step
@@ -434,4 +445,5 @@ calculate the full-month ordered session funnel using the canonical
 `View sessions → VtoC sessions → VtoCtoP sessions` stages plus the separate
 VtoP diagnostic. Do not add user-level, cross-session, or journey-classification
 analysis. Regime reporting waits until one regime anchor is explicitly locked;
-formal H1/H2/H3 classification remains Phase 8.
+Phase 5 concludes with an H1/H2 evidence-strength summary, not a fixed-threshold
+classification.

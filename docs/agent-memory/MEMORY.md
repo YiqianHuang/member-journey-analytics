@@ -7,16 +7,15 @@ memory if they conflict.
 
 ## Current project and Git baseline
 
-- Date: 2026-07-24
+- Date: 2026-07-27
 - Status: active
-- Source: README.md; git commit 1e105a7; merged GitHub PR #1; explicit user decision
+- Source: README.md; git commit 65ca27b; merged GitHub PR #3; explicit user decision
 - Review after: 2026-08-31
 
 The repository is `C:\Users\10619\member-journey-analytics`, with private remote
 `YiqianHuang/member-journey-analytics`. The default branch is `main`. Commit
-`1e105a7` (`Align diagnostic hypothesis methodology`) was merged through PR #1;
-`origin/main` points to merge commit `ea00d89`. This memory-only follow-up was
-prepared on `codex/align-diagnostic-hypotheses`.
+`65ca27b` (`Simplify Phase 5 diagnostic framework`) was merged through PR #3;
+`origin/main` points to merge commit `6df0f24`.
 
 Phase 3 and Phase 4 are complete. Phase 5 has not been formally implemented.
 Before new implementation, sync from `origin/main` and verify the branch and
@@ -25,7 +24,7 @@ explicitly asks.
 
 ## Verified Phase 3 and Phase 4 foundation
 
-- Date: 2026-07-23
+- Date: 2026-07-27
 - Status: active
 - Source: sql/03_profile.sql; notebooks/03_data_profile.ipynb; docs/phase3_data_quality.md; sql/04_event_dictionary_replay.sql; notebooks/04_event_dictionary_replay.ipynb; docs/phase4_event_dictionary_and_hypotheses.md
 - Review after: 2026-08-15
@@ -37,7 +36,7 @@ Source SHA256 is
 The Phase 3 SQL SHA256 recorded by the final Phase 4 run is
 `9ECFA2C47589B5A06BDE4DCB197DA60353547E1A4A0DB75D0D7A809327C873D1`;
 the Phase 4 SQL SHA256 is
-`90617FEA15C415E71846792B649B3E5CD4FF270A8429C7032E02B3408656E466`.
+`BFE5C3E92072619FFEB259E6BFD4240443AA7AD07369E66E216DA69FBC8A63A4`.
 Re-verify hashes from current files and `phase3.run_metadata` /
 `phase4.run_metadata` before building Phase 5.
 
@@ -55,11 +54,13 @@ sample-local aliases and no raw user/session identifiers.
 
 `phase4.ordered_steps` uses first-later timestamps as a deterministic
 implementation of the existential ordered-subsequence rule; it does not define
-journey matching. H1 is view-to-cart progression weakness, H2 is
-cart-to-purchase progression weakness, and H3 is post-purchase D1–7 observable
-session-return weakness. These are preregistered diagnostic hypotheses, not
-causal mechanisms. Segments are evidence for H1/H3, while H3's primary metric
-remains `M-RETURN-D1-7`.
+journey matching. H1 and H2 are diagnostic questions about which same-session
+funnel stage should be investigated first, not causal mechanisms. Phase 5
+evaluates them with stage rates, absolute losses, uncertainty, transition-time
+distributions, segment coverage, and registered sensitivities, then summarizes
+evidence as Robust, Directional, or Insufficient. Post-purchase D1–7 observable
+return is deferred to a future user-level phase and is not H3 in the active
+Phase 5 framework.
 
 ## Canonical Phase 5 session-funnel contract
 

@@ -11,9 +11,10 @@ A weak funnel transition identifies where observed same-session progression is
 weaker. It does not establish user motivation, product dislike, checkout
 friction, loyalty, or another causal mechanism.
 
-Safeguard: describe observational patterns with H1, H2, and H3 classifications,
-state alternative explanations, and present product or instrumentation ideas as
-hypotheses for a future test.
+Safeguard: describe H1 and H2 with evidence strength and stage-priority
+interpretation, state alternative explanations, keep post-purchase return as a
+separate future user-level analysis, and present product or instrumentation
+ideas as hypotheses for a future test.
 
 ## Session and user denominators must not be mixed
 
@@ -137,7 +138,8 @@ Trying several reasonable definitions and publishing only the most favorable
 one would hide assumption dependence and undermine preregistration.
 
 Safeguard: keep the primary contract fixed, change one assumption at a time,
-label every sensitivity, and disclose when the classification changes.
+label every sensitivity, and disclose when the stage-priority interpretation or
+evidence strength changes.
 
 ## Do not publish the internal control repository as the portfolio narrative
 

@@ -120,6 +120,6 @@ because they appear unusual.
 
 Their frequency and population coverage must be profiled first. Any exclusion
 must be justified as a data-quality rule or reported as a sensitivity analysis.
-If excluding such sessions materially changes a hypothesis classification, the
-result must be described as assumption-sensitive and considered for an
-Indeterminate classification.
+If excluding such sessions materially changes the stage-priority interpretation
+or H1/H2 evidence strength, the result must be described as
+assumption-sensitive and must not be labeled Robust.

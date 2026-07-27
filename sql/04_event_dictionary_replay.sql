@@ -324,6 +324,16 @@ SELECT * FROM (VALUES
      'Valid sessions with at least one view; VtoP requires at least one strict-time view_time < purchase_time subsequence; cart is not required.',
      'Full October window. Regime results require a separately locked assignment anchor.',
      'Separate cart-optional diagnostic; not a stage in the main funnel and not journey classification.'),
+    ('M-LOSS-VTOC', 'View-stage session loss', 'session count',
+     'View sessions - VtoC sessions',
+     'View sessions in the full-month primary ordered funnel.',
+     'Full October window; report alongside the VtoC numerator denominator rate and uncertainty.',
+     'Absolute observed loss is descriptive and does not identify motivation intent or product preference.'),
+    ('M-LOSS-CTOP', 'Cart-stage session loss', 'session count',
+     'VtoC sessions - VtoCtoP sessions',
+     'VtoC sessions in the full-month primary ordered funnel.',
+     'Full October window; report alongside the CtoP numerator denominator rate and uncertainty.',
+     'Absolute observed loss is descriptive and does not identify why the session ended; its denominator is smaller than the View-stage population.'),
     ('M-CART-RECOVERY-D7', 'D1-7 later-session purchase recovery among cart abandoners', 'user',
      'eligible index abandoner users with a purchase in a different session on calendar day 1-7 / eligible index abandoner users',
      'One index per user via ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY first_ordered_cart_time, user_session); keep rank 1 with cart date <= 2019-10-24. Abandoner means no qualifying purchase after cart in the index session.',
@@ -342,56 +352,44 @@ SELECT * FROM (VALUES
     ('M-STAGE-GAP-PP', 'Stage-rate difference', 'diagnostic',
      'CtoP rate - VtoC rate, in percentage points',
      'Uses the separately defined VtoC and CtoP rates; computed overall and, only after an anchor is locked, in each regime.',
-     'At >= +15pp overall with a positive gap in at least 4/5 regimes, View-to-Cart is the weaker observed conditional transition; at <= -15pp with a negative gap in at least 4/5 regimes, Cart-to-Purchase is weaker; otherwise there is no clear conditional-rate priority.',
-     'Conditional rates have different denominators; final prioritization must also report absolute session losses. This is not causal decomposition.')
+     'Report the point estimate and uncertainty where useful; use the sign and magnitude as descriptive context and test whether they remain stable across registered sensitivities. No fixed percentage-point threshold determines priority.',
+     'Conditional rates have different denominators; prioritize with absolute session losses and robustness evidence rather than this difference alone. This is not causal decomposition.')
 ) AS t(metric_id, metric_name, grain, formula, eligible_population, time_rule, limitation)
 ORDER BY metric_id;
 
 CREATE TABLE phase4.segment_preregistration AS
 SELECT * FROM (VALUES
     ('SEG-H1-CATEGORY', 'H1',
-     'COALESCE(NULLIF(SPLIT_PART(first_view_category_code, ''.'', 1), ''''), ''unknown'') for each eligible session.',
+     'COALESCE(NULLIF(SPLIT_PART(first_view_category_code, ''.'', 1), ''''), ''unknown'') for each View session.',
      'Eligible sessions in the segment >=1000 and >=1% of the full eligible H1 denominator.',
      'Include unknown. Order eligible segments by denominator descending and include whole segments until cumulative coverage first reaches >=75%; never split a segment.',
-     'If eligible segments cover <75%, result is Indeterminate. If unknown exceeds 25%, category breadth alone cannot classify H1; first-view price-band sensitivity must have the same direction, otherwise Indeterminate.',
-     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive first-view prices use overall eligible-population quantile_cont cut points at 25/50/75%, computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell, descending coverage, >=75% breadth, and H1 per-segment threshold rules.'),
-    ('SEG-H3-CATEGORY', 'H3',
-     'COALESCE(NULLIF(SPLIT_PART(index_session_first_view_category_code, ''.'', 1), ''''), ''unknown'') for the session containing the user''s first-observed purchase.',
-     'Eligible users in the segment >=1000 and >=1% of the full eligible H3 denominator.',
+     'If eligible segments cover <75% report segment evidence as incomplete. If unknown exceeds 25% disclose the limitation and require first-view price-band sensitivity before describing segment evidence as robust.',
+     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive first-view prices use overall eligible-population quantile_cont cut points at 25/50/75% computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell descending-coverage and >=75% breadth rules.'),
+    ('SEG-H2-CATEGORY', 'H2',
+     'COALESCE(NULLIF(SPLIT_PART(first_view_category_code, ''.'', 1), ''''), ''unknown'') for each VtoC session.',
+     'Eligible sessions in the segment >=1000 and >=1% of the full eligible H2 denominator.',
      'Include unknown. Order eligible segments by denominator descending and include whole segments until cumulative coverage first reaches >=75%; never split a segment.',
-     'If eligible segments cover <75%, result is Indeterminate. If unknown exceeds 25%, category breadth alone cannot classify H3; index-session first-view price-band sensitivity must have the same direction, otherwise Indeterminate.',
-     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive index-session first-view prices use overall eligible-population quantile_cont cut points at 25/50/75%, computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell, descending coverage, >=75% breadth, and H3 per-segment threshold rules.')
-) AS t(segment_rule_id, hypothesis_id, assignment_rule, minimum_cell_rule,
+     'If eligible segments cover <75% report segment evidence as incomplete. If unknown exceeds 25% disclose the limitation and require first-view price-band sensitivity before describing segment evidence as robust.',
+     'Price is secondary only: null=unknown; <=0=zero_or_invalid; positive first-view prices use overall eligible-population quantile_cont cut points at 25/50/75% computed once and labeled Q1-Q4 with <= upper boundaries. Apply the same minimum-cell descending-coverage and >=75% breadth rules.')
+) AS t(segment_rule_id, diagnostic_id, assignment_rule, minimum_cell_rule,
        coverage_accumulation_rule, unknown_handling_rule, secondary_sensitivity_rule)
 ORDER BY segment_rule_id;
 
-CREATE TABLE phase4.diagnostic_hypothesis_preregistration AS
+CREATE TABLE phase4.diagnostic_question_preregistration AS
 SELECT * FROM (VALUES
-    ('H1', 'View-to-cart progression weakness', 'M-FUNNEL-VTOC', 'M-STAGE-GAP-PP', 'SEG-H1-CATEGORY',
+    ('H1', 'View-to-cart progression weakness', 'M-FUNNEL-VTOC', 'M-LOSS-VTOC; M-STAGE-GAP-PP', 'SEG-H1-CATEGORY',
      'Valid sessions with a non-null session ID, exactly one distinct user, and at least one view; VtoC requires a strict later cart in the same session.',
-     'Low progression is broad before cart: VtoC rate is weak across cart-intensity regimes and high-volume first-view segments while CtoP rate is not comparably weak.',
-     'Consistent if full-month VtoC rate <20%, at least 4 of 5 cart-intensity regimes are <20%, and first-view segments covering at least 75% of eligible sessions are <25%.',
-     'Inconsistent if full-month VtoC rate >=30%, at least 4 of 5 regimes are >=25%, and first-view segments covering at least 75% of eligible sessions are >=25%.',
-     'Indeterminate otherwise, or if regime/segment direction reverses materially or unknown-category coverage prevents the 75% check.',
-     'If M-STAGE-GAP-PP >= +15pp overall and is positive in >=4/5 regimes, View-to-Cart is the weaker observed conditional transition. Pair with absolute stage losses.',
-     'Case-study decision bands, not industry benchmarks or causal tests; observational telemetry cannot reveal motivation or intent.'),
-    ('H2', 'Cart-to-purchase progression weakness', 'M-FUNNEL-CTOP', 'M-CART-RECOVERY-D7; M-COMPLETE-ADJ-D7; M-STAGE-GAP-PP', NULL,
+     'Does View-to-Cart account for the larger observed session loss with supporting rate evidence stable across registered checks?',
+     'Report the VtoC numerator, denominator, point estimate, 95% Wilson interval, absolute View-stage session loss, transition-time quantiles, segment coverage, and registered sensitivity results.',
+     'Robust when the overall absolute-loss priority and supporting rate direction remain stable across registered sensitivity checks and uncertainty is narrow enough to support the ordering; Directional when the overall result points toward this stage but uncertainty, segment coverage, or sensitivity results weaken the ordering; Insufficient when no stable ordering is supported or required checks are incomplete.',
+     'Observed telemetry cannot establish motivation product dislike or intent; VtoC and CtoP rates have different denominators.'),
+    ('H2', 'Cart-to-purchase progression weakness', 'M-FUNNEL-CTOP', 'M-LOSS-CTOP; M-STAGE-GAP-PP', 'SEG-H2-CATEGORY',
      'VtoC sessions; VtoCtoP requires a purchase strictly after a prior strict View-to-Cart subsequence in the same session.',
-     'Ordered-cart sessions fail to progress to purchase across regimes, and only a minority recover with a later purchase in another session.',
-     'Consistent if full-month CtoP rate <40%, at least 4 of 5 regimes are <50%, and D1-7 later-session purchase recovery among fully observable cart abandoners is <25%.',
-     'Inconsistent if full-month CtoP rate >=60% and at least 4 of 5 regimes are >=50%, or recovery-adjusted completion is >=75%.',
-     'Indeterminate if CtoP rate is 40-60%, regimes disagree, or later-session recovery cannot be measured with complete follow-up.',
-     'If M-STAGE-GAP-PP <= -15pp overall and is negative in >=4/5 regimes, Cart-to-Purchase is the weaker observed conditional transition. Pair with absolute stage losses.',
-     'No checkout, payment, shipping, inventory, or order ID fields; a consistent pattern does not prove checkout UI friction.'),
-    ('H3', 'Post-purchase D1-7 observable return weakness', 'M-RETURN-D1-7', NULL, 'SEG-H3-CATEGORY',
-     'Users indexed on first-observed purchase date on or before 2019-10-24; return is any later session on calendar day 1-7.',
-     'Return is weak even among completed purchasers and remains weak across high-coverage first-purchase segments.',
-     'Consistent if purchase-indexed D1-7 observable session return <15% overall and segments covering at least 75% of eligible users are each <20%.',
-     'Inconsistent if D1-7 observable session return >=30% overall and segments covering at least 75% of eligible users are each >=25%.',
-     'Indeterminate if overall D1-7 return is 15-30%, segment results diverge, cells are too small, or complete follow-up coverage is insufficient.',
-     'No stage-priority comparison; H3 is a separate post-purchase diagnostic and may coexist with H1 and/or H2.',
-     'First-observed is not proven new; this custom D1-7 bracket is not exact Day-7 or on-or-after Day-7 retention and does not establish habit or loyalty.' )
-) AS t(hypothesis_id, hypothesis_name, primary_metric, secondary_metrics, segment_rule_id,
-       eligible_population, distinguishing_prediction, consistent_rule, inconsistent_rule,
-       indeterminate_rule, comparative_interpretation_rule, limitation)
-ORDER BY hypothesis_id;
+     'Does Cart-to-Purchase account for the larger observed session loss with supporting rate evidence stable across registered checks?',
+     'Report the CtoP numerator, denominator, point estimate, 95% Wilson interval, absolute Cart-stage session loss, transition-time quantiles, segment coverage, and registered sensitivity results.',
+     'Robust when the overall absolute-loss priority and supporting rate direction remain stable across registered sensitivity checks and uncertainty is narrow enough to support the ordering; Directional when the overall result points toward this stage but uncertainty, segment coverage, or sensitivity results weaken the ordering; Insufficient when no stable ordering is supported or required checks are incomplete.',
+     'No checkout payment shipping inventory or order ID fields are available; the evidence cannot establish checkout UI friction; VtoC and CtoP rates have different denominators.')
+) AS t(diagnostic_id, diagnostic_name, primary_metric, companion_metrics,
+       segment_rule_id, eligible_population, diagnostic_question,
+       evidence_required, evidence_strength_rule, limitation)
+ORDER BY diagnostic_id;

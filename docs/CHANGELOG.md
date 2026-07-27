@@ -3,6 +3,34 @@
 This file records methodology and architecture decisions. It is not a results
 log.
 
+## 2026-07-27
+
+### Phase 5 diagnostic framework simplified
+
+- H1 and H2 remain as historical identifiers, but they are now diagnostic
+  questions about which same-session funnel stage should be investigated first.
+- The preregistered `Consistent`, `Inconsistent`, and `Indeterminate`
+  percentage bands are retired before Phase 5 outcomes are calculated. They
+  lacked a historical baseline, business target, cost-based decision anchor, or
+  comparable external benchmark.
+- Phase 5 will report rate numerators and denominators, point estimates, 95%
+  Wilson intervals where useful, absolute session losses, transition-time
+  distributions, segment coverage, and registered sensitivity results.
+- Evidence is summarized as `Robust`, `Directional`, or `Insufficient` based on
+  whether the stage-priority ordering survives uncertainty and sensitivity
+  checks. These are evidence-quality labels, not numeric scores.
+- Absolute loss is primary for prioritization because VtoC and CtoP rates have
+  different denominators. The percentage-point stage gap remains descriptive
+  context only.
+- `M-LOSS-VTOC` and `M-LOSS-CTOP` are added for the two absolute stage-loss
+  counts.
+- Post-purchase D1–7 observable session return is moved to a later, separate
+  user-level phase. H3 and its segment classification are removed from the
+  active Phase 5 diagnostic framework.
+- D1–7 cart recovery, recovery-adjusted completion, and
+  `M-RETURN-D1-7` remain documented as future metrics, not Phase 5 evidence for
+  H1 or H2.
+
 ## 2026-07-23
 
 ### Analysis unit locked to valid session

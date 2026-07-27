@@ -1,7 +1,7 @@
 # E-commerce Journey Diagnostics — Project Handoff
 
 - Status: Active project contract
-- Last updated: 2026-07-23
+- Last updated: 2026-07-27
 - Current focus: Phase 5 session composition and ordered session funnel
 
 This file is the highest-priority project contract. `docs/CHANGELOG.md` records
@@ -101,6 +101,49 @@ earliest-match rules, cart or purchase reuse, mutually exclusive path
 categories, journey trees, and terms such as `Purchase Without Observed Cart`,
 `Later CtoP`, and `No CtoP` remain deferred.
 
+## Phase 5 diagnostic questions
+
+Phase 5 retains two historical identifiers as diagnostic questions:
+
+- **H1:** Does View→Cart account for the larger observed session loss, with
+  supporting rate evidence stable across registered checks?
+- **H2:** Does Cart→Purchase account for the larger observed session loss, with
+  supporting rate evidence stable across registered checks?
+
+H1 and H2 are not scored with fixed conversion-rate thresholds. Every answer
+must report the underlying stage counts, numerator, denominator, point
+estimate, 95% Wilson interval where useful, absolute session loss, transition
+time distribution, segment coverage, and registered sensitivity results.
+
+The absolute loss metrics are:
+
+```text
+View-stage session loss = View sessions - VtoC sessions
+Cart-stage session loss = VtoC sessions - VtoCtoP sessions
+```
+
+`CtoP rate - VtoC rate` may be reported as descriptive percentage-point
+context, but it must not determine priority by itself because the rates use
+different denominators.
+
+Evidence strength is summarized as:
+
+- **Robust:** the overall absolute-loss priority and supporting rate direction
+  remain stable across registered sensitivity checks, and uncertainty is
+  narrow enough to support the ordering;
+- **Directional:** the overall result points toward one stage, but uncertainty,
+  segment coverage, or sensitivity results weaken the ordering; or
+- **Insufficient:** the evidence does not support a stable ordering or required
+  coverage/quality checks are incomplete.
+
+These labels describe evidence quality, not business targets or industry
+benchmarks. Both stages may have material losses even when one is prioritized
+for investigation.
+
+Post-purchase D1–7 observable session return is deferred to a later, separate
+user-level phase. It is not H3 in the active Phase 5 framework and must not be
+scored alongside the session funnel.
+
 ## Terminology contract
 
 Use exactly these reader-facing names:
@@ -156,9 +199,12 @@ Phase 5 should:
 2. produce session-composition counts;
 3. implement the main ordered session funnel;
 4. calculate VtoC, CtoP, VtoCtoP, and the separate VtoP diagnostic;
-5. run funnel QA and sample-path validation; and
-6. document methodology and results.
+5. report both absolute stage losses, transition-time distributions,
+   uncertainty, segment coverage, and registered sensitivities;
+6. summarize H1/H2 evidence strength without fixed percentage thresholds;
+7. run funnel QA and sample-path validation; and
+8. document methodology and results.
 
 Phase 5 must not produce user-level or cross-session analysis, journey
-classification, diagnostic-hypothesis classifications, causal claims, or validated PM
-recommendations.
+classification, post-purchase return analysis, fixed-threshold diagnostic
+scores, causal claims, or validated PM recommendations.

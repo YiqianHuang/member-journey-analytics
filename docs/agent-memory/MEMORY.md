@@ -14,13 +14,12 @@ memory if they conflict.
 
 The repository is `C:\Users\10619\member-journey-analytics`, with private remote
 `YiqianHuang/member-journey-analytics`. The default branch is `main`. Commit
-`65ca27b` (`Simplify Phase 5 diagnostic framework`) was merged through PR #3;
-`origin/main` points to merge commit `6df0f24`.
+`3de18b7` (`Complete Phase 5 funnel diagnostics`) was merged through PR #4;
+`origin/main` points to merge commit `575a94b`.
 
-Phase 3, Phase 4, and Phase 5 are complete. Phase 5 was executed from branch
-`codex/phase5-funnel-diagnostics`; its current changes may still be uncommitted,
-so verify the branch and worktree before further work. Do not commit, push, or
-merge future changes unless the user explicitly asks.
+Phase 3, Phase 4, and Phase 5 are complete and merged. Start future work from
+the latest `origin/main`, then verify the branch and worktree state. Do not
+commit, push, or merge future changes unless the user explicitly asks.
 
 The completed Phase 5 delivery consolidates original roadmap steps 5–8:
 ordered funnel, loss/timing/uncertainty, registered segments, and the H1/H2

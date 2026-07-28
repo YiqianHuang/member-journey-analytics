@@ -139,7 +139,7 @@ CAST(user_id AS BIGINT) % 100 < 10
 
 ---
 
-## 4. Phase 5 diagnostic questions (preregistered, not yet evaluated)
+## 4. Phase 5 diagnostic questions (preregistered and evaluated)
 
 The H1/H2 identifiers are retained for continuity, but they now represent
 diagnostic questions rather than threshold-scored hypotheses.
@@ -175,6 +175,13 @@ the primary stage-priority quantity.
 These labels summarize evidence quality; they are not percentage score bands,
 industry benchmarks, or business targets. H1 and H2 may both show material
 losses even when one stage is prioritized for investigation.
+
+**Executed result:** Phase 5 supports **H1** with **Robust** evidence. The
+View-to-Cart stage loses 8,672,433 observed sessions versus 281,106 at
+Cart-to-Purchase. VtoC is 6.166% and CtoP is 50.672%. The priority remains
+View-to-Cart across same-product, exact-duplicate, duration-tail, and
+event-count-tail checks. This locates observed loss; it does not identify a
+causal mechanism.
 
 ### Segment breadth operation
 
@@ -438,12 +445,35 @@ analysis and is not scored alongside the Phase 5 session funnel.
   `docs/phase4_event_dictionary_and_hypotheses.md`,
   `notebooks/04_event_dictionary_replay.ipynb`, and `reports/phase4/`.
 
+### Phase 5 ordered session funnel — completed 2026-07-27
+
+**Roadmap mapping:** the completed Phase 5 delivery is the consolidated
+diagnostic milestone covering original roadmap steps 5–8: ordered funnel,
+loss/timing/uncertainty, registered segments, and the H1/H2 evidence summary.
+The next active milestone is Phase 9, beginning with business-driver
+diagnostics before recommendations and a prospective paper A/B.
+
+- Valid sessions: 9,244,073; View sessions: 9,242,305.
+- VtoC sessions: 569,872; VtoCtoP sessions: 288,766; separate VtoP sessions:
+  627,921.
+- VtoC rate: 6.166% (95% Wilson interval 6.150%–6.181%).
+- CtoP rate: 50.672% (95% Wilson interval 50.542%–50.802%).
+- View-stage loss: 8,672,433 sessions; Cart-stage loss: 281,106 sessions.
+- H1 category coverage is 84.00%; the 31.41% unknown share triggers the
+  registered price-band sensitivity, which reaches 75.02% coverage.
+- The H1 priority is Robust across four registered sensitivities and all 31
+  first-view dates; all 14 funnel and replay QA checks pass.
+- Full artifacts: `docs/phase5_session_funnel_diagnostics.md`,
+  `notebooks/05_session_funnel_diagnostics.ipynb`,
+  `sql/05_session_funnel.sql`, `reports/phase5/report_artifact.json`, and the
+  aggregate CSV evidence in `reports/phase5/`. The artifact is reproducibly
+  built by `scripts/build_phase5_report_artifact.py`.
+
 ### Immediate next step
 
-Phase 5: validate the session population, report session composition, and
-calculate the full-month ordered session funnel using the canonical
-`View sessions → VtoC sessions → VtoCtoP sessions` stages plus the separate
-VtoP diagnostic. Do not add user-level, cross-session, or journey-classification
-analysis. Regime reporting waits until one regime anchor is explicitly locked;
-Phase 5 concludes with an H1/H2 evidence-strength summary, not a fixed-threshold
-classification.
+Translate the Robust H1 priority into a small set of evidence-bounded product
+or instrumentation hypotheses and a prospective paper A/B design. Treat these
+as tests warranted by the observational evidence, not as proven fixes. Keep
+user-level, cross-session, journey-classification, and post-purchase return
+analysis outside this step; regime reporting still waits until one anchor is
+explicitly locked.

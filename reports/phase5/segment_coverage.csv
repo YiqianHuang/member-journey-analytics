@@ -1,0 +1,3 @@
+diagnostic_id,total_eligible_sessions,observed_segments,eligible_segments,selected_segments,selected_coverage_sessions,selected_coverage_rate,unknown_sessions,unknown_rate,coverage_complete,price_sensitivity_required
+H1,9242305,14,9,3,7763934,0.8400430412110399,2902890,0.3140872325680661,true,true
+H2,569872,14,6,2,475693,0.834736572423281,74338,0.13044683718449054,true,false

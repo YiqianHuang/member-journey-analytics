@@ -1,0 +1,9 @@
+replay_type,session_alias,expected_valid_session,actual_valid_session,expected_view,actual_view,expected_vtoc,actual_vtoc,expected_vtoctop,actual_vtoctop,expected_vtop,actual_vtop,passed
+exact_duplicate_cart,S-001,true,true,true,true,true,true,true,true,true,true,true
+multi_user_session_quality_anomaly,S-002,false,false,false,false,false,false,false,false,false,false,true
+multi_view_browse_only,S-003,true,true,true,true,false,false,false,false,false,false,true
+ordered_cart_no_purchase_higher_regime,S-004,true,true,true,true,true,true,false,false,false,false,true
+ordered_cart_no_purchase_lower_regime,S-005,true,true,true,true,true,true,false,false,false,false,true
+ordered_converter,S-006,true,true,true,true,true,true,true,true,true,true,true
+purchase_session_without_cart_before_first_purchase,S-007,true,true,true,true,false,false,false,false,true,true,true
+tied_first_view_cart_timestamp,S-008,true,true,true,true,false,false,false,false,false,false,true

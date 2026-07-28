@@ -9,7 +9,7 @@ memory if they conflict.
 
 - Date: 2026-07-27
 - Status: active
-- Source: README.md; git commit 65ca27b; merged GitHub PR #3; explicit user decision
+- Source: README.md; docs/PROJECT_HANDOFF.md; reports/phase5/run_metadata.csv; explicit user decision
 - Review after: 2026-08-31
 
 The repository is `C:\Users\10619\member-journey-analytics`, with private remote
@@ -17,10 +17,16 @@ The repository is `C:\Users\10619\member-journey-analytics`, with private remote
 `65ca27b` (`Simplify Phase 5 diagnostic framework`) was merged through PR #3;
 `origin/main` points to merge commit `6df0f24`.
 
-Phase 3 and Phase 4 are complete. Phase 5 has not been formally implemented.
-Before new implementation, sync from `origin/main` and verify the branch and
-worktree state. Do not commit, push, or merge future changes unless the user
-explicitly asks.
+Phase 3, Phase 4, and Phase 5 are complete. Phase 5 was executed from branch
+`codex/phase5-funnel-diagnostics`; its current changes may still be uncommitted,
+so verify the branch and worktree before further work. Do not commit, push, or
+merge future changes unless the user explicitly asks.
+
+The completed Phase 5 delivery consolidates original roadmap steps 5–8:
+ordered funnel, loss/timing/uncertainty, registered segments, and the H1/H2
+evidence summary. Do not start duplicate Phase 6–8 implementations. The next
+active milestone is Phase 9 business-driver diagnostics, followed by
+evidence-bounded recommendations and a prospective paper A/B.
 
 ## Verified Phase 3 and Phase 4 foundation
 
@@ -97,3 +103,33 @@ is explicitly locked.
 
 Phase 5 stage metrics locate observed progression loss; they do not establish
 causal mechanisms or user intent.
+
+## Executed Phase 5 result
+
+- Date: 2026-07-27
+- Status: active
+- Source: sql/05_session_funnel.sql; notebooks/05_session_funnel_diagnostics.ipynb; reports/phase5/; docs/phase5_session_funnel_diagnostics.md
+- Review after: 2026-08-31
+
+The executed full-month analysis includes 9,244,073 valid sessions and
+9,242,305 View sessions. There are 569,872 ordered VtoC sessions, 288,766
+ordered VtoCtoP sessions, and 627,921 separate ordered VtoP sessions. VtoC is
+6.166% (95% Wilson interval 6.150%–6.181%); CtoP is 50.672% (50.542%–50.802%).
+The View-stage loss is 8,672,433 sessions versus 281,106 at the Cart stage.
+
+The result supports H1, View-to-Cart as the diagnostic priority, with Robust
+evidence. The priority and lower-rate direction are stable across the four
+registered sensitivities and all 31 first-view dates; all 14 Phase 5 QA checks
+pass. H1 category coverage is 84.00%; its 31.41% unknown-category share
+triggered the registered price-band sensitivity, which reached 75.02% coverage.
+
+The Phase 5 SQL SHA256 is
+`11966D4F468F836EB1BC5F3742F218BD7BA6DE05DC45A963B9985BD57B85BC26`.
+The bounded stakeholder artifact is
+`reports/phase5/report_artifact.json`, generated from reviewed aggregate CSVs
+by `scripts/build_phase5_report_artifact.py`. No raw user or session identifiers
+are exported.
+
+The next boundary is evidence-bounded product or instrumentation hypotheses and
+a prospective experiment design. The Phase 5 result does not prove a causal
+defect or a specific fix.

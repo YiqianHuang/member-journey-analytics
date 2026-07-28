@@ -1,0 +1,1355 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "Phase 5 Funnel Diagnostics",
+    "description": "A session-level diagnosis of the October 2019 e-commerce journey, with registered uncertainty, sensitivity, coverage, and QA checks.",
+    "generatedAt": "2026-07-27T23:53:23.096292Z",
+    "sources": [
+      {
+        "id": "source_stage_losses",
+        "label": "Phase 5 stage-loss output",
+        "path": "reports/phase5/stage_losses.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-27T23:53:23.096292Z",
+          "description": "Counts eligible, progressed, and lost sessions for the two registered stage diagnostics.",
+          "sql": "SELECT * FROM phase5.stage_losses ORDER BY display_order;",
+          "tables_used": [
+            "phase5.stage_losses"
+          ],
+          "filters": [
+            "Source window is 2019-10-01 through 2019-10-31.",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Stage order is strict within a session; primary analysis allows any product."
+          ],
+          "metric_definitions": [
+            "Progression rate = progressed sessions / eligible sessions.",
+            "Absolute stage loss = eligible sessions - progressed sessions.",
+            "H1 is View-to-Cart; H2 is Cart-to-Purchase after an ordered View-to-Cart."
+          ]
+        }
+      },
+      {
+        "id": "source_sensitivity",
+        "label": "Phase 5 registered sensitivity output",
+        "path": "reports/phase5/sensitivity_summary.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-27T23:53:23.096292Z",
+          "description": "Compares the primary funnel with the registered same-product, duplicate, duration-tail, and event-count-tail sensitivities.",
+          "sql": "SELECT * FROM phase5.sensitivity_summary ORDER BY scenario_id;",
+          "tables_used": [
+            "phase5.sensitivity_summary"
+          ],
+          "filters": [
+            "Source window is 2019-10-01 through 2019-10-31.",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Stage order is strict within a session; primary analysis allows any product."
+          ],
+          "metric_definitions": [
+            "View-to-Cart rate = ordered View-to-Cart sessions / View sessions.",
+            "Cart-to-Purchase rate = ordered View-to-Cart-to-Purchase sessions / ordered View-to-Cart sessions.",
+            "Tail exclusions use pre-outcome P99 thresholds: 4,714 seconds and 32 events."
+          ]
+        }
+      },
+      {
+        "id": "source_daily",
+        "label": "Phase 5 daily funnel output",
+        "path": "reports/phase5/daily_funnel.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-27T23:53:23.096292Z",
+          "description": "Computes daily funnel rates and absolute losses by each session's first-view date.",
+          "sql": "SELECT * FROM phase5.daily_funnel ORDER BY first_view_date;",
+          "tables_used": [
+            "phase5.daily_funnel"
+          ],
+          "filters": [
+            "Source window is 2019-10-01 through 2019-10-31.",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Stage order is strict within a session; primary analysis allows any product.",
+            "Date is assigned from the session's first ordered view event."
+          ],
+          "metric_definitions": [
+            "Daily View-to-Cart and Cart-to-Purchase rates use the same denominators as the primary monthly diagnostics.",
+            "Daily priority is the stage with the larger absolute session loss."
+          ]
+        }
+      },
+      {
+        "id": "source_categories",
+        "label": "Phase 5 selected category segments",
+        "path": "reports/phase5/category_segments.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-27T23:53:23.096292Z",
+          "description": "Returns category segments selected by the preregistered minimum-cell and denominator-coverage rules.",
+          "sql": "SELECT * FROM phase5.category_segments WHERE selected_for_coverage ORDER BY diagnostic_id, denominator_share DESC;",
+          "tables_used": [
+            "phase5.category_segments"
+          ],
+          "filters": [
+            "Source window is 2019-10-01 through 2019-10-31.",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Stage order is strict within a session; primary analysis allows any product.",
+            "Only segments selected for cumulative denominator coverage are displayed."
+          ],
+          "metric_definitions": [
+            "Segment rate uses the relevant H1 or H2 eligible-session denominator.",
+            "Denominator share = segment eligible sessions / diagnostic eligible sessions.",
+            "Wilson intervals are 95% binomial score intervals."
+          ]
+        }
+      },
+      {
+        "id": "source_transitions",
+        "label": "Phase 5 transition-time output",
+        "path": "reports/phase5/transition_times.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-27T23:53:23.096292Z",
+          "description": "Summarizes elapsed seconds for sessions that complete each ordered transition.",
+          "sql": "SELECT * FROM phase5.transition_times ORDER BY display_order;",
+          "tables_used": [
+            "phase5.transition_times"
+          ],
+          "filters": [
+            "Source window is 2019-10-01 through 2019-10-31.",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Stage order is strict within a session; primary analysis allows any product.",
+            "Timing summaries include only sessions that complete the named transition."
+          ],
+          "metric_definitions": [
+            "Elapsed seconds are measured between the first events that establish the ordered transition.",
+            "Reported summaries are mean, median, P75, and P90 seconds."
+          ]
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "chart_stage_losses",
+        "title": "Absolute session loss by funnel stage",
+        "subtitle": "View-to-Cart accounts for 8.67M lost sessions versus 281k at Cart-to-Purchase.",
+        "type": "bar",
+        "dataset": "stage_losses",
+        "sourceId": "source_stage_losses",
+        "encodings": {
+          "x": {
+            "field": "stage",
+            "type": "nominal",
+            "label": "Stage"
+          },
+          "y": {
+            "field": "lost_sessions",
+            "type": "quantitative",
+            "format": "compact",
+            "label": "Lost sessions"
+          }
+        },
+        "xAxisTitle": "Stage",
+        "yAxisTitle": "Lost sessions",
+        "valueFormat": "compact",
+        "layout": "full"
+      },
+      {
+        "id": "chart_daily_rates",
+        "title": "Daily progression rates",
+        "subtitle": "Rates vary through October, but View-to-Cart remains the lower-rate stage on every first-view date.",
+        "type": "line",
+        "dataset": "daily_rates",
+        "sourceId": "source_daily",
+        "encodings": {
+          "x": {
+            "field": "first_view_date",
+            "type": "temporal",
+            "label": "First-view date"
+          },
+          "y": {
+            "field": "rate",
+            "type": "quantitative",
+            "format": "percent",
+            "label": "Progression rate"
+          },
+          "color": {
+            "field": "series",
+            "type": "nominal",
+            "label": "Stage"
+          }
+        },
+        "xAxisTitle": "First-view date",
+        "yAxisTitle": "Progression rate",
+        "valueFormat": "percent",
+        "layout": "full"
+      },
+      {
+        "id": "chart_category_rates",
+        "title": "Progression rates by selected category segment",
+        "subtitle": "The priority is broad, while the large unknown-category share makes instrumentation quality part of the next investigation.",
+        "type": "bar",
+        "dataset": "category_rates",
+        "sourceId": "source_categories",
+        "encodings": {
+          "x": {
+            "field": "segment_value",
+            "type": "nominal",
+            "label": "Category segment"
+          },
+          "y": {
+            "field": "rate",
+            "type": "quantitative",
+            "format": "percent",
+            "label": "Progression rate"
+          },
+          "color": {
+            "field": "diagnostic_label",
+            "type": "nominal",
+            "label": "Diagnostic"
+          }
+        },
+        "xAxisTitle": "Category segment",
+        "yAxisTitle": "Progression rate",
+        "valueFormat": "percent",
+        "layout": "full"
+      }
+    ],
+    "tables": [
+      {
+        "id": "table_sensitivity",
+        "title": "Registered sensitivity results",
+        "subtitle": "Every registered scenario preserves View-to-Cart as the larger absolute loss and lower-rate stage.",
+        "dataset": "sensitivity",
+        "sourceId": "source_sensitivity",
+        "defaultSort": {
+          "field": "view_stage_loss",
+          "direction": "desc"
+        },
+        "density": "dense",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "scenario_name",
+            "label": "Scenario",
+            "type": "text"
+          },
+          {
+            "field": "vtoc_rate",
+            "label": "View-to-Cart",
+            "format": "percent"
+          },
+          {
+            "field": "ctop_rate",
+            "label": "Cart-to-Purchase",
+            "format": "percent"
+          },
+          {
+            "field": "view_stage_loss",
+            "label": "View-stage loss",
+            "format": "compact"
+          },
+          {
+            "field": "cart_stage_loss",
+            "label": "Cart-stage loss",
+            "format": "compact"
+          },
+          {
+            "field": "absolute_loss_priority",
+            "label": "Priority",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "id": "table_transitions",
+        "title": "Observed transition times",
+        "subtitle": "Timing is descriptive for sessions that complete a transition; it does not measure the experience of sessions that drop out.",
+        "dataset": "transitions",
+        "sourceId": "source_transitions",
+        "defaultSort": {
+          "field": "median_seconds",
+          "direction": "asc"
+        },
+        "density": "dense",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "transition",
+            "label": "Transition",
+            "type": "text"
+          },
+          {
+            "field": "qualifying_sessions",
+            "label": "Qualifying sessions",
+            "format": "compact"
+          },
+          {
+            "field": "median_seconds",
+            "label": "Median seconds",
+            "format": "number"
+          },
+          {
+            "field": "p75_seconds",
+            "label": "P75 seconds",
+            "format": "number"
+          },
+          {
+            "field": "p90_seconds",
+            "label": "P90 seconds",
+            "format": "number"
+          },
+          {
+            "field": "mean_seconds",
+            "label": "Mean seconds",
+            "format": "number"
+          }
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# Phase 5 Funnel Diagnostics",
+        "layout": "full"
+      },
+      {
+        "id": "executive_summary",
+        "type": "markdown",
+        "body": "## Executive Summary\n\n- **H1 is supported with Robust evidence:** View-to-Cart is the clear diagnostic priority.\n- **Scale:** 8.67M view sessions do not progress to an ordered cart, versus 281k ordered cart sessions that do not progress to purchase.\n- **Rates:** View-to-Cart is 6.17% (95% Wilson interval 6.15%–6.18%); Cart-to-Purchase is 50.67% (50.54%–50.80%). The rate gap is descriptive because the stages use different denominators.\n- **Stability:** the priority is unchanged across all four registered sensitivity scenarios and all 31 first-view dates.\n- **Decision:** investigate the View-to-Cart journey and event instrumentation first. The observational evidence does not identify a causal defect or prove a specific remedy.",
+        "layout": "full"
+      },
+      {
+        "id": "stage_priority",
+        "type": "markdown",
+        "body": "## View-to-Cart is the clear stage priority\n\nOf 9.24M sessions with a view, 569.9k complete an ordered View-to-Cart transition. This produces 8.67M lost sessions at H1. Among those ordered cart sessions, 288.8k reach purchase, leaving 281.1k lost sessions at H2. The absolute loss difference is 8.39M sessions.",
+        "sourceId": "source_stage_losses",
+        "layout": "full"
+      },
+      {
+        "id": "stage_priority_chart",
+        "type": "chart",
+        "chartId": "chart_stage_losses",
+        "layout": "full"
+      },
+      {
+        "id": "sensitivity",
+        "type": "markdown",
+        "body": "## The priority survives registered sensitivities\n\nSame-product ordering, exact duplicate removal, exclusion of sessions above the duration P99, and exclusion above the event-count P99 all preserve both the larger absolute loss and the lower progression rate at View-to-Cart.",
+        "sourceId": "source_sensitivity",
+        "layout": "full"
+      },
+      {
+        "id": "sensitivity_table",
+        "type": "table",
+        "tableId": "table_sensitivity",
+        "layout": "full"
+      },
+      {
+        "id": "daily_stability",
+        "type": "markdown",
+        "body": "## Time variation does not reverse the priority\n\nDaily View-to-Cart rates range from 3.71% to 9.28%, while daily Cart-to-Purchase rates range from 41.92% to 57.52%. View-to-Cart remains the larger absolute loss on every one of the 31 first-view dates.",
+        "sourceId": "source_daily",
+        "layout": "full"
+      },
+      {
+        "id": "daily_chart",
+        "type": "chart",
+        "chartId": "chart_daily_rates",
+        "layout": "full"
+      },
+      {
+        "id": "segments",
+        "type": "markdown",
+        "body": "## Segment coverage is sufficient, with one important unknown\n\nSelected category segments cover 84.00% of the H1 denominator and 83.47% of H2. For H1, the unknown-category segment represents 31.41% of eligible sessions and progresses at 2.56%, so the preregistered price-band sensitivity was required and completed. This pattern warrants an instrumentation audit before treating category differences as product behavior.",
+        "sourceId": "source_categories",
+        "layout": "full"
+      },
+      {
+        "id": "segment_chart",
+        "type": "chart",
+        "chartId": "chart_category_rates",
+        "layout": "full"
+      },
+      {
+        "id": "transition_timing",
+        "type": "markdown",
+        "body": "## Transition timing adds context, not a competing priority\n\nAmong sessions that progress, the median is 63 seconds from View to Cart, 92 seconds from Cart to Purchase, and 178 seconds from View to Purchase. These conditional timing summaries cannot explain why non-progressing sessions drop out.",
+        "sourceId": "source_transitions",
+        "layout": "full"
+      },
+      {
+        "id": "transition_table",
+        "type": "table",
+        "tableId": "table_transitions",
+        "layout": "full"
+      },
+      {
+        "id": "next_steps",
+        "type": "markdown",
+        "body": "## Recommended Next Steps\n\n1. Audit view and cart event completeness, especially for unknown categories and dates with sharp rate changes.\n2. Review the product-detail-to-cart experience and merchandise availability as hypotheses, not established causes.\n3. Convert the strongest actionable hypothesis into a prospective experiment with a primary conversion metric and instrumentation guardrails.\n4. Keep Cart-to-Purchase monitored as a secondary diagnostic rather than the first intervention target.",
+        "layout": "full"
+      },
+      {
+        "id": "further_questions",
+        "type": "markdown",
+        "body": "## Further Questions\n\n- Do unknown categories reflect missing taxonomy, missing product metadata, or a distinct traffic source?\n- Are daily shifts associated with campaigns, inventory changes, site releases, or collection quality?\n- Which product-detail or cart-entry hypothesis is specific enough to test prospectively?\n- What guardrail would detect a measurement change masquerading as a conversion lift?",
+        "layout": "full"
+      },
+      {
+        "id": "caveats",
+        "type": "markdown",
+        "body": "## Caveats and Assumptions\n\n- Results are observational diagnostics for October 2019 and do not establish causality.\n- Stage rates have different denominators; their percentage-point difference is descriptive only.\n- Primary sequencing is within-session and any-product. Same-product sequencing is a registered sensitivity.\n- Session ties without a deterministic event-order field are not claimed as ordered transitions.\n- Category assignment uses the first view with deterministic tie-breaking only for segmentation.\n- Multi-user and null-ID sessions are excluded; no raw user or session identifiers are exported.",
+        "layout": "full"
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-07-27T23:53:23.096292Z",
+    "status": "ready",
+    "datasets": {
+      "stage_losses": [
+        {
+          "diagnostic_id": "H1",
+          "stage": "View-to-Cart",
+          "eligible_sessions": 9242305,
+          "progressed_sessions": 569872,
+          "lost_sessions": 8672433,
+          "progression_rate": 0.06165907747039294
+        },
+        {
+          "diagnostic_id": "H2",
+          "stage": "Cart-to-Purchase",
+          "eligible_sessions": 569872,
+          "progressed_sessions": 288766,
+          "lost_sessions": 281106,
+          "progression_rate": 0.5067208074795744
+        }
+      ],
+      "sensitivity": [
+        {
+          "scenario_id": "primary_any_product",
+          "scenario_name": "Primary full-session, any-product sequence",
+          "view_sessions": 9242305,
+          "vtoc_sessions": 569872,
+          "vtoctop_sessions": 288766,
+          "vtop_sessions": 627921,
+          "vtoc_rate": 0.06165907747039294,
+          "ctop_rate": 0.5067208074795744,
+          "vtoctop_rate": 0.03124393752424314,
+          "vtop_rate": 0.0679398699783225,
+          "view_stage_loss": 8672433,
+          "cart_stage_loss": 281106,
+          "absolute_loss_priority": "View-to-Cart",
+          "lower_rate_stage": "View-to-Cart"
+        },
+        {
+          "scenario_id": "same_product",
+          "scenario_name": "Same-product ordered sequence sensitivity",
+          "view_sessions": 9242305,
+          "vtoc_sessions": 569090,
+          "vtoctop_sessions": 283530,
+          "vtop_sessions": 627617,
+          "vtoc_rate": 0.06157446654270769,
+          "ctop_rate": 0.4982164508250013,
+          "vtoctop_rate": 0.030677412182350615,
+          "vtop_rate": 0.06790697775068016,
+          "view_stage_loss": 8673215,
+          "cart_stage_loss": 285560,
+          "absolute_loss_priority": "View-to-Cart",
+          "lower_rate_stage": "View-to-Cart"
+        },
+        {
+          "scenario_id": "exact_duplicate_removal",
+          "scenario_name": "Exact-identical row removal sensitivity",
+          "view_sessions": 9242305,
+          "vtoc_sessions": 569872,
+          "vtoctop_sessions": 288766,
+          "vtop_sessions": 627921,
+          "vtoc_rate": 0.06165907747039294,
+          "ctop_rate": 0.5067208074795744,
+          "vtoctop_rate": 0.03124393752424314,
+          "vtop_rate": 0.0679398699783225,
+          "view_stage_loss": 8672433,
+          "cart_stage_loss": 281106,
+          "absolute_loss_priority": "View-to-Cart",
+          "lower_rate_stage": "View-to-Cart"
+        },
+        {
+          "scenario_id": "exclude_duration_p99_tail",
+          "scenario_name": "Exclude valid sessions above pre-outcome duration P99",
+          "view_sessions": 9149893,
+          "vtoc_sessions": 561806,
+          "vtoctop_sessions": 285615,
+          "vtop_sessions": 620817,
+          "vtoc_rate": 0.06140028085574334,
+          "ctop_rate": 0.5083872368753627,
+          "vtoctop_rate": 0.031215119127622586,
+          "vtop_rate": 0.06784964589203393,
+          "view_stage_loss": 8588087,
+          "cart_stage_loss": 276191,
+          "absolute_loss_priority": "View-to-Cart",
+          "lower_rate_stage": "View-to-Cart"
+        },
+        {
+          "scenario_id": "exclude_event_count_p99_tail",
+          "scenario_name": "Exclude valid sessions above pre-outcome event-count P99",
+          "view_sessions": 9152681,
+          "vtoc_sessions": 557934,
+          "vtoctop_sessions": 283627,
+          "vtop_sessions": 616352,
+          "vtoc_rate": 0.060958532259564165,
+          "ctop_rate": 0.508352242379923,
+          "vtoctop_rate": 0.030988406566338323,
+          "vtop_rate": 0.06734114299405825,
+          "view_stage_loss": 8594747,
+          "cart_stage_loss": 274307,
+          "absolute_loss_priority": "View-to-Cart",
+          "lower_rate_stage": "View-to-Cart"
+        }
+      ],
+      "daily_rates": [
+        {
+          "first_view_date": "2019-10-01",
+          "view_sessions": 268618,
+          "vtoc_sessions": 10130,
+          "vtoctop_sessions": 5591,
+          "vtop_sessions": 16072,
+          "view_stage_loss": 258488,
+          "cart_stage_loss": 4539,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.03771154576387286
+        },
+        {
+          "first_view_date": "2019-10-01",
+          "view_sessions": 268618,
+          "vtoc_sessions": 10130,
+          "vtoctop_sessions": 5591,
+          "vtop_sessions": 16072,
+          "view_stage_loss": 258488,
+          "cart_stage_loss": 4539,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5519249753208292
+        },
+        {
+          "first_view_date": "2019-10-02",
+          "view_sessions": 260190,
+          "vtoc_sessions": 10540,
+          "vtoctop_sessions": 5874,
+          "vtop_sessions": 16372,
+          "view_stage_loss": 249650,
+          "cart_stage_loss": 4666,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.040508858910795954
+        },
+        {
+          "first_view_date": "2019-10-02",
+          "view_sessions": 260190,
+          "vtoc_sessions": 10540,
+          "vtoctop_sessions": 5874,
+          "vtop_sessions": 16372,
+          "view_stage_loss": 249650,
+          "cart_stage_loss": 4666,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5573055028462998
+        },
+        {
+          "first_view_date": "2019-10-03",
+          "view_sessions": 239840,
+          "vtoc_sessions": 11463,
+          "vtoctop_sessions": 6236,
+          "vtop_sessions": 16116,
+          "view_stage_loss": 228377,
+          "cart_stage_loss": 5227,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.04779436290860574
+        },
+        {
+          "first_view_date": "2019-10-03",
+          "view_sessions": 239840,
+          "vtoc_sessions": 11463,
+          "vtoctop_sessions": 6236,
+          "vtop_sessions": 16116,
+          "view_stage_loss": 228377,
+          "cart_stage_loss": 5227,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5440111663613365
+        },
+        {
+          "first_view_date": "2019-10-04",
+          "view_sessions": 299307,
+          "vtoc_sessions": 26545,
+          "vtoctop_sessions": 12445,
+          "vtop_sessions": 22902,
+          "view_stage_loss": 272762,
+          "cart_stage_loss": 14100,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.0886882030824538
+        },
+        {
+          "first_view_date": "2019-10-04",
+          "view_sessions": 299307,
+          "vtoc_sessions": 26545,
+          "vtoctop_sessions": 12445,
+          "vtop_sessions": 22902,
+          "view_stage_loss": 272762,
+          "cart_stage_loss": 14100,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.46882652100207195
+        },
+        {
+          "first_view_date": "2019-10-05",
+          "view_sessions": 275571,
+          "vtoc_sessions": 21039,
+          "vtoctop_sessions": 10247,
+          "vtop_sessions": 19617,
+          "view_stage_loss": 254532,
+          "cart_stage_loss": 10792,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07634693055510196
+        },
+        {
+          "first_view_date": "2019-10-05",
+          "view_sessions": 275571,
+          "vtoc_sessions": 21039,
+          "vtoctop_sessions": 10247,
+          "vtop_sessions": 19617,
+          "view_stage_loss": 254532,
+          "cart_stage_loss": 10792,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.48704786349161083
+        },
+        {
+          "first_view_date": "2019-10-06",
+          "view_sessions": 271591,
+          "vtoc_sessions": 18964,
+          "vtoctop_sessions": 9429,
+          "vtop_sessions": 18804,
+          "view_stage_loss": 252627,
+          "cart_stage_loss": 9535,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.06982558332198048
+        },
+        {
+          "first_view_date": "2019-10-06",
+          "view_sessions": 271591,
+          "vtoc_sessions": 18964,
+          "vtoctop_sessions": 9429,
+          "vtop_sessions": 18804,
+          "view_stage_loss": 252627,
+          "cart_stage_loss": 9535,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.49720523096393165
+        },
+        {
+          "first_view_date": "2019-10-07",
+          "view_sessions": 261846,
+          "vtoc_sessions": 10942,
+          "vtoctop_sessions": 6294,
+          "vtop_sessions": 18001,
+          "view_stage_loss": 250904,
+          "cart_stage_loss": 4648,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.04178792114448951
+        },
+        {
+          "first_view_date": "2019-10-07",
+          "view_sessions": 261846,
+          "vtoc_sessions": 10942,
+          "vtoctop_sessions": 6294,
+          "vtop_sessions": 18001,
+          "view_stage_loss": 250904,
+          "cart_stage_loss": 4648,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5752147687808444
+        },
+        {
+          "first_view_date": "2019-10-08",
+          "view_sessions": 306753,
+          "vtoc_sessions": 11382,
+          "vtoctop_sessions": 6433,
+          "vtop_sessions": 19554,
+          "view_stage_loss": 295371,
+          "cart_stage_loss": 4949,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.03710477159147588
+        },
+        {
+          "first_view_date": "2019-10-08",
+          "view_sessions": 306753,
+          "vtoc_sessions": 11382,
+          "vtoctop_sessions": 6433,
+          "vtop_sessions": 19554,
+          "view_stage_loss": 295371,
+          "cart_stage_loss": 4949,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5651906519065191
+        },
+        {
+          "first_view_date": "2019-10-09",
+          "view_sessions": 299646,
+          "vtoc_sessions": 11219,
+          "vtoctop_sessions": 6415,
+          "vtop_sessions": 19267,
+          "view_stage_loss": 288427,
+          "cart_stage_loss": 4804,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.03744084686596851
+        },
+        {
+          "first_view_date": "2019-10-09",
+          "view_sessions": 299646,
+          "vtoc_sessions": 11219,
+          "vtoctop_sessions": 6415,
+          "vtop_sessions": 19267,
+          "view_stage_loss": 288427,
+          "cart_stage_loss": 4804,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.571797842945004
+        },
+        {
+          "first_view_date": "2019-10-10",
+          "view_sessions": 293541,
+          "vtoc_sessions": 11568,
+          "vtoctop_sessions": 6383,
+          "vtop_sessions": 18617,
+          "view_stage_loss": 281973,
+          "cart_stage_loss": 5185,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.0394084642349791
+        },
+        {
+          "first_view_date": "2019-10-10",
+          "view_sessions": 293541,
+          "vtoc_sessions": 11568,
+          "vtoctop_sessions": 6383,
+          "vtop_sessions": 18617,
+          "view_stage_loss": 281973,
+          "cart_stage_loss": 5185,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5517807745504841
+        },
+        {
+          "first_view_date": "2019-10-11",
+          "view_sessions": 331744,
+          "vtoc_sessions": 12835,
+          "vtoctop_sessions": 6878,
+          "vtop_sessions": 22145,
+          "view_stage_loss": 318909,
+          "cart_stage_loss": 5957,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.038689471399633454
+        },
+        {
+          "first_view_date": "2019-10-11",
+          "view_sessions": 331744,
+          "vtoc_sessions": 12835,
+          "vtoctop_sessions": 6878,
+          "vtop_sessions": 22145,
+          "view_stage_loss": 318909,
+          "cart_stage_loss": 5957,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5358784573432022
+        },
+        {
+          "first_view_date": "2019-10-12",
+          "view_sessions": 302844,
+          "vtoc_sessions": 12322,
+          "vtoctop_sessions": 6660,
+          "vtop_sessions": 21582,
+          "view_stage_loss": 290522,
+          "cart_stage_loss": 5662,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.04068761474554556
+        },
+        {
+          "first_view_date": "2019-10-12",
+          "view_sessions": 302844,
+          "vtoc_sessions": 12322,
+          "vtoctop_sessions": 6660,
+          "vtop_sessions": 21582,
+          "view_stage_loss": 290522,
+          "cart_stage_loss": 5662,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5404966726180814
+        },
+        {
+          "first_view_date": "2019-10-13",
+          "view_sessions": 331942,
+          "vtoc_sessions": 14874,
+          "vtoctop_sessions": 7919,
+          "vtop_sessions": 25172,
+          "view_stage_loss": 317068,
+          "cart_stage_loss": 6955,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.044809032903338535
+        },
+        {
+          "first_view_date": "2019-10-13",
+          "view_sessions": 331942,
+          "vtoc_sessions": 14874,
+          "vtoctop_sessions": 7919,
+          "vtop_sessions": 25172,
+          "view_stage_loss": 317068,
+          "cart_stage_loss": 6955,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5324055398682265
+        },
+        {
+          "first_view_date": "2019-10-14",
+          "view_sessions": 306115,
+          "vtoc_sessions": 28025,
+          "vtoctop_sessions": 13616,
+          "vtop_sessions": 24109,
+          "view_stage_loss": 278090,
+          "cart_stage_loss": 14409,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.09155056106365254
+        },
+        {
+          "first_view_date": "2019-10-14",
+          "view_sessions": 306115,
+          "vtoc_sessions": 28025,
+          "vtoctop_sessions": 13616,
+          "vtop_sessions": 24109,
+          "view_stage_loss": 278090,
+          "cart_stage_loss": 14409,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.48585191793041926
+        },
+        {
+          "first_view_date": "2019-10-15",
+          "view_sessions": 333142,
+          "vtoc_sessions": 30920,
+          "vtoctop_sessions": 12962,
+          "vtop_sessions": 22363,
+          "view_stage_loss": 302222,
+          "cart_stage_loss": 17958,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.09281327481974654
+        },
+        {
+          "first_view_date": "2019-10-15",
+          "view_sessions": 333142,
+          "vtoc_sessions": 30920,
+          "vtoctop_sessions": 12962,
+          "vtop_sessions": 22363,
+          "view_stage_loss": 302222,
+          "cart_stage_loss": 17958,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.41921086675291075
+        },
+        {
+          "first_view_date": "2019-10-16",
+          "view_sessions": 327417,
+          "vtoc_sessions": 28443,
+          "vtoctop_sessions": 14558,
+          "vtop_sessions": 26461,
+          "view_stage_loss": 298974,
+          "cart_stage_loss": 13885,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.08687087109099405
+        },
+        {
+          "first_view_date": "2019-10-16",
+          "view_sessions": 327417,
+          "vtoc_sessions": 28443,
+          "vtoctop_sessions": 14558,
+          "vtop_sessions": 26461,
+          "view_stage_loss": 298974,
+          "cart_stage_loss": 13885,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.511830678901663
+        },
+        {
+          "first_view_date": "2019-10-17",
+          "view_sessions": 301714,
+          "vtoc_sessions": 25329,
+          "vtoctop_sessions": 13153,
+          "vtop_sessions": 24013,
+          "view_stage_loss": 276385,
+          "cart_stage_loss": 12176,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.08395036358935946
+        },
+        {
+          "first_view_date": "2019-10-17",
+          "view_sessions": 301714,
+          "vtoc_sessions": 25329,
+          "vtoctop_sessions": 13153,
+          "vtop_sessions": 24013,
+          "view_stage_loss": 276385,
+          "cart_stage_loss": 12176,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5192861936910261
+        },
+        {
+          "first_view_date": "2019-10-18",
+          "view_sessions": 333864,
+          "vtoc_sessions": 24488,
+          "vtoctop_sessions": 12006,
+          "vtop_sessions": 21646,
+          "view_stage_loss": 309376,
+          "cart_stage_loss": 12482,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.073347231207917
+        },
+        {
+          "first_view_date": "2019-10-18",
+          "view_sessions": 333864,
+          "vtoc_sessions": 24488,
+          "vtoctop_sessions": 12006,
+          "vtop_sessions": 21646,
+          "view_stage_loss": 309376,
+          "cart_stage_loss": 12482,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.490280953936622
+        },
+        {
+          "first_view_date": "2019-10-19",
+          "view_sessions": 320229,
+          "vtoc_sessions": 24405,
+          "vtoctop_sessions": 11708,
+          "vtop_sessions": 20858,
+          "view_stage_loss": 295824,
+          "cart_stage_loss": 12697,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07621108644126547
+        },
+        {
+          "first_view_date": "2019-10-19",
+          "view_sessions": 320229,
+          "vtoc_sessions": 24405,
+          "vtoctop_sessions": 11708,
+          "vtop_sessions": 20858,
+          "view_stage_loss": 295824,
+          "cart_stage_loss": 12697,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.4797377586560131
+        },
+        {
+          "first_view_date": "2019-10-20",
+          "view_sessions": 338676,
+          "vtoc_sessions": 24754,
+          "vtoctop_sessions": 11995,
+          "vtop_sessions": 21224,
+          "view_stage_loss": 313922,
+          "cart_stage_loss": 12759,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.073090505379773
+        },
+        {
+          "first_view_date": "2019-10-20",
+          "view_sessions": 338676,
+          "vtoc_sessions": 24754,
+          "vtoctop_sessions": 11995,
+          "vtop_sessions": 21224,
+          "view_stage_loss": 313922,
+          "cart_stage_loss": 12759,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.48456815060192293
+        },
+        {
+          "first_view_date": "2019-10-21",
+          "view_sessions": 319896,
+          "vtoc_sessions": 22694,
+          "vtoctop_sessions": 11263,
+          "vtop_sessions": 21309,
+          "view_stage_loss": 297202,
+          "cart_stage_loss": 11431,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07094180608697827
+        },
+        {
+          "first_view_date": "2019-10-21",
+          "view_sessions": 319896,
+          "vtoc_sessions": 22694,
+          "vtoctop_sessions": 11263,
+          "vtop_sessions": 21309,
+          "view_stage_loss": 297202,
+          "cart_stage_loss": 11431,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.4962985811227637
+        },
+        {
+          "first_view_date": "2019-10-22",
+          "view_sessions": 315237,
+          "vtoc_sessions": 22900,
+          "vtoctop_sessions": 11524,
+          "vtop_sessions": 21241,
+          "view_stage_loss": 292337,
+          "cart_stage_loss": 11376,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07264375691939715
+        },
+        {
+          "first_view_date": "2019-10-22",
+          "view_sessions": 315237,
+          "vtoc_sessions": 22900,
+          "vtoctop_sessions": 11524,
+          "vtop_sessions": 21241,
+          "view_stage_loss": 292337,
+          "cart_stage_loss": 11376,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.503231441048035
+        },
+        {
+          "first_view_date": "2019-10-23",
+          "view_sessions": 308992,
+          "vtoc_sessions": 22984,
+          "vtoctop_sessions": 11364,
+          "vtop_sessions": 20943,
+          "view_stage_loss": 286008,
+          "cart_stage_loss": 11620,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.0743838028169014
+        },
+        {
+          "first_view_date": "2019-10-23",
+          "view_sessions": 308992,
+          "vtoc_sessions": 22984,
+          "vtoctop_sessions": 11364,
+          "vtop_sessions": 20943,
+          "view_stage_loss": 286008,
+          "cart_stage_loss": 11620,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.49443090845805776
+        },
+        {
+          "first_view_date": "2019-10-24",
+          "view_sessions": 292090,
+          "vtoc_sessions": 21973,
+          "vtoctop_sessions": 11025,
+          "vtop_sessions": 20251,
+          "view_stage_loss": 270117,
+          "cart_stage_loss": 10948,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07522681365332604
+        },
+        {
+          "first_view_date": "2019-10-24",
+          "view_sessions": 292090,
+          "vtoc_sessions": 21973,
+          "vtoctop_sessions": 11025,
+          "vtop_sessions": 20251,
+          "view_stage_loss": 270117,
+          "cart_stage_loss": 10948,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5017521503663587
+        },
+        {
+          "first_view_date": "2019-10-25",
+          "view_sessions": 316675,
+          "vtoc_sessions": 22992,
+          "vtoctop_sessions": 10906,
+          "vtop_sessions": 20271,
+          "view_stage_loss": 293683,
+          "cart_stage_loss": 12086,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07260440514723297
+        },
+        {
+          "first_view_date": "2019-10-25",
+          "view_sessions": 316675,
+          "vtoc_sessions": 22992,
+          "vtoctop_sessions": 10906,
+          "vtop_sessions": 20271,
+          "view_stage_loss": 293683,
+          "cart_stage_loss": 12086,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.47433890048712596
+        },
+        {
+          "first_view_date": "2019-10-26",
+          "view_sessions": 288055,
+          "vtoc_sessions": 21925,
+          "vtoctop_sessions": 10650,
+          "vtop_sessions": 19122,
+          "view_stage_loss": 266130,
+          "cart_stage_loss": 11275,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.07611393657461249
+        },
+        {
+          "first_view_date": "2019-10-26",
+          "view_sessions": 288055,
+          "vtoc_sessions": 21925,
+          "vtoctop_sessions": 10650,
+          "vtop_sessions": 19122,
+          "view_stage_loss": 266130,
+          "cart_stage_loss": 11275,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.48574686431014824
+        },
+        {
+          "first_view_date": "2019-10-27",
+          "view_sessions": 288468,
+          "vtoc_sessions": 21242,
+          "vtoctop_sessions": 10890,
+          "vtop_sessions": 19811,
+          "view_stage_loss": 267226,
+          "cart_stage_loss": 10352,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.0736372838581749
+        },
+        {
+          "first_view_date": "2019-10-27",
+          "view_sessions": 288468,
+          "vtoc_sessions": 21242,
+          "vtoctop_sessions": 10890,
+          "vtop_sessions": 19811,
+          "view_stage_loss": 267226,
+          "cart_stage_loss": 10352,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5126635909989643
+        },
+        {
+          "first_view_date": "2019-10-28",
+          "view_sessions": 279533,
+          "vtoc_sessions": 11020,
+          "vtoctop_sessions": 6267,
+          "vtop_sessions": 17859,
+          "view_stage_loss": 268513,
+          "cart_stage_loss": 4753,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.03942289461351611
+        },
+        {
+          "first_view_date": "2019-10-28",
+          "view_sessions": 279533,
+          "vtoc_sessions": 11020,
+          "vtoctop_sessions": 6267,
+          "vtop_sessions": 17859,
+          "view_stage_loss": 268513,
+          "cart_stage_loss": 4753,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5686932849364791
+        },
+        {
+          "first_view_date": "2019-10-29",
+          "view_sessions": 275265,
+          "vtoc_sessions": 10681,
+          "vtoctop_sessions": 6010,
+          "vtop_sessions": 17306,
+          "view_stage_loss": 264584,
+          "cart_stage_loss": 4671,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.03880260839554611
+        },
+        {
+          "first_view_date": "2019-10-29",
+          "view_sessions": 275265,
+          "vtoc_sessions": 10681,
+          "vtoctop_sessions": 6010,
+          "vtop_sessions": 17306,
+          "view_stage_loss": 264584,
+          "cart_stage_loss": 4671,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5626813968729519
+        },
+        {
+          "first_view_date": "2019-10-30",
+          "view_sessions": 273512,
+          "vtoc_sessions": 10640,
+          "vtoctop_sessions": 6085,
+          "vtop_sessions": 17655,
+          "view_stage_loss": 262872,
+          "cart_stage_loss": 4555,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.03890140103542075
+        },
+        {
+          "first_view_date": "2019-10-30",
+          "view_sessions": 273512,
+          "vtoc_sessions": 10640,
+          "vtoctop_sessions": 6085,
+          "vtop_sessions": 17655,
+          "view_stage_loss": 262872,
+          "cart_stage_loss": 4555,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5718984962406015
+        },
+        {
+          "first_view_date": "2019-10-31",
+          "view_sessions": 279992,
+          "vtoc_sessions": 10634,
+          "vtoctop_sessions": 5980,
+          "vtop_sessions": 17258,
+          "view_stage_loss": 269358,
+          "cart_stage_loss": 4654,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "View-to-Cart",
+          "rate": 0.037979656561616046
+        },
+        {
+          "first_view_date": "2019-10-31",
+          "view_sessions": 279992,
+          "vtoc_sessions": 10634,
+          "vtoctop_sessions": 5980,
+          "vtop_sessions": 17258,
+          "view_stage_loss": 269358,
+          "cart_stage_loss": 4654,
+          "absolute_loss_priority": "View-to-Cart",
+          "series": "Cart-to-Purchase",
+          "rate": 0.5623471882640587
+        }
+      ],
+      "category_rates": [
+        {
+          "diagnostic_id": "H1",
+          "diagnostic_label": "View-to-Cart",
+          "segment_value": "electronics",
+          "eligible_sessions": 3964727,
+          "progressed_sessions": 401355,
+          "lost_sessions": 3563372,
+          "rate": 0.10123143409369674,
+          "wilson_95_low": 0.10093491154989408,
+          "wilson_95_high": 0.10152872937748413,
+          "denominator_share": 0.42897599678867987
+        },
+        {
+          "diagnostic_id": "H1",
+          "diagnostic_label": "View-to-Cart",
+          "segment_value": "unknown",
+          "eligible_sessions": 2902890,
+          "progressed_sessions": 74338,
+          "lost_sessions": 2828552,
+          "rate": 0.025608273134703693,
+          "wilson_95_low": 0.025427185376501838,
+          "wilson_95_high": 0.0257906164374643,
+          "denominator_share": 0.3140872325680661
+        },
+        {
+          "diagnostic_id": "H1",
+          "diagnostic_label": "View-to-Cart",
+          "segment_value": "appliances",
+          "eligible_sessions": 896317,
+          "progressed_sessions": 56757,
+          "lost_sessions": 839560,
+          "rate": 0.0633224629232738,
+          "wilson_95_low": 0.06282014553088558,
+          "wilson_95_high": 0.0638285233476189,
+          "denominator_share": 0.09697981185429393
+        },
+        {
+          "diagnostic_id": "H2",
+          "diagnostic_label": "Cart-to-Purchase",
+          "segment_value": "electronics",
+          "eligible_sessions": 401355,
+          "progressed_sessions": 216224,
+          "lost_sessions": 185131,
+          "rate": 0.5387350350687048,
+          "wilson_95_low": 0.537192450722843,
+          "wilson_95_high": 0.5402768779382278,
+          "denominator_share": 0.7042897352387905
+        },
+        {
+          "diagnostic_id": "H2",
+          "diagnostic_label": "Cart-to-Purchase",
+          "segment_value": "unknown",
+          "eligible_sessions": 74338,
+          "progressed_sessions": 30422,
+          "lost_sessions": 43916,
+          "rate": 0.4092388818639189,
+          "wilson_95_low": 0.40570908618612145,
+          "wilson_95_high": 0.4127780573227655,
+          "denominator_share": 0.13044683718449054
+        }
+      ],
+      "transitions": [
+        {
+          "transition": "View-to-Cart",
+          "qualifying_sessions": 569872,
+          "mean_seconds": 317.41749375298315,
+          "median_seconds": 63.0,
+          "p75_seconds": 204.0,
+          "p90_seconds": 560.0
+        },
+        {
+          "transition": "Cart-to-Purchase",
+          "qualifying_sessions": 288766,
+          "mean_seconds": 185.3919678909567,
+          "median_seconds": 92.0,
+          "p75_seconds": 179.0,
+          "p90_seconds": 335.0
+        },
+        {
+          "transition": "View-to-Purchase",
+          "qualifying_sessions": 627921,
+          "mean_seconds": 419.15808517313485,
+          "median_seconds": 178.0,
+          "p75_seconds": 388.0,
+          "p90_seconds": 828.0
+        }
+      ]
+    }
+  }
+}

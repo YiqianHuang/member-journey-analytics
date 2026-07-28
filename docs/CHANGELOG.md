@@ -5,6 +5,26 @@ log.
 
 ## 2026-07-27
 
+### Phase 5 execution implementation locked
+
+- The primary full-month funnel reuses the verified
+  `phase4.ordered_steps` existential first-later implementation and adds the
+  separate strict-time VtoP diagnostic.
+- First-view category and price attributes use a deterministic event-time and
+  attribute tie-break for reproducible segment assignment. The tie-break does
+  not establish within-second event order.
+- Registered sensitivity rows include same-product matching, exact-identical
+  row removal, and exclusion above the pre-outcome valid-session P99 thresholds
+  for duration and event count. None replaces the full-session primary result.
+- Daily stability uses first-view date as QA only. It is not regime reporting;
+  the regime anchor remains unlocked.
+- Phase 5 exports aggregate evidence only. Raw session and user identifiers
+  remain inside the ignored DuckDB database.
+- The stakeholder report is a reproducible, bounded manifest/snapshot artifact
+  generated from the reviewed aggregate CSV outputs. It contains no raw
+  session or user identifiers and does not introduce a separate analytical
+  calculation path.
+
 ### Phase 5 diagnostic framework simplified
 
 - H1 and H2 remain as historical identifiers, but they are now diagnostic

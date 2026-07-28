@@ -1,0 +1,15 @@
+check_id,check_name,passed,expected_or_upper,actual
+QA-01,All valid sessions >= View sessions,true,9244073,9242305
+QA-02,View sessions >= VtoC sessions,true,9242305,569872
+QA-03,VtoC sessions >= VtoCtoP sessions,true,569872,288766
+QA-04,View sessions >= VtoP sessions,true,9242305,627921
+QA-05,VtoP sessions >= VtoCtoP sessions,true,627921,288766
+QA-06,One row per valid session,true,9244073,9244073
+QA-07,Null-session rows excluded,true,0,0
+QA-08,Multi-user sessions excluded,true,0,0
+QA-09,Strict-time transition seconds are positive,true,0,0
+QA-10,Same-product stages are subsets of any-product stages,true,All same-product counts <= main counts,569090/283530/627617
+QA-11,Exact-duplicate removal preserves binary stages,true,TRUE,true
+QA-12,Registered category coverage reaches 75%,true,TRUE,true
+QA-13,Price-band sensitivity coverage reaches 75%,true,TRUE,true
+QA-14,Deterministic replay examples match expected flags,true,TRUE,true

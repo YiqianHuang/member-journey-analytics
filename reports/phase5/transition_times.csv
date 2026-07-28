@@ -1,0 +1,4 @@
+display_order,transition,qualifying_sessions,mean_seconds,median_seconds,p75_seconds,p90_seconds
+1,View-to-Cart,569872,317.41749375298315,63.0,204.0,560.0
+2,Cart-to-Purchase,288766,185.3919678909567,92.0,179.0,335.0
+3,View-to-Purchase,627921,419.15808517313485,178.0,388.0,828.0

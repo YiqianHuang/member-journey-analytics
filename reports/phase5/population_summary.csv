@@ -1,0 +1,2 @@
+source_rows,excluded_null_session_rows,nonnull_sessions,valid_sessions,excluded_multi_user_sessions,valid_session_rows,excluded_multi_user_rows
+42448764,2,9244421,9244073,348,42447579,1183

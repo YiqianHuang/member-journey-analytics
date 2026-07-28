@@ -1,0 +1,21 @@
+{
+  "name": "E-commerce Journey Diagnostics",
+  "dataColors": [
+    "#2F6BFF",
+    "#D6A64B",
+    "#D97745",
+    "#7B8F4E",
+    "#93B4E8",
+    "#9CA3AF"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#2F6BFF",
+  "good": "#2F6BFF",
+  "neutral": "#D6A64B",
+  "bad": "#D97745",
+  "maximum": "#2F6BFF",
+  "center": "#F3F4F6",
+  "minimum": "#D97745",
+  "null": "#D1D5DB"
+}

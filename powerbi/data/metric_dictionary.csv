@@ -1,0 +1,10 @@
+metric_name,formula,unit,primary_use,source,caveat
+VtoC rate,VtoC sessions / View sessions,Percent,Primary same-session progression metric,reports/phase5/funnel_metrics.csv,Strict view_time < cart_time; each session counts once.
+CtoP rate,VtoCtoP sessions / VtoC sessions,Percent,Downstream funnel guardrail,reports/phase5/funnel_metrics.csv,Uses a different denominator from VtoC rate.
+View-stage loss,View sessions - VtoC sessions,Sessions,Absolute loss priority,reports/phase5/stage_losses.csv,"Observed non-progression, not proven customer intent."
+Entry-mix expected VtoC rate,Daily first-view category-price mix weighted by leave-one-day-out monthly cell rates,Percent,Time-baseline comparator,reports/phase9/daily_mix_baseline.csv,"Descriptive expected rate, not a forecast."
+Residual vs entry mix,Actual VtoC rate - entry-mix expected VtoC rate,Percentage points,Time-series diagnostic,reports/phase9/daily_mix_baseline.csv,Requires external logs before assigning a business cause.
+Benchmark-gap sessions,"Eligible sessions * max(monthly VtoC rate - segment VtoC rate, 0)",Session-equivalents,Descriptive segment prioritization,reports/phase9/category_price_priority.csv,"Not recoverable volume, expected uplift, or a forecast."
+Standardized VtoC rate,"Direct standardization over observed rate block, 6-hour UTC band, weekday, and brand completeness",Percent,Adjusted target association,reports/phase9/adjusted_target_association.csv,"Adjusted historical association, not a causal effect."
+Unknown first-view share,Unknown first-view sessions / View sessions,Percent,Instrumentation guardrail,reports/phase9/overall_summary.csv,Measure separately for category and brand.
+Cluster-adjusted sample size,Independent-session bound * planning design effect,Sessions,Prospective experiment planning,reports/phase9/experiment_cluster_adjustment.csv,"Still excludes ramp, allocation loss, and exclusions."

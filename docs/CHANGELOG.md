@@ -5,6 +5,26 @@ log.
 
 ## 2026-07-28
 
+### Phase 10 Power BI implementation contract prepared
+
+- Phase 10 reuses only validated Phase 5 and Phase 9 aggregate outputs. Its
+  builder may reshape them for Power BI but must not query raw events,
+  recalculate the canonical funnel independently, or select a new target.
+- The Power BI model uses single-direction dimension-to-fact relationships for
+  date and observed rate block. Full-month KPI, segment, adjusted-association,
+  experiment, and data-quality tables remain disconnected so incompatible
+  slicers cannot change their denominators.
+- The locked report contains four native-visual pages: Executive overview,
+  Time & operations, Segment opportunity, and Experiment & data quality.
+  Full-month KPI cards remain fixed; date, block, driver, and MDE controls
+  affect only compatible visuals.
+- Benchmark-gap sessions, adjusted associations, rate blocks, change points,
+  multiplicity results, and experiment sizing retain their Phase 9 caveats in
+  page subtitles and callouts.
+- The repository delivers modeled CSVs, manifests, a theme, DAX, a build guide,
+  a visual specification, and an automated reconciliation check. The final
+  `.pbix`, PDF, and screenshots require Power BI Desktop assembly and visual QA.
+
 ### Phase 9.1 business-readiness hardening completed
 
 - The full-month-selected `apparel | Q1` target is evaluated in each of the

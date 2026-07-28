@@ -1,0 +1,4 @@
+stage_order,stage_name,eligible_sessions,reached_sessions,lost_from_prior_stage,conversion_from_prior,conversion_from_view
+1,View sessions,9242305,9242305,0,1,1
+2,VtoC sessions,9242305,569872,8672433,0.06165907747039294,0.06165907747039294
+3,VtoCtoP sessions,569872,288766,281106,0.5067208074795744,0.03124393752424314

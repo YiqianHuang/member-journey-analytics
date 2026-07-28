@@ -1,0 +1,2431 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "Phase 9 Business Driver Diagnostics",
+    "description": "Decision-ready entry-segment and time-baseline diagnostics with evidence-bounded recommendations and a prospective A/B plan.",
+    "generatedAt": "2026-07-28T21:39:35Z",
+    "sources": [
+      {
+        "id": "source_summary",
+        "label": "Phase 9 portfolio summary",
+        "path": "reports/phase9/overall_summary.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns the valid View-session population, ordered View-to-Cart outcome, losses, users, and entry-attribute completeness.",
+          "sql": "SELECT * FROM phase9.overall_summary;",
+          "tables_used": [
+            "phase9.overall_summary"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "VtoC rate = VtoC sessions / View sessions.",
+            "View-stage loss = View sessions - VtoC sessions.",
+            "Unknown shares use the first-view category or brand assignment."
+          ]
+        }
+      },
+      {
+        "id": "source_daily",
+        "label": "Phase 9 daily entry-mix baseline",
+        "path": "reports/phase9/daily_mix_baseline.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns daily actual VtoC rates and leave-one-day-out expected rates based on the observed first-view category-price mix.",
+          "sql": "SELECT * FROM phase9.daily_mix_baseline ORDER BY first_view_date;",
+          "tables_used": [
+            "phase9.daily_mix_baseline"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Daily actual VtoC rate = daily VtoC sessions / daily View sessions.",
+            "Entry-mix expected rate = the daily category-price composition weighted by leave-one-day-out monthly cell rates.",
+            "Residual = actual VtoC rate - entry-mix expected VtoC rate."
+          ]
+        }
+      },
+      {
+        "id": "source_blocks",
+        "label": "Phase 9 observed rate blocks",
+        "path": "reports/phase9/observed_rate_blocks.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Groups consecutive dates whose VtoC rate is on the same side of the full-month rate.",
+          "sql": "SELECT * FROM phase9.observed_rate_blocks ORDER BY block_id;",
+          "tables_used": [
+            "phase9.observed_rate_blocks"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Rate state is at-or-above or below the full-month VtoC rate.",
+            "Block residual = block actual VtoC rate - weighted entry-mix expected VtoC rate."
+          ]
+        }
+      },
+      {
+        "id": "source_stability",
+        "label": "Phase 9.1 selected-target stability",
+        "path": "reports/phase9/target_stability_by_block.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns apparel Q1 and all-other-session VtoC rates, user-clustered intervals, and rate gaps in each observed block.",
+          "sql": "SELECT * FROM phase9.target_stability_by_block ORDER BY block_id;",
+          "tables_used": [
+            "phase9.target_stability_by_block"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view.",
+            "The target was selected on the full month and then evaluated descriptively in all five observed blocks."
+          ],
+          "metric_definitions": [
+            "Target VtoC rate = target progressed sessions / target eligible sessions within the block.",
+            "Comparator VtoC rate = all non-target progressed sessions / all non-target eligible sessions within the block.",
+            "Uncertainty uses a user-cluster sandwich variance; this is post-selection stability, not holdout confirmation."
+          ]
+        }
+      },
+      {
+        "id": "source_adjusted",
+        "label": "Phase 9.1 adjusted target association",
+        "path": "reports/phase9/adjusted_target_association.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns crude and directly standardized apparel Q1 versus all-other-session VtoC rates.",
+          "sql": "SELECT * FROM phase9.adjusted_target_association;",
+          "tables_used": [
+            "phase9.adjusted_target_association"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Direct standardization uses the portfolio distribution over observed rate block, 6-hour UTC band, weekday, and brand completeness.",
+            "The standardized gap is an adjusted historical association, not a causal product effect."
+          ]
+        }
+      },
+      {
+        "id": "source_multiplicity",
+        "label": "Phase 9.1 multiplicity-controlled driver scans",
+        "path": "reports/phase9/driver_multiple_comparisons.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns material brand and product rates versus their complements with Benjamini-Hochberg FDR control.",
+          "sql": "SELECT * FROM phase9.driver_multiple_comparisons ORDER BY driver_name, bh_fdr_q_value, segment_value;",
+          "tables_used": [
+            "phase9.driver_multiple_comparisons"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view.",
+            "Brand tests require at least 10,000 View sessions; product tests require at least 5,000."
+          ],
+          "metric_definitions": [
+            "Each segment is compared with all other sessions in the same material driver family.",
+            "BH-FDR q-values control the expected false-discovery proportion within brand and product families."
+          ]
+        }
+      },
+      {
+        "id": "source_changepoints",
+        "label": "Phase 9.1 formal change-point sensitivity",
+        "path": "reports/phase9/changepoint_sensitivity.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns global penalized binomial daily change-point solutions under three penalty strengths.",
+          "sql": "SELECT * FROM phase9.changepoint_sensitivity ORDER BY penalty_multiplier;",
+          "tables_used": [
+            "phase9.changepoint_sensitivity",
+            "phase9.changepoint_boundaries"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view.",
+            "Every fitted segment contains at least three complete days."
+          ],
+          "metric_definitions": [
+            "Change points minimize daily binomial deviance plus a session-BIC penalty.",
+            "Consensus boundaries appear under all 1x, 4x, and 10x session-BIC policies."
+          ]
+        }
+      },
+      {
+        "id": "source_segments",
+        "label": "Phase 9 category-price priority output",
+        "path": "reports/phase9/category_price_priority.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns material first-view category-price slices with ordered and same-product VtoC rates and descriptive benchmark gaps.",
+          "sql": "SELECT * FROM phase9.driver_segments WHERE driver_name = 'category_price' AND material_segment ORDER BY benchmark_gap_sessions DESC, eligible_sessions DESC, segment_value;",
+          "tables_used": [
+            "phase9.driver_segments"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view.",
+            "Material category-price cells have at least 1,000 View sessions and at least 1% of all View sessions.",
+            "The report chart excludes unknown categories and invalid price bands."
+          ],
+          "metric_definitions": [
+            "Benchmark gap = MAX(0, full-month VtoC rate - segment VtoC rate).",
+            "Benchmark-gap sessions = eligible sessions * benchmark gap.",
+            "Benchmark-gap sessions are a prioritization quantity, not recoverable sessions or a forecast."
+          ]
+        }
+      },
+      {
+        "id": "source_recommendations",
+        "label": "Phase 9 recommendation register",
+        "path": "reports/phase9/recommendation_register.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns evidence-bounded recommendations, actions, and decision gates.",
+          "sql": "SELECT * FROM phase9.recommendation_register ORDER BY priority;",
+          "tables_used": [
+            "phase9.recommendation_register"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Recommendations separate historical association, data quality, and prospective validation."
+          ]
+        }
+      },
+      {
+        "id": "source_test_plan",
+        "label": "Phase 9 prospective A/B plan",
+        "path": "reports/phase9/ab_test_plan.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns the locked decision, exposure, randomization, metrics, guardrails, duration, and decision rule for a prospective test.",
+          "sql": "SELECT * FROM phase9.ab_test_plan ORDER BY plan_order;",
+          "tables_used": [
+            "phase9.ab_test_plan"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Primary metric uses the canonical same-session ordered VtoC definition.",
+            "Randomization is sticky 50/50 by user_id with user-clustered inference."
+          ]
+        }
+      },
+      {
+        "id": "source_sizing",
+        "label": "Phase 9.1 user-cluster-adjusted experiment sizing",
+        "path": "reports/phase9/experiment_cluster_adjustment.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns independent-session bounds and their historical user-clustering adjustments for the selected segment.",
+          "sql": "SELECT * FROM phase9.experiment_cluster_adjustment ORDER BY absolute_mde;",
+          "tables_used": [
+            "phase9.ab_test_sizing",
+            "phase9.target_clustered_uncertainty",
+            "phase9.experiment_cluster_adjustment"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Two-sided alpha = 0.05 and target power = 0.80.",
+            "The historical planning design effect is user-cluster variance divided by independent-session variance, floored at 1.0.",
+            "Production sizing must still account for ramp, exclusions, allocation loss, and full-week coverage."
+          ]
+        }
+      },
+      {
+        "id": "source_scenarios",
+        "label": "Phase 9 arithmetic opportunity scenarios",
+        "path": "reports/phase9/opportunity_scenarios.csv",
+        "query": {
+          "engine": "DuckDB 1.3.2",
+          "language": "SQL",
+          "executed_at": "2026-07-28T21:39:35Z",
+          "description": "Returns portfolio-wide arithmetic session equivalents for illustrative absolute VtoC changes.",
+          "sql": "SELECT * FROM phase9.opportunity_scenarios ORDER BY absolute_vtoc_delta;",
+          "tables_used": [
+            "phase9.opportunity_scenarios"
+          ],
+          "filters": [
+            "Source window is October 1 through October 31, 2019 (UTC).",
+            "Sessions with null session IDs or more than one user ID are excluded.",
+            "Primary outcome requires a cart event strictly later than the first view in the same session.",
+            "Driver attributes are assigned at the deterministic first view."
+          ],
+          "metric_definitions": [
+            "Additional VtoC sessions = View sessions * illustrative absolute VtoC change.",
+            "Downstream VtoCtoP session equivalents assume the observed CtoP rate remains stable.",
+            "Scenarios are arithmetic illustrations, not forecasts."
+          ]
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "chart_daily_actual_expected",
+        "title": "Daily actual and entry-mix expected VtoC rates",
+        "subtitle": "October 2019; expected rates use leave-one-day-out first-view category-price cell baselines.",
+        "type": "line",
+        "dataset": "daily_rates",
+        "sourceId": "source_daily",
+        "encodings": {
+          "x": {
+            "field": "first_view_date",
+            "type": "temporal",
+            "label": "First-view date"
+          },
+          "y": {
+            "field": "rate",
+            "type": "quantitative",
+            "format": "percent",
+            "label": "VtoC rate"
+          },
+          "color": {
+            "field": "series",
+            "type": "nominal",
+            "label": "Series"
+          }
+        },
+        "xAxisTitle": "First-view date",
+        "yAxisTitle": "VtoC rate",
+        "valueFormat": "percent",
+        "layout": "full"
+      },
+      {
+        "id": "chart_target_stability",
+        "title": "Selected-target and comparator VtoC rates across blocks",
+        "subtitle": "Apparel Q1 versus all other View sessions; five discrete October 2019 periods.",
+        "type": "bar",
+        "dataset": "target_stability_rates",
+        "sourceId": "source_stability",
+        "encodings": {
+          "x": {
+            "field": "block_label",
+            "type": "nominal",
+            "label": "Observed rate block"
+          },
+          "y": {
+            "field": "rate",
+            "type": "quantitative",
+            "format": "percent",
+            "label": "VtoC rate"
+          },
+          "color": {
+            "field": "series",
+            "type": "nominal",
+            "label": "Comparison group"
+          }
+        },
+        "options": {
+          "orientation": "vertical",
+          "grouping": "grouped",
+          "legend": {
+            "show": true
+          }
+        },
+        "xAxisTitle": "Observed rate block",
+        "yAxisTitle": "VtoC rate",
+        "valueFormat": "percent",
+        "layout": "full"
+      },
+      {
+        "id": "chart_known_segment_gaps",
+        "title": "Benchmark-gap session-equivalents for known entry slices",
+        "subtitle": "Material category-price cells below the monthly portfolio rate; descriptive prioritization, not expected uplift.",
+        "type": "bar",
+        "dataset": "segment_gaps",
+        "sourceId": "source_segments",
+        "encodings": {
+          "x": {
+            "field": "segment",
+            "type": "nominal",
+            "label": "First-view category and price band"
+          },
+          "y": {
+            "field": "benchmark_gap_sessions",
+            "type": "quantitative",
+            "format": "compact",
+            "label": "Benchmark-gap session-equivalents"
+          }
+        },
+        "xAxisTitle": "First-view category and price band",
+        "yAxisTitle": "Session-equivalents",
+        "valueFormat": "compact",
+        "layout": "full"
+      },
+      {
+        "id": "chart_opportunity_scenarios",
+        "title": "Illustrative portfolio VtoC change scenarios",
+        "subtitle": "Arithmetic session-equivalents across 9.24M View sessions; not forecasts.",
+        "type": "bar",
+        "dataset": "scenario_rows",
+        "sourceId": "source_scenarios",
+        "encodings": {
+          "x": {
+            "field": "scenario_label",
+            "type": "nominal",
+            "label": "Absolute VtoC change"
+          },
+          "y": {
+            "field": "additional_vtoc_sessions",
+            "type": "quantitative",
+            "format": "compact",
+            "label": "Additional VtoC session-equivalents"
+          }
+        },
+        "xAxisTitle": "Absolute VtoC change",
+        "yAxisTitle": "VtoC session-equivalents",
+        "valueFormat": "compact",
+        "layout": "full"
+      }
+    ],
+    "tables": [
+      {
+        "id": "table_blocks",
+        "title": "Observed VtoC rate blocks",
+        "subtitle": "Consecutive dates on the same side of the full-month VtoC rate, compared with entry-mix expectations.",
+        "dataset": "block_rows",
+        "sourceId": "source_blocks",
+        "defaultSort": {
+          "field": "block_id",
+          "direction": "asc"
+        },
+        "density": "spacious",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "block_id",
+            "label": "Block",
+            "format": "number"
+          },
+          {
+            "field": "period",
+            "label": "Observed period",
+            "type": "text"
+          },
+          {
+            "field": "observed_days",
+            "label": "Days",
+            "format": "number"
+          },
+          {
+            "field": "rate_state",
+            "label": "State",
+            "type": "text"
+          },
+          {
+            "field": "actual_vtoc_rate",
+            "label": "Actual VtoC",
+            "format": "percent"
+          },
+          {
+            "field": "entry_mix_expected_vtoc_rate",
+            "label": "Mix expected",
+            "format": "percent"
+          },
+          {
+            "field": "residual_vs_entry_mix",
+            "label": "Residual",
+            "format": "percent"
+          }
+        ]
+      },
+      {
+        "id": "table_consensus_changepoints",
+        "title": "Consensus daily change-point boundaries",
+        "subtitle": "Boundaries retained by all three session-BIC penalty policies; minimum three days per segment.",
+        "dataset": "consensus_boundary_rows",
+        "sourceId": "source_changepoints",
+        "defaultSort": {
+          "field": "boundary_date",
+          "direction": "asc"
+        },
+        "density": "spacious",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "boundary_date",
+            "label": "Boundary date",
+            "type": "date"
+          },
+          {
+            "field": "previous_vtoc_rate",
+            "label": "Before",
+            "format": "percent"
+          },
+          {
+            "field": "current_vtoc_rate",
+            "label": "After",
+            "format": "percent"
+          },
+          {
+            "field": "rate_change",
+            "label": "Change",
+            "format": "percent",
+            "semantic": "movement"
+          },
+          {
+            "field": "sensitivity_support_count",
+            "label": "Policies",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "table_adjusted_association",
+        "title": "Crude and standardized target comparison",
+        "subtitle": "Standardized to block, UTC hour band, weekday, and brand completeness; 100% common-support coverage.",
+        "dataset": "adjusted_rows",
+        "sourceId": "source_adjusted",
+        "defaultSort": {
+          "field": "standardized_vtoc_rate",
+          "direction": "asc"
+        },
+        "density": "spacious",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "comparison_group",
+            "label": "Comparison group",
+            "type": "text"
+          },
+          {
+            "field": "eligible_sessions",
+            "label": "View sessions",
+            "format": "compact"
+          },
+          {
+            "field": "crude_vtoc_rate",
+            "label": "Crude VtoC",
+            "format": "percent"
+          },
+          {
+            "field": "standardized_vtoc_rate",
+            "label": "Standardized VtoC",
+            "format": "percent"
+          }
+        ]
+      },
+      {
+        "id": "table_driver_scan",
+        "title": "Largest negative brand and product associations",
+        "subtitle": "Five material known rows per driver; q-values use within-family Benjamini-Hochberg FDR control.",
+        "dataset": "driver_scan_rows",
+        "sourceId": "source_multiplicity",
+        "defaultSort": {
+          "field": "rate_difference_vs_rest",
+          "direction": "asc"
+        },
+        "density": "dense",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "driver",
+            "label": "Driver",
+            "type": "text"
+          },
+          {
+            "field": "segment",
+            "label": "Segment",
+            "type": "text"
+          },
+          {
+            "field": "eligible_sessions",
+            "label": "View sessions",
+            "format": "compact"
+          },
+          {
+            "field": "segment_vtoc_rate",
+            "label": "Segment VtoC",
+            "format": "percent"
+          },
+          {
+            "field": "rest_vtoc_rate",
+            "label": "All other VtoC",
+            "format": "percent"
+          },
+          {
+            "field": "rate_difference_vs_rest",
+            "label": "Rate difference",
+            "format": "percent",
+            "semantic": "movement"
+          },
+          {
+            "field": "bh_fdr_q_value",
+            "label": "BH-FDR q",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "table_recommendations",
+        "title": "Recommended actions and decision gates",
+        "subtitle": "Actions distinguish measurement work, operating diagnosis, and prospective product validation.",
+        "dataset": "recommendation_rows",
+        "sourceId": "source_recommendations",
+        "defaultSort": {
+          "field": "priority",
+          "direction": "asc"
+        },
+        "density": "spacious",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "priority",
+            "label": "Priority",
+            "format": "number"
+          },
+          {
+            "field": "recommendation",
+            "label": "Recommendation",
+            "type": "text"
+          },
+          {
+            "field": "evidence",
+            "label": "Evidence",
+            "type": "text"
+          },
+          {
+            "field": "next_action",
+            "label": "Next action",
+            "type": "text"
+          },
+          {
+            "field": "decision_gate",
+            "label": "Decision gate",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "id": "table_test_plan",
+        "title": "Prospective A/B test contract",
+        "subtitle": "Paper design for the selected known entry slice; no experiment has been run.",
+        "dataset": "test_plan_rows",
+        "sourceId": "source_test_plan",
+        "defaultSort": {
+          "field": "plan_order",
+          "direction": "asc"
+        },
+        "density": "spacious",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "plan_order",
+            "label": "Order",
+            "format": "number"
+          },
+          {
+            "field": "plan_item",
+            "label": "Plan item",
+            "type": "text"
+          },
+          {
+            "field": "locked_definition",
+            "label": "Locked definition",
+            "type": "text"
+          }
+        ]
+      },
+      {
+        "id": "table_sizing",
+        "title": "User-cluster-adjusted experiment sizing",
+        "subtitle": "Two-sided 5% alpha and 80% power; historical planning design effect 1.008.",
+        "dataset": "sizing_rows",
+        "sourceId": "source_sizing",
+        "defaultSort": {
+          "field": "cluster_adjusted_sessions_per_arm",
+          "direction": "desc"
+        },
+        "density": "spacious",
+        "layout": "full",
+        "columns": [
+          {
+            "field": "mde_label",
+            "label": "Absolute MDE",
+            "type": "text"
+          },
+          {
+            "field": "baseline_vtoc_rate",
+            "label": "Baseline VtoC",
+            "format": "percent"
+          },
+          {
+            "field": "treatment_rate",
+            "label": "Treatment rate",
+            "format": "percent"
+          },
+          {
+            "field": "independent_sessions_per_arm",
+            "label": "Independent / arm",
+            "format": "compact"
+          },
+          {
+            "field": "cluster_adjusted_sessions_per_arm",
+            "label": "Cluster-adjusted / arm",
+            "format": "compact"
+          },
+          {
+            "field": "cluster_adjusted_total_sessions",
+            "label": "Adjusted total",
+            "format": "compact"
+          },
+          {
+            "field": "planning_minimum_calendar_days",
+            "label": "Planning minimum days",
+            "format": "number"
+          }
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# Phase 9 Business Driver Diagnostics",
+        "layout": "full"
+      },
+      {
+        "id": "executive_summary",
+        "type": "markdown",
+        "body": "## Executive Summary\n\n- **The 6.17% View-to-Cart baseline is not stable through the month.** Five consecutive high/low rate blocks remain after controlling for the observed first-view category-price mix, so entry mix does not explain the time shifts. Formal sensitivity retains 5 daily boundaries under all three penalties, including an additional October 18 shift.\n- **Measurement quality is the first operating priority.** First-view category is unknown for 31.41% of View sessions and brand is unknown for 12.97%; those rows should not be interpreted as customer behavior until their provenance is reconciled.\n- **The first well-instrumented product opportunity is apparel | Q1.** It covers 1.70% of View sessions and converts at 0.44%, versus 6.17% overall. It stays below all-other-session rates in every observed block, and the standardized gap remains -5.83 percentage points. This is a stable association, not proof of product causality.\n- **Recommended decision:** audit the consensus rate boundaries against business and tracking logs, then run the predeclared user-randomized test only after telemetry QA. Historical user clustering raises the paper sample target by only 0.8%.",
+        "layout": "full"
+      },
+      {
+        "id": "time_finding",
+        "type": "markdown",
+        "sourceId": "source_blocks",
+        "body": "## Entry mix does not explain the month’s rate shifts\n\nThe observed month resolves into five consecutive blocks: three below the monthly VtoC rate and two at or above it. After standardizing each block to its observed first-view category-price mix, residuals still range from roughly -2.23 to +1.62 percentage points. The file therefore supports an operational change review, but it cannot identify whether the cause was tracking, releases, traffic, campaigns, merchandising, or inventory.",
+        "layout": "full"
+      },
+      {
+        "id": "daily_chart_block",
+        "type": "chart",
+        "chartId": "chart_daily_actual_expected",
+        "layout": "full"
+      },
+      {
+        "id": "blocks_table_block",
+        "type": "table",
+        "tableId": "table_blocks",
+        "layout": "full"
+      },
+      {
+        "id": "changepoint_finding",
+        "type": "markdown",
+        "sourceId": "source_changepoints",
+        "body": "## Formal change-point sensitivity adds an October 18 operating boundary\n\nAll three penalized binomial policies retain October 4, 7, 14, 18, and 28. The less conservative policies also retain October 11. The original five-block display therefore captures the largest high/low swings but masks a material step-down within October 14–27. October 18 should be included in the release, campaign, catalog, tracking, and inventory-log review; the event file alone cannot name the cause.",
+        "layout": "full"
+      },
+      {
+        "id": "changepoint_table_block",
+        "type": "table",
+        "tableId": "table_consensus_changepoints",
+        "layout": "full"
+      },
+      {
+        "id": "segment_finding",
+        "type": "markdown",
+        "sourceId": "source_segments",
+        "body": "## Apparel Q1 is the clearest known entry slice for discovery\n\n`apparel | Q1` contains 157,036 View sessions (1.70% of the denominator) and a 0.44% ordered VtoC rate. The same-product sensitivity is 0.43%, so the low rate is not created by cross-product carts. The slice is suitable for targeted qualitative review and prospective testing, not a historical claim that apparel or price caused the gap.",
+        "layout": "full"
+      },
+      {
+        "id": "segment_chart_block",
+        "type": "chart",
+        "chartId": "chart_known_segment_gaps",
+        "layout": "full"
+      },
+      {
+        "id": "stability_finding",
+        "type": "markdown",
+        "sourceId": "source_stability",
+        "body": "## The selected slice stays low in every operating period\n\n`apparel | Q1` ranges from 0.20% to 0.69% across the five observed blocks and remains below the all-other-session rate each time. The full-month user-clustered 95% interval is 0.40%–0.47%. This consistency makes the slice a defensible discovery and test population, but it is post-selection evidence because the target was chosen using the same month.",
+        "layout": "full"
+      },
+      {
+        "id": "stability_chart_block",
+        "type": "chart",
+        "chartId": "chart_target_stability",
+        "layout": "full"
+      },
+      {
+        "id": "adjusted_finding",
+        "type": "markdown",
+        "sourceId": "source_adjusted",
+        "body": "## Observed time and brand completeness do not explain the target gap\n\nAfter direct standardization, `apparel | Q1` has a 0.42% VtoC rate versus 6.25% for all other View sessions, a -5.83-percentage-point gap with full common-support coverage. The adjustment controls the observed rate block, UTC hour band, weekday, and whether brand is known. It cannot control unavailable channel, device, promotion, inventory, performance, or UI conditions, so the result remains associative.",
+        "layout": "full"
+      },
+      {
+        "id": "adjusted_table_block",
+        "type": "table",
+        "tableId": "table_adjusted_association",
+        "layout": "full"
+      },
+      {
+        "id": "multiplicity_finding",
+        "type": "markdown",
+        "sourceId": "source_multiplicity",
+        "body": "## Statistical significance is abundant; practical priority must use size and actionability\n\nAfter within-family FDR control, 82 of 90 material brands and 190 of 197 material products differ from their complements at q ≤ 0.05. With millions of sessions, significance alone is not selective. The table therefore shows the largest negative known associations, while investigation priority should still combine rate gap, denominator size, instrumentation quality, and a credible product lever.",
+        "layout": "full"
+      },
+      {
+        "id": "multiplicity_table_block",
+        "type": "table",
+        "tableId": "table_driver_scan",
+        "layout": "full"
+      },
+      {
+        "id": "measurement_finding",
+        "type": "markdown",
+        "sourceId": "source_summary",
+        "body": "## Unknown entry attributes are a measurement queue, not a customer segment\n\nUnknown category covers 31.41% of View sessions and unknown brand covers 12.97%. Because missingness is both large and associated with lower observed VtoC, the first action is to reconcile catalog mapping and event-source provenance. A product recommendation based on the unknown rows would not be decision-safe.",
+        "layout": "full"
+      },
+      {
+        "id": "recommendation_intro",
+        "type": "markdown",
+        "body": "## Recommended sequence: measure, explain, then test\n\nThe actions below deliberately separate data-quality work from historical diagnosis and prospective product validation. Each step has a gate that prevents an observational association from being treated as proven uplift.",
+        "layout": "full"
+      },
+      {
+        "id": "recommendations_table_block",
+        "type": "table",
+        "tableId": "table_recommendations",
+        "layout": "full"
+      },
+      {
+        "id": "scenario_finding",
+        "type": "markdown",
+        "sourceId": "source_scenarios",
+        "body": "## Small rate changes would be material at portfolio scale\n\nAcross 9.24M View sessions, an illustrative +0.25 to +1.00 percentage-point absolute VtoC change corresponds to roughly 23k–92k additional VtoC session-equivalents. These values communicate scale only; they are not forecasts and do not substitute for a targeted experiment.",
+        "layout": "full"
+      },
+      {
+        "id": "scenario_chart_block",
+        "type": "chart",
+        "chartId": "chart_opportunity_scenarios",
+        "layout": "full"
+      },
+      {
+        "id": "test_finding",
+        "type": "markdown",
+        "sourceId": "source_test_plan",
+        "body": "## The next product decision is a prospective user-randomized test\n\nThe paper design targets `apparel | Q1` and tests a clearer purchase-readiness module and primary add-to-cart action. Assignment is sticky 50/50 by user, exposure is logged before any cart, and the primary metric remains the canonical same-session ordered VtoC rate. Run for at least 14 complete days and until a cluster-adjusted sample target is met.",
+        "layout": "full"
+      },
+      {
+        "id": "test_plan_table_block",
+        "type": "table",
+        "tableId": "table_test_plan",
+        "layout": "full"
+      },
+      {
+        "id": "sizing_context",
+        "type": "markdown",
+        "sourceId": "source_sizing",
+        "body": "## User clustering barely changes sample size; the 14-day rule still governs\n\nThe historical user-cluster design effect is 1.008. For a +0.50 percentage-point MDE, that raises the independent 8,550-session bound to 8,618 sessions. Historical volume could supply that count quickly, but a short run would not cover weekday cycles or reveal telemetry drift. The predeclared 14-complete-day minimum remains the operational planning rule, with further allowance for ramp, exclusions, and allocation loss.",
+        "layout": "full"
+      },
+      {
+        "id": "sizing_table_block",
+        "type": "table",
+        "tableId": "table_sizing",
+        "layout": "full"
+      },
+      {
+        "id": "caveats",
+        "type": "markdown",
+        "body": "## What remains unanswered\n\n- The source cannot separate tracking changes from product, traffic, campaign, merchandising, or inventory changes.\n- Channel, device, geography, promotion exposure, stock status, page performance, UI errors, experiment assignment, order ID, currency metadata, refunds, and margin are absent.\n- The selected target and its five-block stability use the same month, so the stability check is descriptive rather than an independent holdout.\n- Direct standardization covers observed time and brand completeness only; entry descriptors remain correlated and are not independent causes.\n- FDR control addresses multiplicity, but the very large sample makes statistical significance common; effect size, volume, instrumentation, and actionability still govern priority.\n- Formal change points identify dates to investigate, not named business regimes or causes.\n- The historical file supports prioritization and test design; it does not estimate causal lift or revenue.",
+        "layout": "full"
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-07-28T21:39:35Z",
+    "status": "ready",
+    "datasets": {
+      "daily_rates": [
+        {
+          "first_view_date": "2019-10-01",
+          "view_sessions": 268618,
+          "vtoc_sessions": 10130,
+          "actual_vtoc_rate": 0.03771154576387286,
+          "entry_mix_expected_vtoc_rate": 0.06225152723208051,
+          "residual_vs_entry_mix": -0.02453998146820765,
+          "series": "Actual VtoC",
+          "rate": 0.03771154576387286
+        },
+        {
+          "first_view_date": "2019-10-01",
+          "view_sessions": 268618,
+          "vtoc_sessions": 10130,
+          "actual_vtoc_rate": 0.03771154576387286,
+          "entry_mix_expected_vtoc_rate": 0.06225152723208051,
+          "residual_vs_entry_mix": -0.02453998146820765,
+          "series": "Entry-mix expected",
+          "rate": 0.06225152723208051
+        },
+        {
+          "first_view_date": "2019-10-02",
+          "view_sessions": 260190,
+          "vtoc_sessions": 10540,
+          "actual_vtoc_rate": 0.040508858910795954,
+          "entry_mix_expected_vtoc_rate": 0.06328810873397724,
+          "residual_vs_entry_mix": -0.02277924982318128,
+          "series": "Actual VtoC",
+          "rate": 0.040508858910795954
+        },
+        {
+          "first_view_date": "2019-10-02",
+          "view_sessions": 260190,
+          "vtoc_sessions": 10540,
+          "actual_vtoc_rate": 0.040508858910795954,
+          "entry_mix_expected_vtoc_rate": 0.06328810873397724,
+          "residual_vs_entry_mix": -0.02277924982318128,
+          "series": "Entry-mix expected",
+          "rate": 0.06328810873397724
+        },
+        {
+          "first_view_date": "2019-10-03",
+          "view_sessions": 239840,
+          "vtoc_sessions": 11463,
+          "actual_vtoc_rate": 0.04779436290860574,
+          "entry_mix_expected_vtoc_rate": 0.06478277992631305,
+          "residual_vs_entry_mix": -0.016988417017707313,
+          "series": "Actual VtoC",
+          "rate": 0.04779436290860574
+        },
+        {
+          "first_view_date": "2019-10-03",
+          "view_sessions": 239840,
+          "vtoc_sessions": 11463,
+          "actual_vtoc_rate": 0.04779436290860574,
+          "entry_mix_expected_vtoc_rate": 0.06478277992631305,
+          "residual_vs_entry_mix": -0.016988417017707313,
+          "series": "Entry-mix expected",
+          "rate": 0.06478277992631305
+        },
+        {
+          "first_view_date": "2019-10-04",
+          "view_sessions": 299307,
+          "vtoc_sessions": 26545,
+          "actual_vtoc_rate": 0.0886882030824538,
+          "entry_mix_expected_vtoc_rate": 0.06296353773275878,
+          "residual_vs_entry_mix": 0.025724665349695017,
+          "series": "Actual VtoC",
+          "rate": 0.0886882030824538
+        },
+        {
+          "first_view_date": "2019-10-04",
+          "view_sessions": 299307,
+          "vtoc_sessions": 26545,
+          "actual_vtoc_rate": 0.0886882030824538,
+          "entry_mix_expected_vtoc_rate": 0.06296353773275878,
+          "residual_vs_entry_mix": 0.025724665349695017,
+          "series": "Entry-mix expected",
+          "rate": 0.06296353773275878
+        },
+        {
+          "first_view_date": "2019-10-05",
+          "view_sessions": 275571,
+          "vtoc_sessions": 21039,
+          "actual_vtoc_rate": 0.07634693055510196,
+          "entry_mix_expected_vtoc_rate": 0.06203171014760489,
+          "residual_vs_entry_mix": 0.014315220407497067,
+          "series": "Actual VtoC",
+          "rate": 0.07634693055510196
+        },
+        {
+          "first_view_date": "2019-10-05",
+          "view_sessions": 275571,
+          "vtoc_sessions": 21039,
+          "actual_vtoc_rate": 0.07634693055510196,
+          "entry_mix_expected_vtoc_rate": 0.06203171014760489,
+          "residual_vs_entry_mix": 0.014315220407497067,
+          "series": "Entry-mix expected",
+          "rate": 0.06203171014760489
+        },
+        {
+          "first_view_date": "2019-10-06",
+          "view_sessions": 271591,
+          "vtoc_sessions": 18964,
+          "actual_vtoc_rate": 0.06982558332198048,
+          "entry_mix_expected_vtoc_rate": 0.06224750524839852,
+          "residual_vs_entry_mix": 0.007578078073581962,
+          "series": "Actual VtoC",
+          "rate": 0.06982558332198048
+        },
+        {
+          "first_view_date": "2019-10-06",
+          "view_sessions": 271591,
+          "vtoc_sessions": 18964,
+          "actual_vtoc_rate": 0.06982558332198048,
+          "entry_mix_expected_vtoc_rate": 0.06224750524839852,
+          "residual_vs_entry_mix": 0.007578078073581962,
+          "series": "Entry-mix expected",
+          "rate": 0.06224750524839852
+        },
+        {
+          "first_view_date": "2019-10-07",
+          "view_sessions": 261846,
+          "vtoc_sessions": 10942,
+          "actual_vtoc_rate": 0.04178792114448951,
+          "entry_mix_expected_vtoc_rate": 0.0618893983854494,
+          "residual_vs_entry_mix": -0.02010147724095989,
+          "series": "Actual VtoC",
+          "rate": 0.04178792114448951
+        },
+        {
+          "first_view_date": "2019-10-07",
+          "view_sessions": 261846,
+          "vtoc_sessions": 10942,
+          "actual_vtoc_rate": 0.04178792114448951,
+          "entry_mix_expected_vtoc_rate": 0.0618893983854494,
+          "residual_vs_entry_mix": -0.02010147724095989,
+          "series": "Entry-mix expected",
+          "rate": 0.0618893983854494
+        },
+        {
+          "first_view_date": "2019-10-08",
+          "view_sessions": 306753,
+          "vtoc_sessions": 11382,
+          "actual_vtoc_rate": 0.03710477159147588,
+          "entry_mix_expected_vtoc_rate": 0.05802539164615136,
+          "residual_vs_entry_mix": -0.02092062005467548,
+          "series": "Actual VtoC",
+          "rate": 0.03710477159147588
+        },
+        {
+          "first_view_date": "2019-10-08",
+          "view_sessions": 306753,
+          "vtoc_sessions": 11382,
+          "actual_vtoc_rate": 0.03710477159147588,
+          "entry_mix_expected_vtoc_rate": 0.05802539164615136,
+          "residual_vs_entry_mix": -0.02092062005467548,
+          "series": "Entry-mix expected",
+          "rate": 0.05802539164615136
+        },
+        {
+          "first_view_date": "2019-10-09",
+          "view_sessions": 299646,
+          "vtoc_sessions": 11219,
+          "actual_vtoc_rate": 0.03744084686596851,
+          "entry_mix_expected_vtoc_rate": 0.05898286695500302,
+          "residual_vs_entry_mix": -0.02154202008903451,
+          "series": "Actual VtoC",
+          "rate": 0.03744084686596851
+        },
+        {
+          "first_view_date": "2019-10-09",
+          "view_sessions": 299646,
+          "vtoc_sessions": 11219,
+          "actual_vtoc_rate": 0.03744084686596851,
+          "entry_mix_expected_vtoc_rate": 0.05898286695500302,
+          "residual_vs_entry_mix": -0.02154202008903451,
+          "series": "Entry-mix expected",
+          "rate": 0.05898286695500302
+        },
+        {
+          "first_view_date": "2019-10-10",
+          "view_sessions": 293541,
+          "vtoc_sessions": 11568,
+          "actual_vtoc_rate": 0.0394084642349791,
+          "entry_mix_expected_vtoc_rate": 0.06222090274226802,
+          "residual_vs_entry_mix": -0.022812438507288917,
+          "series": "Actual VtoC",
+          "rate": 0.0394084642349791
+        },
+        {
+          "first_view_date": "2019-10-10",
+          "view_sessions": 293541,
+          "vtoc_sessions": 11568,
+          "actual_vtoc_rate": 0.0394084642349791,
+          "entry_mix_expected_vtoc_rate": 0.06222090274226802,
+          "residual_vs_entry_mix": -0.022812438507288917,
+          "series": "Entry-mix expected",
+          "rate": 0.06222090274226802
+        },
+        {
+          "first_view_date": "2019-10-11",
+          "view_sessions": 331744,
+          "vtoc_sessions": 12835,
+          "actual_vtoc_rate": 0.038689471399633454,
+          "entry_mix_expected_vtoc_rate": 0.060549933910226776,
+          "residual_vs_entry_mix": -0.021860462510593322,
+          "series": "Actual VtoC",
+          "rate": 0.038689471399633454
+        },
+        {
+          "first_view_date": "2019-10-11",
+          "view_sessions": 331744,
+          "vtoc_sessions": 12835,
+          "actual_vtoc_rate": 0.038689471399633454,
+          "entry_mix_expected_vtoc_rate": 0.060549933910226776,
+          "residual_vs_entry_mix": -0.021860462510593322,
+          "series": "Entry-mix expected",
+          "rate": 0.060549933910226776
+        },
+        {
+          "first_view_date": "2019-10-12",
+          "view_sessions": 302844,
+          "vtoc_sessions": 12322,
+          "actual_vtoc_rate": 0.04068761474554556,
+          "entry_mix_expected_vtoc_rate": 0.06004096726823109,
+          "residual_vs_entry_mix": -0.01935335252268553,
+          "series": "Actual VtoC",
+          "rate": 0.04068761474554556
+        },
+        {
+          "first_view_date": "2019-10-12",
+          "view_sessions": 302844,
+          "vtoc_sessions": 12322,
+          "actual_vtoc_rate": 0.04068761474554556,
+          "entry_mix_expected_vtoc_rate": 0.06004096726823109,
+          "residual_vs_entry_mix": -0.01935335252268553,
+          "series": "Entry-mix expected",
+          "rate": 0.06004096726823109
+        },
+        {
+          "first_view_date": "2019-10-13",
+          "view_sessions": 331942,
+          "vtoc_sessions": 14874,
+          "actual_vtoc_rate": 0.044809032903338535,
+          "entry_mix_expected_vtoc_rate": 0.060034284967482816,
+          "residual_vs_entry_mix": -0.015225252064144282,
+          "series": "Actual VtoC",
+          "rate": 0.044809032903338535
+        },
+        {
+          "first_view_date": "2019-10-13",
+          "view_sessions": 331942,
+          "vtoc_sessions": 14874,
+          "actual_vtoc_rate": 0.044809032903338535,
+          "entry_mix_expected_vtoc_rate": 0.060034284967482816,
+          "residual_vs_entry_mix": -0.015225252064144282,
+          "series": "Entry-mix expected",
+          "rate": 0.060034284967482816
+        },
+        {
+          "first_view_date": "2019-10-14",
+          "view_sessions": 306115,
+          "vtoc_sessions": 28025,
+          "actual_vtoc_rate": 0.09155056106365254,
+          "entry_mix_expected_vtoc_rate": 0.0627463573257822,
+          "residual_vs_entry_mix": 0.02880420373787035,
+          "series": "Actual VtoC",
+          "rate": 0.09155056106365254
+        },
+        {
+          "first_view_date": "2019-10-14",
+          "view_sessions": 306115,
+          "vtoc_sessions": 28025,
+          "actual_vtoc_rate": 0.09155056106365254,
+          "entry_mix_expected_vtoc_rate": 0.0627463573257822,
+          "residual_vs_entry_mix": 0.02880420373787035,
+          "series": "Entry-mix expected",
+          "rate": 0.0627463573257822
+        },
+        {
+          "first_view_date": "2019-10-15",
+          "view_sessions": 333142,
+          "vtoc_sessions": 30920,
+          "actual_vtoc_rate": 0.09281327481974654,
+          "entry_mix_expected_vtoc_rate": 0.06259438372668778,
+          "residual_vs_entry_mix": 0.030218891093058753,
+          "series": "Actual VtoC",
+          "rate": 0.09281327481974654
+        },
+        {
+          "first_view_date": "2019-10-15",
+          "view_sessions": 333142,
+          "vtoc_sessions": 30920,
+          "actual_vtoc_rate": 0.09281327481974654,
+          "entry_mix_expected_vtoc_rate": 0.06259438372668778,
+          "residual_vs_entry_mix": 0.030218891093058753,
+          "series": "Entry-mix expected",
+          "rate": 0.06259438372668778
+        },
+        {
+          "first_view_date": "2019-10-16",
+          "view_sessions": 327417,
+          "vtoc_sessions": 28443,
+          "actual_vtoc_rate": 0.08687087109099405,
+          "entry_mix_expected_vtoc_rate": 0.06227148314085051,
+          "residual_vs_entry_mix": 0.02459938795014354,
+          "series": "Actual VtoC",
+          "rate": 0.08687087109099405
+        },
+        {
+          "first_view_date": "2019-10-16",
+          "view_sessions": 327417,
+          "vtoc_sessions": 28443,
+          "actual_vtoc_rate": 0.08687087109099405,
+          "entry_mix_expected_vtoc_rate": 0.06227148314085051,
+          "residual_vs_entry_mix": 0.02459938795014354,
+          "series": "Entry-mix expected",
+          "rate": 0.06227148314085051
+        },
+        {
+          "first_view_date": "2019-10-17",
+          "view_sessions": 301714,
+          "vtoc_sessions": 25329,
+          "actual_vtoc_rate": 0.08395036358935946,
+          "entry_mix_expected_vtoc_rate": 0.06266836604975583,
+          "residual_vs_entry_mix": 0.021281997539603636,
+          "series": "Actual VtoC",
+          "rate": 0.08395036358935946
+        },
+        {
+          "first_view_date": "2019-10-17",
+          "view_sessions": 301714,
+          "vtoc_sessions": 25329,
+          "actual_vtoc_rate": 0.08395036358935946,
+          "entry_mix_expected_vtoc_rate": 0.06266836604975583,
+          "residual_vs_entry_mix": 0.021281997539603636,
+          "series": "Entry-mix expected",
+          "rate": 0.06266836604975583
+        },
+        {
+          "first_view_date": "2019-10-18",
+          "view_sessions": 333864,
+          "vtoc_sessions": 24488,
+          "actual_vtoc_rate": 0.073347231207917,
+          "entry_mix_expected_vtoc_rate": 0.0609703259067734,
+          "residual_vs_entry_mix": 0.012376905301143604,
+          "series": "Actual VtoC",
+          "rate": 0.073347231207917
+        },
+        {
+          "first_view_date": "2019-10-18",
+          "view_sessions": 333864,
+          "vtoc_sessions": 24488,
+          "actual_vtoc_rate": 0.073347231207917,
+          "entry_mix_expected_vtoc_rate": 0.0609703259067734,
+          "residual_vs_entry_mix": 0.012376905301143604,
+          "series": "Entry-mix expected",
+          "rate": 0.0609703259067734
+        },
+        {
+          "first_view_date": "2019-10-19",
+          "view_sessions": 320229,
+          "vtoc_sessions": 24405,
+          "actual_vtoc_rate": 0.07621108644126547,
+          "entry_mix_expected_vtoc_rate": 0.06312700417210433,
+          "residual_vs_entry_mix": 0.013084082269161135,
+          "series": "Actual VtoC",
+          "rate": 0.07621108644126547
+        },
+        {
+          "first_view_date": "2019-10-19",
+          "view_sessions": 320229,
+          "vtoc_sessions": 24405,
+          "actual_vtoc_rate": 0.07621108644126547,
+          "entry_mix_expected_vtoc_rate": 0.06312700417210433,
+          "residual_vs_entry_mix": 0.013084082269161135,
+          "series": "Entry-mix expected",
+          "rate": 0.06312700417210433
+        },
+        {
+          "first_view_date": "2019-10-20",
+          "view_sessions": 338676,
+          "vtoc_sessions": 24754,
+          "actual_vtoc_rate": 0.073090505379773,
+          "entry_mix_expected_vtoc_rate": 0.06274293954773516,
+          "residual_vs_entry_mix": 0.010347565832037844,
+          "series": "Actual VtoC",
+          "rate": 0.073090505379773
+        },
+        {
+          "first_view_date": "2019-10-20",
+          "view_sessions": 338676,
+          "vtoc_sessions": 24754,
+          "actual_vtoc_rate": 0.073090505379773,
+          "entry_mix_expected_vtoc_rate": 0.06274293954773516,
+          "residual_vs_entry_mix": 0.010347565832037844,
+          "series": "Entry-mix expected",
+          "rate": 0.06274293954773516
+        },
+        {
+          "first_view_date": "2019-10-21",
+          "view_sessions": 319896,
+          "vtoc_sessions": 22694,
+          "actual_vtoc_rate": 0.07094180608697827,
+          "entry_mix_expected_vtoc_rate": 0.061195474347098454,
+          "residual_vs_entry_mix": 0.009746331739879814,
+          "series": "Actual VtoC",
+          "rate": 0.07094180608697827
+        },
+        {
+          "first_view_date": "2019-10-21",
+          "view_sessions": 319896,
+          "vtoc_sessions": 22694,
+          "actual_vtoc_rate": 0.07094180608697827,
+          "entry_mix_expected_vtoc_rate": 0.061195474347098454,
+          "residual_vs_entry_mix": 0.009746331739879814,
+          "series": "Entry-mix expected",
+          "rate": 0.061195474347098454
+        },
+        {
+          "first_view_date": "2019-10-22",
+          "view_sessions": 315237,
+          "vtoc_sessions": 22900,
+          "actual_vtoc_rate": 0.07264375691939715,
+          "entry_mix_expected_vtoc_rate": 0.060690322498688325,
+          "residual_vs_entry_mix": 0.01195343442070882,
+          "series": "Actual VtoC",
+          "rate": 0.07264375691939715
+        },
+        {
+          "first_view_date": "2019-10-22",
+          "view_sessions": 315237,
+          "vtoc_sessions": 22900,
+          "actual_vtoc_rate": 0.07264375691939715,
+          "entry_mix_expected_vtoc_rate": 0.060690322498688325,
+          "residual_vs_entry_mix": 0.01195343442070882,
+          "series": "Entry-mix expected",
+          "rate": 0.060690322498688325
+        },
+        {
+          "first_view_date": "2019-10-23",
+          "view_sessions": 308992,
+          "vtoc_sessions": 22984,
+          "actual_vtoc_rate": 0.0743838028169014,
+          "entry_mix_expected_vtoc_rate": 0.060750827636581226,
+          "residual_vs_entry_mix": 0.013632975180320181,
+          "series": "Actual VtoC",
+          "rate": 0.0743838028169014
+        },
+        {
+          "first_view_date": "2019-10-23",
+          "view_sessions": 308992,
+          "vtoc_sessions": 22984,
+          "actual_vtoc_rate": 0.0743838028169014,
+          "entry_mix_expected_vtoc_rate": 0.060750827636581226,
+          "residual_vs_entry_mix": 0.013632975180320181,
+          "series": "Entry-mix expected",
+          "rate": 0.060750827636581226
+        },
+        {
+          "first_view_date": "2019-10-24",
+          "view_sessions": 292090,
+          "vtoc_sessions": 21973,
+          "actual_vtoc_rate": 0.07522681365332604,
+          "entry_mix_expected_vtoc_rate": 0.06195294336516109,
+          "residual_vs_entry_mix": 0.013273870288164943,
+          "series": "Actual VtoC",
+          "rate": 0.07522681365332604
+        },
+        {
+          "first_view_date": "2019-10-24",
+          "view_sessions": 292090,
+          "vtoc_sessions": 21973,
+          "actual_vtoc_rate": 0.07522681365332604,
+          "entry_mix_expected_vtoc_rate": 0.06195294336516109,
+          "residual_vs_entry_mix": 0.013273870288164943,
+          "series": "Entry-mix expected",
+          "rate": 0.06195294336516109
+        },
+        {
+          "first_view_date": "2019-10-25",
+          "view_sessions": 316675,
+          "vtoc_sessions": 22992,
+          "actual_vtoc_rate": 0.07260440514723297,
+          "entry_mix_expected_vtoc_rate": 0.06088295885497125,
+          "residual_vs_entry_mix": 0.011721446292261725,
+          "series": "Actual VtoC",
+          "rate": 0.07260440514723297
+        },
+        {
+          "first_view_date": "2019-10-25",
+          "view_sessions": 316675,
+          "vtoc_sessions": 22992,
+          "actual_vtoc_rate": 0.07260440514723297,
+          "entry_mix_expected_vtoc_rate": 0.06088295885497125,
+          "residual_vs_entry_mix": 0.011721446292261725,
+          "series": "Entry-mix expected",
+          "rate": 0.06088295885497125
+        },
+        {
+          "first_view_date": "2019-10-26",
+          "view_sessions": 288055,
+          "vtoc_sessions": 21925,
+          "actual_vtoc_rate": 0.07611393657461249,
+          "entry_mix_expected_vtoc_rate": 0.062420808072095046,
+          "residual_vs_entry_mix": 0.013693128502517443,
+          "series": "Actual VtoC",
+          "rate": 0.07611393657461249
+        },
+        {
+          "first_view_date": "2019-10-26",
+          "view_sessions": 288055,
+          "vtoc_sessions": 21925,
+          "actual_vtoc_rate": 0.07611393657461249,
+          "entry_mix_expected_vtoc_rate": 0.062420808072095046,
+          "residual_vs_entry_mix": 0.013693128502517443,
+          "series": "Entry-mix expected",
+          "rate": 0.062420808072095046
+        },
+        {
+          "first_view_date": "2019-10-27",
+          "view_sessions": 288468,
+          "vtoc_sessions": 21242,
+          "actual_vtoc_rate": 0.0736372838581749,
+          "entry_mix_expected_vtoc_rate": 0.06294616327858972,
+          "residual_vs_entry_mix": 0.010691120579585184,
+          "series": "Actual VtoC",
+          "rate": 0.0736372838581749
+        },
+        {
+          "first_view_date": "2019-10-27",
+          "view_sessions": 288468,
+          "vtoc_sessions": 21242,
+          "actual_vtoc_rate": 0.0736372838581749,
+          "entry_mix_expected_vtoc_rate": 0.06294616327858972,
+          "residual_vs_entry_mix": 0.010691120579585184,
+          "series": "Entry-mix expected",
+          "rate": 0.06294616327858972
+        },
+        {
+          "first_view_date": "2019-10-28",
+          "view_sessions": 279533,
+          "vtoc_sessions": 11020,
+          "actual_vtoc_rate": 0.03942289461351611,
+          "entry_mix_expected_vtoc_rate": 0.060778046075020686,
+          "residual_vs_entry_mix": -0.021355151461504573,
+          "series": "Actual VtoC",
+          "rate": 0.03942289461351611
+        },
+        {
+          "first_view_date": "2019-10-28",
+          "view_sessions": 279533,
+          "vtoc_sessions": 11020,
+          "actual_vtoc_rate": 0.03942289461351611,
+          "entry_mix_expected_vtoc_rate": 0.060778046075020686,
+          "residual_vs_entry_mix": -0.021355151461504573,
+          "series": "Entry-mix expected",
+          "rate": 0.060778046075020686
+        },
+        {
+          "first_view_date": "2019-10-29",
+          "view_sessions": 275265,
+          "vtoc_sessions": 10681,
+          "actual_vtoc_rate": 0.03880260839554611,
+          "entry_mix_expected_vtoc_rate": 0.06123623794053305,
+          "residual_vs_entry_mix": -0.02243362954498694,
+          "series": "Actual VtoC",
+          "rate": 0.03880260839554611
+        },
+        {
+          "first_view_date": "2019-10-29",
+          "view_sessions": 275265,
+          "vtoc_sessions": 10681,
+          "actual_vtoc_rate": 0.03880260839554611,
+          "entry_mix_expected_vtoc_rate": 0.06123623794053305,
+          "residual_vs_entry_mix": -0.02243362954498694,
+          "series": "Entry-mix expected",
+          "rate": 0.06123623794053305
+        },
+        {
+          "first_view_date": "2019-10-30",
+          "view_sessions": 273512,
+          "vtoc_sessions": 10640,
+          "actual_vtoc_rate": 0.03890140103542075,
+          "entry_mix_expected_vtoc_rate": 0.06117112094855049,
+          "residual_vs_entry_mix": -0.02226971991312974,
+          "series": "Actual VtoC",
+          "rate": 0.03890140103542075
+        },
+        {
+          "first_view_date": "2019-10-30",
+          "view_sessions": 273512,
+          "vtoc_sessions": 10640,
+          "actual_vtoc_rate": 0.03890140103542075,
+          "entry_mix_expected_vtoc_rate": 0.06117112094855049,
+          "residual_vs_entry_mix": -0.02226971991312974,
+          "series": "Entry-mix expected",
+          "rate": 0.06117112094855049
+        },
+        {
+          "first_view_date": "2019-10-31",
+          "view_sessions": 279992,
+          "vtoc_sessions": 10634,
+          "actual_vtoc_rate": 0.037979656561616046,
+          "entry_mix_expected_vtoc_rate": 0.06113821355878369,
+          "residual_vs_entry_mix": -0.023158556997167644,
+          "series": "Actual VtoC",
+          "rate": 0.037979656561616046
+        },
+        {
+          "first_view_date": "2019-10-31",
+          "view_sessions": 279992,
+          "vtoc_sessions": 10634,
+          "actual_vtoc_rate": 0.037979656561616046,
+          "entry_mix_expected_vtoc_rate": 0.06113821355878369,
+          "residual_vs_entry_mix": -0.023158556997167644,
+          "series": "Entry-mix expected",
+          "rate": 0.06113821355878369
+        }
+      ],
+      "segment_gaps": [
+        {
+          "segment": "apparel | Q1",
+          "category": "apparel",
+          "price_band": "Q1",
+          "eligible_sessions": 157036,
+          "progressed_sessions": 684,
+          "vtoc_rate": 0.004355689141343386,
+          "same_product_vtoc_rate": 0.004317481341857918,
+          "denominator_share": 0.01699099953961701,
+          "benchmark_gap_sessions": 8998.694889640627,
+          "overall_vtoc_rate": 0.06165907747039294
+        },
+        {
+          "segment": "apparel | Q2",
+          "category": "apparel",
+          "price_band": "Q2",
+          "eligible_sessions": 136621,
+          "progressed_sessions": 517,
+          "vtoc_rate": 0.0037841913029475704,
+          "same_product_vtoc_rate": 0.0037841913029475704,
+          "denominator_share": 0.014782134976069282,
+          "benchmark_gap_sessions": 7906.924823082554,
+          "overall_vtoc_rate": 0.06165907747039294
+        },
+        {
+          "segment": "computers | Q4",
+          "category": "computers",
+          "price_band": "Q4",
+          "eligible_sessions": 195794,
+          "progressed_sessions": 7898,
+          "vtoc_rate": 0.04033831475938997,
+          "same_product_vtoc_rate": 0.040271918444896165,
+          "denominator_share": 0.021184542167781737,
+          "benchmark_gap_sessions": 4174.477414238116,
+          "overall_vtoc_rate": 0.06165907747039294
+        },
+        {
+          "segment": "auto | Q2",
+          "category": "auto",
+          "price_band": "Q2",
+          "eligible_sessions": 104099,
+          "progressed_sessions": 4398,
+          "vtoc_rate": 0.04224824445960096,
+          "same_product_vtoc_rate": 0.04221942573896003,
+          "denominator_share": 0.011263315807041641,
+          "benchmark_gap_sessions": 2020.6483055904343,
+          "overall_vtoc_rate": 0.06165907747039294
+        },
+        {
+          "segment": "computers | Q3",
+          "category": "computers",
+          "price_band": "Q3",
+          "eligible_sessions": 110177,
+          "progressed_sessions": 5476,
+          "vtoc_rate": 0.0497018433974423,
+          "same_product_vtoc_rate": 0.04959292774353994,
+          "denominator_share": 0.011920943963654089,
+          "benchmark_gap_sessions": 1317.412178455483,
+          "overall_vtoc_rate": 0.06165907747039294
+        },
+        {
+          "segment": "appliances | Q4",
+          "category": "appliances",
+          "price_band": "Q4",
+          "eligible_sessions": 143846,
+          "progressed_sessions": 7690,
+          "vtoc_rate": 0.053459950224545694,
+          "same_product_vtoc_rate": 0.053341768279966076,
+          "denominator_share": 0.01556386637316124,
+          "benchmark_gap_sessions": 1179.411657806143,
+          "overall_vtoc_rate": 0.06165907747039294
+        }
+      ],
+      "block_rows": [
+        {
+          "block_id": 1,
+          "period": "2019-10-01 to 2019-10-03",
+          "block_start_date": "2019-10-01",
+          "block_end_date": "2019-10-03",
+          "observed_days": 3,
+          "rate_state": "below monthly",
+          "view_sessions": 768648,
+          "actual_vtoc_rate": 0.04180457114309801,
+          "entry_mix_expected_vtoc_rate": 0.06339223635662548,
+          "residual_vs_entry_mix": -0.021587665213527472
+        },
+        {
+          "block_id": 2,
+          "period": "2019-10-04 to 2019-10-06",
+          "block_start_date": "2019-10-04",
+          "block_end_date": "2019-10-06",
+          "observed_days": 3,
+          "rate_state": "at or above monthly",
+          "view_sessions": 846469,
+          "actual_vtoc_rate": 0.0786183546001094,
+          "entry_mix_expected_vtoc_rate": 0.062430437716186025,
+          "residual_vs_entry_mix": 0.01618791688392337
+        },
+        {
+          "block_id": 3,
+          "period": "2019-10-07 to 2019-10-13",
+          "block_start_date": "2019-10-07",
+          "block_end_date": "2019-10-13",
+          "observed_days": 7,
+          "rate_state": "below monthly",
+          "view_sessions": 2128316,
+          "actual_vtoc_rate": 0.04000439784317742,
+          "entry_mix_expected_vtoc_rate": 0.060207856880231045,
+          "residual_vs_entry_mix": -0.020203459037053624
+        },
+        {
+          "block_id": 4,
+          "period": "2019-10-14 to 2019-10-27",
+          "block_start_date": "2019-10-14",
+          "block_end_date": "2019-10-27",
+          "observed_days": 14,
+          "rate_state": "at or above monthly",
+          "view_sessions": 4390570,
+          "actual_vtoc_rate": 0.07813882935473071,
+          "entry_mix_expected_vtoc_rate": 0.06199003212728253,
+          "residual_vs_entry_mix": 0.016148797227448178
+        },
+        {
+          "block_id": 5,
+          "period": "2019-10-28 to 2019-10-31",
+          "block_start_date": "2019-10-28",
+          "block_end_date": "2019-10-31",
+          "observed_days": 4,
+          "rate_state": "below monthly",
+          "view_sessions": 1108302,
+          "actual_vtoc_rate": 0.03877553230076279,
+          "entry_mix_expected_vtoc_rate": 0.061079840074113816,
+          "residual_vs_entry_mix": -0.022304307773351024
+        }
+      ],
+      "target_stability_rates": [
+        {
+          "block_id": 1,
+          "block_label": "B1: Oct 1–3",
+          "block_start_date": "2019-10-01",
+          "block_end_date": "2019-10-03",
+          "target_eligible_sessions": 8900,
+          "comparator_eligible_sessions": 759748,
+          "target_cluster_95_low": 0.001800328397421141,
+          "target_cluster_95_high": 0.004042368231792342,
+          "target_gap_vs_comparator": -0.03933871686490015,
+          "series": "apparel | Q1",
+          "rate": 0.0029213483146067415
+        },
+        {
+          "block_id": 1,
+          "block_label": "B1: Oct 1–3",
+          "block_start_date": "2019-10-01",
+          "block_end_date": "2019-10-03",
+          "target_eligible_sessions": 8900,
+          "comparator_eligible_sessions": 759748,
+          "target_cluster_95_low": 0.001800328397421141,
+          "target_cluster_95_high": 0.004042368231792342,
+          "target_gap_vs_comparator": -0.03933871686490015,
+          "series": "All other View sessions",
+          "rate": 0.04226006517950689
+        },
+        {
+          "block_id": 2,
+          "block_label": "B2: Oct 4–6",
+          "block_start_date": "2019-10-04",
+          "block_end_date": "2019-10-06",
+          "target_eligible_sessions": 7734,
+          "comparator_eligible_sessions": 838735,
+          "target_cluster_95_low": 0.005015538066810545,
+          "target_cluster_95_high": 0.008690176957756302,
+          "target_gap_vs_comparator": -0.07242724883835175,
+          "series": "apparel | Q1",
+          "rate": 0.0068528575122834235
+        },
+        {
+          "block_id": 2,
+          "block_label": "B2: Oct 4–6",
+          "block_start_date": "2019-10-04",
+          "block_end_date": "2019-10-06",
+          "target_eligible_sessions": 7734,
+          "comparator_eligible_sessions": 838735,
+          "target_cluster_95_low": 0.005015538066810545,
+          "target_cluster_95_high": 0.008690176957756302,
+          "target_gap_vs_comparator": -0.07242724883835175,
+          "series": "All other View sessions",
+          "rate": 0.07928010635063518
+        },
+        {
+          "block_id": 3,
+          "block_label": "B3: Oct 7–13",
+          "block_start_date": "2019-10-07",
+          "block_end_date": "2019-10-13",
+          "target_eligible_sessions": 33708,
+          "comparator_eligible_sessions": 2094608,
+          "target_cluster_95_low": 0.002086683240184947,
+          "target_cluster_95_high": 0.003193962303899544,
+          "target_gap_vs_comparator": -0.03796536573864806,
+          "series": "apparel | Q1",
+          "rate": 0.0026403227720422453
+        },
+        {
+          "block_id": 3,
+          "block_label": "B3: Oct 7–13",
+          "block_start_date": "2019-10-07",
+          "block_end_date": "2019-10-13",
+          "target_eligible_sessions": 33708,
+          "comparator_eligible_sessions": 2094608,
+          "target_cluster_95_low": 0.002086683240184947,
+          "target_cluster_95_high": 0.003193962303899544,
+          "target_gap_vs_comparator": -0.03796536573864806,
+          "series": "All other View sessions",
+          "rate": 0.0406056885106903
+        },
+        {
+          "block_id": 4,
+          "block_label": "B4: Oct 14–27",
+          "block_start_date": "2019-10-14",
+          "block_end_date": "2019-10-27",
+          "target_eligible_sessions": 88305,
+          "comparator_eligible_sessions": 4302265,
+          "target_cluster_95_low": 0.004939797244142313,
+          "target_cluster_95_high": 0.0059089655665705565,
+          "target_gap_vs_comparator": -0.07420692907877227,
+          "series": "apparel | Q1",
+          "rate": 0.005424381405356435
+        },
+        {
+          "block_id": 4,
+          "block_label": "B4: Oct 14–27",
+          "block_start_date": "2019-10-14",
+          "block_end_date": "2019-10-27",
+          "target_eligible_sessions": 88305,
+          "comparator_eligible_sessions": 4302265,
+          "target_cluster_95_low": 0.004939797244142313,
+          "target_cluster_95_high": 0.0059089655665705565,
+          "target_gap_vs_comparator": -0.07420692907877227,
+          "series": "All other View sessions",
+          "rate": 0.0796313104841287
+        },
+        {
+          "block_id": 5,
+          "block_label": "B5: Oct 28–31",
+          "block_start_date": "2019-10-28",
+          "block_end_date": "2019-10-31",
+          "target_eligible_sessions": 18389,
+          "comparator_eligible_sessions": 1089913,
+          "target_cluster_95_low": 0.0013644812604499317,
+          "target_cluster_95_high": 0.0026596636087653606,
+          "target_gap_vs_comparator": -0.0373837325516619,
+          "series": "apparel | Q1",
+          "rate": 0.002012072434607646
+        },
+        {
+          "block_id": 5,
+          "block_label": "B5: Oct 28–31",
+          "block_start_date": "2019-10-28",
+          "block_end_date": "2019-10-31",
+          "target_eligible_sessions": 18389,
+          "comparator_eligible_sessions": 1089913,
+          "target_cluster_95_low": 0.0013644812604499317,
+          "target_cluster_95_high": 0.0026596636087653606,
+          "target_gap_vs_comparator": -0.0373837325516619,
+          "series": "All other View sessions",
+          "rate": 0.039395804986269545
+        }
+      ],
+      "consensus_boundary_rows": [
+        {
+          "boundary_date": "2019-10-04",
+          "previous_vtoc_rate": 0.04180457114309801,
+          "current_vtoc_rate": 0.0786183546001094,
+          "rate_change": 0.03681378345701138,
+          "sensitivity_support_count": 3
+        },
+        {
+          "boundary_date": "2019-10-07",
+          "previous_vtoc_rate": 0.0786183546001094,
+          "current_vtoc_rate": 0.03882900981764283,
+          "rate_change": -0.03978934478246656,
+          "sensitivity_support_count": 3
+        },
+        {
+          "boundary_date": "2019-10-14",
+          "previous_vtoc_rate": 0.04141723485044437,
+          "current_vtoc_rate": 0.08886634058348077,
+          "rate_change": 0.047449105733036394,
+          "sensitivity_support_count": 3
+        },
+        {
+          "boundary_date": "2019-10-18",
+          "previous_vtoc_rate": 0.08886634058348077,
+          "current_vtoc_rate": 0.0737807725494542,
+          "rate_change": -0.015085568034026567,
+          "sensitivity_support_count": 3
+        },
+        {
+          "boundary_date": "2019-10-28",
+          "previous_vtoc_rate": 0.0737807725494542,
+          "current_vtoc_rate": 0.03877553230076279,
+          "rate_change": -0.03500524024869141,
+          "sensitivity_support_count": 3
+        }
+      ],
+      "adjusted_rows": [
+        {
+          "comparison_group": "apparel | Q1",
+          "eligible_sessions": 157036,
+          "crude_vtoc_rate": 0.004355689141343386,
+          "standardized_vtoc_rate": 0.004187076862457217,
+          "covered_population_share": 1.0
+        },
+        {
+          "comparison_group": "All other View sessions",
+          "eligible_sessions": 9085269,
+          "crude_vtoc_rate": 0.06264954840632676,
+          "standardized_vtoc_rate": 0.06247317117387997,
+          "covered_population_share": 1.0
+        }
+      ],
+      "driver_scan_rows": [
+        {
+          "driver": "brand",
+          "segment": "silverlit",
+          "eligible_sessions": 17636,
+          "segment_vtoc_rate": 0.0010773418008618735,
+          "rest_vtoc_rate": 0.06177489945709705,
+          "rate_difference_vs_rest": -0.060697557656235177,
+          "bh_fdr_q_value": 3.9329232253286715e-245,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "brand",
+          "segment": "intex",
+          "eligible_sessions": 12624,
+          "segment_vtoc_rate": 0.001346641318124208,
+          "rest_vtoc_rate": 0.061741570483313565,
+          "rate_difference_vs_rest": -0.060394929165189355,
+          "bh_fdr_q_value": 2.4545759009651757e-174,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "brand",
+          "segment": "peda",
+          "eligible_sessions": 13752,
+          "segment_vtoc_rate": 0.0017452006980802793,
+          "rest_vtoc_rate": 0.06174835859966346,
+          "rate_difference_vs_rest": -0.060003157901583185,
+          "bh_fdr_q_value": 2.8727506725662254e-187,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "brand",
+          "segment": "baden",
+          "eligible_sessions": 24017,
+          "segment_vtoc_rate": 0.0024982304201190825,
+          "rest_vtoc_rate": 0.06181321303912397,
+          "rate_difference_vs_rest": -0.059314982619004884,
+          "bh_fdr_q_value": 5.105205e-318,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "brand",
+          "segment": "sokolov",
+          "eligible_sessions": 14669,
+          "segment_vtoc_rate": 0.0029313518303906196,
+          "rest_vtoc_rate": 0.061752435835136975,
+          "rate_difference_vs_rest": -0.05882108400474635,
+          "bh_fdr_q_value": 6.902799356366849e-192,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "product",
+          "segment": "10300835",
+          "eligible_sessions": 12679,
+          "segment_vtoc_rate": 0.00015774114677813707,
+          "rest_vtoc_rate": 0.061743563607019394,
+          "rate_difference_vs_rest": -0.06158582246024126,
+          "bh_fdr_q_value": 5.724485471502678e-182,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "product",
+          "segment": "15400069",
+          "eligible_sessions": 10626,
+          "segment_vtoc_rate": 0.00018821757952192734,
+          "rest_vtoc_rate": 0.06172983267724105,
+          "rate_difference_vs_rest": -0.061541615097719125,
+          "bh_fdr_q_value": 1.215378470448212e-152,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "product",
+          "segment": "10700979",
+          "eligible_sessions": 7498,
+          "segment_vtoc_rate": 0.0016004267804747934,
+          "rest_vtoc_rate": 0.061707840781079666,
+          "rate_difference_vs_rest": -0.060107414000604875,
+          "bh_fdr_q_value": 2.3077341560133827e-103,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "product",
+          "segment": "15100337",
+          "eligible_sessions": 13527,
+          "segment_vtoc_rate": 0.0018481555407703113,
+          "rest_vtoc_rate": 0.061746744801966194,
+          "rate_difference_vs_rest": -0.05989858926119588,
+          "bh_fdr_q_value": 1.3112139691967818e-183,
+          "significant_fdr_05": true
+        },
+        {
+          "driver": "product",
+          "segment": "14701435",
+          "eligible_sessions": 5969,
+          "segment_vtoc_rate": 0.002010386999497403,
+          "rest_vtoc_rate": 0.06169762555195047,
+          "rate_difference_vs_rest": -0.059687238552453066,
+          "bh_fdr_q_value": 1.5313262815284278e-81,
+          "significant_fdr_05": true
+        }
+      ],
+      "changepoint_rows": [
+        {
+          "penalty_policy": "1x session-BIC",
+          "minimum_segment_days": 3,
+          "segment_count": 7,
+          "changepoint_count": 6,
+          "changepoint_dates": "2019-10-04, 2019-10-07, 2019-10-11, 2019-10-14, 2019-10-18, 2019-10-28"
+        },
+        {
+          "penalty_policy": "4x session-BIC",
+          "minimum_segment_days": 3,
+          "segment_count": 7,
+          "changepoint_count": 6,
+          "changepoint_dates": "2019-10-04, 2019-10-07, 2019-10-11, 2019-10-14, 2019-10-18, 2019-10-28"
+        },
+        {
+          "penalty_policy": "10x session-BIC",
+          "minimum_segment_days": 3,
+          "segment_count": 6,
+          "changepoint_count": 5,
+          "changepoint_dates": "2019-10-04, 2019-10-07, 2019-10-14, 2019-10-18, 2019-10-28"
+        }
+      ],
+      "recommendation_rows": [
+        {
+          "priority": 1,
+          "recommendation": "Audit entry-attribute instrumentation and upstream event changes",
+          "evidence": "Unknown first-view category affects 31.41% of View sessions and unknown brand affects 12.97%.",
+          "next_action": "Map rate-block boundaries to release, tracking, catalog, traffic, and campaign logs; reconcile category/brand completeness by source.",
+          "decision_gate": "Do not interpret unknown-segment rates as customer behavior until provenance is reconciled."
+        },
+        {
+          "priority": 2,
+          "recommendation": "Run targeted discovery and a prospective PDP-to-cart test for apparel | Q1",
+          "evidence": "apparel | Q1 contributes 8999 benchmark-gap session-equivalents at a 0.44% VtoC rate.",
+          "next_action": "Review product-page and add-to-cart friction in this segment, then test a clearer purchase-readiness module and primary add-to-cart action.",
+          "decision_gate": "Ship only after telemetry QA; treat the historical segment gap as prioritization evidence, not expected uplift."
+        },
+        {
+          "priority": 3,
+          "recommendation": "Use observed rate blocks as the operating baseline",
+          "evidence": "5 consecutive above/below-monthly rate blocks remain after controlling for first-view category-price mix; the largest block residual is 2.23 percentage points.",
+          "next_action": "Annotate the five observed blocks with external release, merchandising, inventory, campaign, and tracking logs before attributing the shifts.",
+          "decision_gate": "No business cause can be assigned from the event file alone."
+        }
+      ],
+      "test_plan_rows": [
+        {
+          "plan_order": 1,
+          "plan_item": "Decision",
+          "locked_definition": "Does a clearer purchase-readiness module and primary add-to-cart action improve same-session ordered View-to-Cart progression for apparel | Q1?"
+        },
+        {
+          "plan_order": 2,
+          "plan_item": "Eligibility and exposure",
+          "locked_definition": "First qualifying view in apparel | Q1; log exposure before any cart event."
+        },
+        {
+          "plan_order": 3,
+          "plan_item": "Randomization",
+          "locked_definition": "Sticky 50/50 assignment by user_id; analyze by assigned variant and cluster uncertainty at user_id."
+        },
+        {
+          "plan_order": 4,
+          "plan_item": "Primary metric",
+          "locked_definition": "Canonical VtoC rate: VtoC sessions / View sessions within the eligible exposed population."
+        },
+        {
+          "plan_order": 5,
+          "plan_item": "Secondary metrics",
+          "locked_definition": "Same-product VtoC rate, CtoP rate, and VtoCtoP rate; no historical revenue metric is available."
+        },
+        {
+          "plan_order": 6,
+          "plan_item": "Guardrails",
+          "locked_definition": "Sample-ratio mismatch, exposure logging completeness, category/brand completeness, CtoP rate, and VtoCtoP rate."
+        },
+        {
+          "plan_order": 7,
+          "plan_item": "Planning MDE",
+          "locked_definition": "+0.50 percentage point absolute VtoC change; 8550 sessions is the independent-session lower bound before clustering and operational adjustments."
+        },
+        {
+          "plan_order": 8,
+          "plan_item": "Minimum run rule",
+          "locked_definition": "Run at least 14 complete days and until the cluster-adjusted sample target is met; do not stop early on nominal significance."
+        },
+        {
+          "plan_order": 9,
+          "plan_item": "Decision rule",
+          "locked_definition": "Ship only if the predeclared primary analysis is positive, sample-ratio and telemetry checks pass, and CtoP/VtoCtoP guardrails show no material harm."
+        },
+        {
+          "plan_order": 10,
+          "plan_item": "Launch / iterate / kill",
+          "locked_definition": "Launch: primary is positive and all gates pass. Iterate: primary is inconclusive with no guardrail harm. Kill: primary is negative or a material guardrail harms. Mixed result: do not ship when VtoC improves but CtoP or VtoCtoP materially declines; diagnose the downstream tradeoff."
+        }
+      ],
+      "sizing_rows": [
+        {
+          "mde_label": "+0.25 pp",
+          "baseline_vtoc_rate": 0.004355689141343386,
+          "treatment_rate": 0.0068556891413433865,
+          "planning_design_effect": 1.0079258684791843,
+          "independent_sessions_per_arm": 14000,
+          "cluster_adjusted_sessions_per_arm": 14111,
+          "cluster_adjusted_total_sessions": 28222,
+          "cluster_adjusted_calendar_days": 6,
+          "planning_minimum_calendar_days": 14,
+          "interpretation": "Historical user clustering adjustment; production sizing must still include ramp, exclusions, allocation loss, and full-week coverage."
+        },
+        {
+          "mde_label": "+0.50 pp",
+          "baseline_vtoc_rate": 0.004355689141343386,
+          "treatment_rate": 0.009355689141343385,
+          "planning_design_effect": 1.0079258684791843,
+          "independent_sessions_per_arm": 4275,
+          "cluster_adjusted_sessions_per_arm": 4309,
+          "cluster_adjusted_total_sessions": 8618,
+          "cluster_adjusted_calendar_days": 2,
+          "planning_minimum_calendar_days": 14,
+          "interpretation": "Historical user clustering adjustment; production sizing must still include ramp, exclusions, allocation loss, and full-week coverage."
+        },
+        {
+          "mde_label": "+1.00 pp",
+          "baseline_vtoc_rate": 0.004355689141343386,
+          "treatment_rate": 0.014355689141343386,
+          "planning_design_effect": 1.0079258684791843,
+          "independent_sessions_per_arm": 1454,
+          "cluster_adjusted_sessions_per_arm": 1466,
+          "cluster_adjusted_total_sessions": 2932,
+          "cluster_adjusted_calendar_days": 1,
+          "planning_minimum_calendar_days": 14,
+          "interpretation": "Historical user clustering adjustment; production sizing must still include ramp, exclusions, allocation loss, and full-week coverage."
+        }
+      ],
+      "scenario_rows": [
+        {
+          "scenario_label": "Illustrative +0.25 percentage-point VtoC change",
+          "absolute_vtoc_delta": 0.0025,
+          "additional_vtoc_sessions": 23106,
+          "observed_ctop_rate": 0.5067208074795744,
+          "downstream_vtoctop_sessions_if_ctop_stable": 11708
+        },
+        {
+          "scenario_label": "Illustrative +0.50 percentage-point VtoC change",
+          "absolute_vtoc_delta": 0.005,
+          "additional_vtoc_sessions": 46212,
+          "observed_ctop_rate": 0.5067208074795744,
+          "downstream_vtoctop_sessions_if_ctop_stable": 23416
+        },
+        {
+          "scenario_label": "Illustrative +1.00 percentage-point VtoC change",
+          "absolute_vtoc_delta": 0.01,
+          "additional_vtoc_sessions": 92423,
+          "observed_ctop_rate": 0.5067208074795744,
+          "downstream_vtoctop_sessions_if_ctop_stable": 46833
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "source_summary",
+      "label": "Phase 9 portfolio summary",
+      "path": "reports/phase9/overall_summary.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns the valid View-session population, ordered View-to-Cart outcome, losses, users, and entry-attribute completeness.",
+        "sql": "SELECT * FROM phase9.overall_summary;",
+        "tables_used": [
+          "phase9.overall_summary"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "VtoC rate = VtoC sessions / View sessions.",
+          "View-stage loss = View sessions - VtoC sessions.",
+          "Unknown shares use the first-view category or brand assignment."
+        ]
+      }
+    },
+    {
+      "id": "source_daily",
+      "label": "Phase 9 daily entry-mix baseline",
+      "path": "reports/phase9/daily_mix_baseline.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns daily actual VtoC rates and leave-one-day-out expected rates based on the observed first-view category-price mix.",
+        "sql": "SELECT * FROM phase9.daily_mix_baseline ORDER BY first_view_date;",
+        "tables_used": [
+          "phase9.daily_mix_baseline"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Daily actual VtoC rate = daily VtoC sessions / daily View sessions.",
+          "Entry-mix expected rate = the daily category-price composition weighted by leave-one-day-out monthly cell rates.",
+          "Residual = actual VtoC rate - entry-mix expected VtoC rate."
+        ]
+      }
+    },
+    {
+      "id": "source_blocks",
+      "label": "Phase 9 observed rate blocks",
+      "path": "reports/phase9/observed_rate_blocks.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Groups consecutive dates whose VtoC rate is on the same side of the full-month rate.",
+        "sql": "SELECT * FROM phase9.observed_rate_blocks ORDER BY block_id;",
+        "tables_used": [
+          "phase9.observed_rate_blocks"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Rate state is at-or-above or below the full-month VtoC rate.",
+          "Block residual = block actual VtoC rate - weighted entry-mix expected VtoC rate."
+        ]
+      }
+    },
+    {
+      "id": "source_stability",
+      "label": "Phase 9.1 selected-target stability",
+      "path": "reports/phase9/target_stability_by_block.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns apparel Q1 and all-other-session VtoC rates, user-clustered intervals, and rate gaps in each observed block.",
+        "sql": "SELECT * FROM phase9.target_stability_by_block ORDER BY block_id;",
+        "tables_used": [
+          "phase9.target_stability_by_block"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view.",
+          "The target was selected on the full month and then evaluated descriptively in all five observed blocks."
+        ],
+        "metric_definitions": [
+          "Target VtoC rate = target progressed sessions / target eligible sessions within the block.",
+          "Comparator VtoC rate = all non-target progressed sessions / all non-target eligible sessions within the block.",
+          "Uncertainty uses a user-cluster sandwich variance; this is post-selection stability, not holdout confirmation."
+        ]
+      }
+    },
+    {
+      "id": "source_adjusted",
+      "label": "Phase 9.1 adjusted target association",
+      "path": "reports/phase9/adjusted_target_association.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns crude and directly standardized apparel Q1 versus all-other-session VtoC rates.",
+        "sql": "SELECT * FROM phase9.adjusted_target_association;",
+        "tables_used": [
+          "phase9.adjusted_target_association"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Direct standardization uses the portfolio distribution over observed rate block, 6-hour UTC band, weekday, and brand completeness.",
+          "The standardized gap is an adjusted historical association, not a causal product effect."
+        ]
+      }
+    },
+    {
+      "id": "source_multiplicity",
+      "label": "Phase 9.1 multiplicity-controlled driver scans",
+      "path": "reports/phase9/driver_multiple_comparisons.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns material brand and product rates versus their complements with Benjamini-Hochberg FDR control.",
+        "sql": "SELECT * FROM phase9.driver_multiple_comparisons ORDER BY driver_name, bh_fdr_q_value, segment_value;",
+        "tables_used": [
+          "phase9.driver_multiple_comparisons"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view.",
+          "Brand tests require at least 10,000 View sessions; product tests require at least 5,000."
+        ],
+        "metric_definitions": [
+          "Each segment is compared with all other sessions in the same material driver family.",
+          "BH-FDR q-values control the expected false-discovery proportion within brand and product families."
+        ]
+      }
+    },
+    {
+      "id": "source_changepoints",
+      "label": "Phase 9.1 formal change-point sensitivity",
+      "path": "reports/phase9/changepoint_sensitivity.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns global penalized binomial daily change-point solutions under three penalty strengths.",
+        "sql": "SELECT * FROM phase9.changepoint_sensitivity ORDER BY penalty_multiplier;",
+        "tables_used": [
+          "phase9.changepoint_sensitivity",
+          "phase9.changepoint_boundaries"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view.",
+          "Every fitted segment contains at least three complete days."
+        ],
+        "metric_definitions": [
+          "Change points minimize daily binomial deviance plus a session-BIC penalty.",
+          "Consensus boundaries appear under all 1x, 4x, and 10x session-BIC policies."
+        ]
+      }
+    },
+    {
+      "id": "source_segments",
+      "label": "Phase 9 category-price priority output",
+      "path": "reports/phase9/category_price_priority.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns material first-view category-price slices with ordered and same-product VtoC rates and descriptive benchmark gaps.",
+        "sql": "SELECT * FROM phase9.driver_segments WHERE driver_name = 'category_price' AND material_segment ORDER BY benchmark_gap_sessions DESC, eligible_sessions DESC, segment_value;",
+        "tables_used": [
+          "phase9.driver_segments"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view.",
+          "Material category-price cells have at least 1,000 View sessions and at least 1% of all View sessions.",
+          "The report chart excludes unknown categories and invalid price bands."
+        ],
+        "metric_definitions": [
+          "Benchmark gap = MAX(0, full-month VtoC rate - segment VtoC rate).",
+          "Benchmark-gap sessions = eligible sessions * benchmark gap.",
+          "Benchmark-gap sessions are a prioritization quantity, not recoverable sessions or a forecast."
+        ]
+      }
+    },
+    {
+      "id": "source_recommendations",
+      "label": "Phase 9 recommendation register",
+      "path": "reports/phase9/recommendation_register.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns evidence-bounded recommendations, actions, and decision gates.",
+        "sql": "SELECT * FROM phase9.recommendation_register ORDER BY priority;",
+        "tables_used": [
+          "phase9.recommendation_register"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Recommendations separate historical association, data quality, and prospective validation."
+        ]
+      }
+    },
+    {
+      "id": "source_test_plan",
+      "label": "Phase 9 prospective A/B plan",
+      "path": "reports/phase9/ab_test_plan.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns the locked decision, exposure, randomization, metrics, guardrails, duration, and decision rule for a prospective test.",
+        "sql": "SELECT * FROM phase9.ab_test_plan ORDER BY plan_order;",
+        "tables_used": [
+          "phase9.ab_test_plan"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Primary metric uses the canonical same-session ordered VtoC definition.",
+          "Randomization is sticky 50/50 by user_id with user-clustered inference."
+        ]
+      }
+    },
+    {
+      "id": "source_sizing",
+      "label": "Phase 9.1 user-cluster-adjusted experiment sizing",
+      "path": "reports/phase9/experiment_cluster_adjustment.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns independent-session bounds and their historical user-clustering adjustments for the selected segment.",
+        "sql": "SELECT * FROM phase9.experiment_cluster_adjustment ORDER BY absolute_mde;",
+        "tables_used": [
+          "phase9.ab_test_sizing",
+          "phase9.target_clustered_uncertainty",
+          "phase9.experiment_cluster_adjustment"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Two-sided alpha = 0.05 and target power = 0.80.",
+          "The historical planning design effect is user-cluster variance divided by independent-session variance, floored at 1.0.",
+          "Production sizing must still account for ramp, exclusions, allocation loss, and full-week coverage."
+        ]
+      }
+    },
+    {
+      "id": "source_scenarios",
+      "label": "Phase 9 arithmetic opportunity scenarios",
+      "path": "reports/phase9/opportunity_scenarios.csv",
+      "query": {
+        "engine": "DuckDB 1.3.2",
+        "language": "SQL",
+        "executed_at": "2026-07-28T21:39:35Z",
+        "description": "Returns portfolio-wide arithmetic session equivalents for illustrative absolute VtoC changes.",
+        "sql": "SELECT * FROM phase9.opportunity_scenarios ORDER BY absolute_vtoc_delta;",
+        "tables_used": [
+          "phase9.opportunity_scenarios"
+        ],
+        "filters": [
+          "Source window is October 1 through October 31, 2019 (UTC).",
+          "Sessions with null session IDs or more than one user ID are excluded.",
+          "Primary outcome requires a cart event strictly later than the first view in the same session.",
+          "Driver attributes are assigned at the deterministic first view."
+        ],
+        "metric_definitions": [
+          "Additional VtoC sessions = View sessions * illustrative absolute VtoC change.",
+          "Downstream VtoCtoP session equivalents assume the observed CtoP rate remains stable.",
+          "Scenarios are arithmetic illustrations, not forecasts."
+        ]
+      }
+    }
+  ]
+}

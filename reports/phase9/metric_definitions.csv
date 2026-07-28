@@ -1,0 +1,6 @@
+metric_name,formula,unit,interpretation
+VtoC rate,VtoC sessions / View sessions,session,Same valid session; cart timestamp must be strictly later than first view.
+benchmark gap,"MAX(0, full-month VtoC rate - segment VtoC rate)",rate,Descriptive comparison to the monthly portfolio average; not a causal uplift estimate.
+benchmark-gap sessions,eligible sessions * benchmark gap,session-equivalent,Prioritization quantity only; not recoverable sessions or a forecast.
+daily entry-mix expected rate,SUM(daily cell sessions * leave-one-day-out category-price cell rate) / daily View sessions,rate,Controls only for observed first-view category and registered price band.
+daily residual,daily actual VtoC rate - daily entry-mix expected rate,percentage-point difference,Unexplained by the observed category-price entry mix; not proof of a specific business cause.

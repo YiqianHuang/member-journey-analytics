@@ -1,0 +1,8 @@
+contract_item,locked_definition
+benchmark,Full-month VtoC rate; daily mix expectations use leave-one-day-out category-price cell rates.
+decision,"Prioritize observable entry slices and operational periods for investigation, then define a prospective test."
+driver_timing,"Category, price, brand, product, date, weekday, and hour are assigned from the deterministic first view."
+excluded_scope,"No channel, device, geography, promotion, inventory, page performance, UI error, order value, revenue, or cross-session journey claims."
+interpretation,Observed associations and benchmark gaps prioritize investigation; they are not independent causal effects or forecasts.
+population,Valid non-null provider sessions tied to exactly one user and containing at least one view.
+primary_metric,VtoC rate = sessions with a strictly later cart / View sessions.

@@ -30,6 +30,23 @@ TEXT_TARGETS = [
     ROOT / "reports" / "phase5" / "evidence_summary.csv",
     ROOT / "reports" / "phase5" / "qa_checks.csv",
     ROOT / "reports" / "phase5" / "report_artifact.json",
+    ROOT / "docs" / "phase9_business_driver_diagnostics.md",
+    ROOT / "sql" / "09_business_driver_diagnostics.sql",
+    ROOT / "scripts" / "build_phase9_notebook.py",
+    ROOT / "scripts" / "phase9_advanced_analysis.py",
+    ROOT / "scripts" / "build_phase9_report_artifact.py",
+    ROOT / "scripts" / "check_phase9_results.py",
+    ROOT / "notebooks" / "09_business_driver_diagnostics.ipynb",
+    ROOT / "reports" / "phase9" / "analysis_contract.csv",
+    ROOT / "reports" / "phase9" / "metric_definitions.csv",
+    ROOT / "reports" / "phase9" / "evidence_summary.csv",
+    ROOT / "reports" / "phase9" / "target_stability_by_block.csv",
+    ROOT / "reports" / "phase9" / "adjusted_target_association.csv",
+    ROOT / "reports" / "phase9" / "driver_multiple_comparisons.csv",
+    ROOT / "reports" / "phase9" / "changepoint_sensitivity.csv",
+    ROOT / "reports" / "phase9" / "experiment_cluster_adjustment.csv",
+    ROOT / "reports" / "phase9" / "qa_checks.csv",
+    ROOT / "reports" / "phase9" / "report_artifact.json",
 ]
 
 FORBIDDEN_ACTIVE_TEXT = [

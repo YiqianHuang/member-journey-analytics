@@ -5,7 +5,7 @@
     "surface": "report",
     "title": "Phase 9 Business Driver Diagnostics",
     "description": "Decision-ready entry-segment and time-baseline diagnostics with evidence-bounded recommendations and a prospective A/B plan.",
-    "generatedAt": "2026-07-28T21:39:35Z",
+    "generatedAt": "2026-07-28T21:43:33Z",
     "sources": [
       {
         "id": "source_summary",
@@ -14,7 +14,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns the valid View-session population, ordered View-to-Cart outcome, losses, users, and entry-attribute completeness.",
           "sql": "SELECT * FROM phase9.overall_summary;",
           "tables_used": [
@@ -40,7 +40,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns daily actual VtoC rates and leave-one-day-out expected rates based on the observed first-view category-price mix.",
           "sql": "SELECT * FROM phase9.daily_mix_baseline ORDER BY first_view_date;",
           "tables_used": [
@@ -66,7 +66,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Groups consecutive dates whose VtoC rate is on the same side of the full-month rate.",
           "sql": "SELECT * FROM phase9.observed_rate_blocks ORDER BY block_id;",
           "tables_used": [
@@ -91,7 +91,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns apparel Q1 and all-other-session VtoC rates, user-clustered intervals, and rate gaps in each observed block.",
           "sql": "SELECT * FROM phase9.target_stability_by_block ORDER BY block_id;",
           "tables_used": [
@@ -118,7 +118,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns crude and directly standardized apparel Q1 versus all-other-session VtoC rates.",
           "sql": "SELECT * FROM phase9.adjusted_target_association;",
           "tables_used": [
@@ -143,7 +143,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns material brand and product rates versus their complements with Benjamini-Hochberg FDR control.",
           "sql": "SELECT * FROM phase9.driver_multiple_comparisons ORDER BY driver_name, bh_fdr_q_value, segment_value;",
           "tables_used": [
@@ -169,7 +169,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns global penalized binomial daily change-point solutions under three penalty strengths.",
           "sql": "SELECT * FROM phase9.changepoint_sensitivity ORDER BY penalty_multiplier;",
           "tables_used": [
@@ -196,7 +196,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns material first-view category-price slices with ordered and same-product VtoC rates and descriptive benchmark gaps.",
           "sql": "SELECT * FROM phase9.driver_segments WHERE driver_name = 'category_price' AND material_segment ORDER BY benchmark_gap_sessions DESC, eligible_sessions DESC, segment_value;",
           "tables_used": [
@@ -224,7 +224,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns evidence-bounded recommendations, actions, and decision gates.",
           "sql": "SELECT * FROM phase9.recommendation_register ORDER BY priority;",
           "tables_used": [
@@ -248,7 +248,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns the locked decision, exposure, randomization, metrics, guardrails, duration, and decision rule for a prospective test.",
           "sql": "SELECT * FROM phase9.ab_test_plan ORDER BY plan_order;",
           "tables_used": [
@@ -273,7 +273,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns independent-session bounds and their historical user-clustering adjustments for the selected segment.",
           "sql": "SELECT * FROM phase9.experiment_cluster_adjustment ORDER BY absolute_mde;",
           "tables_used": [
@@ -301,7 +301,7 @@
         "query": {
           "engine": "DuckDB 1.3.2",
           "language": "SQL",
-          "executed_at": "2026-07-28T21:39:35Z",
+          "executed_at": "2026-07-28T21:43:33Z",
           "description": "Returns portfolio-wide arithmetic session equivalents for illustrative absolute VtoC changes.",
           "sql": "SELECT * FROM phase9.opportunity_scenarios ORDER BY absolute_vtoc_delta;",
           "tables_used": [
@@ -904,7 +904,7 @@
   },
   "snapshot": {
     "version": 1,
-    "generatedAt": "2026-07-28T21:39:35Z",
+    "generatedAt": "2026-07-28T21:43:33Z",
     "status": "ready",
     "datasets": {
       "daily_rates": [
@@ -953,8 +953,8 @@
           "view_sessions": 239840,
           "vtoc_sessions": 11463,
           "actual_vtoc_rate": 0.04779436290860574,
-          "entry_mix_expected_vtoc_rate": 0.06478277992631305,
-          "residual_vs_entry_mix": -0.016988417017707313,
+          "entry_mix_expected_vtoc_rate": 0.06478277992631307,
+          "residual_vs_entry_mix": -0.016988417017707327,
           "series": "Actual VtoC",
           "rate": 0.04779436290860574
         },
@@ -963,18 +963,18 @@
           "view_sessions": 239840,
           "vtoc_sessions": 11463,
           "actual_vtoc_rate": 0.04779436290860574,
-          "entry_mix_expected_vtoc_rate": 0.06478277992631305,
-          "residual_vs_entry_mix": -0.016988417017707313,
+          "entry_mix_expected_vtoc_rate": 0.06478277992631307,
+          "residual_vs_entry_mix": -0.016988417017707327,
           "series": "Entry-mix expected",
-          "rate": 0.06478277992631305
+          "rate": 0.06478277992631307
         },
         {
           "first_view_date": "2019-10-04",
           "view_sessions": 299307,
           "vtoc_sessions": 26545,
           "actual_vtoc_rate": 0.0886882030824538,
-          "entry_mix_expected_vtoc_rate": 0.06296353773275878,
-          "residual_vs_entry_mix": 0.025724665349695017,
+          "entry_mix_expected_vtoc_rate": 0.0629635377327588,
+          "residual_vs_entry_mix": 0.025724665349695003,
           "series": "Actual VtoC",
           "rate": 0.0886882030824538
         },
@@ -983,10 +983,10 @@
           "view_sessions": 299307,
           "vtoc_sessions": 26545,
           "actual_vtoc_rate": 0.0886882030824538,
-          "entry_mix_expected_vtoc_rate": 0.06296353773275878,
-          "residual_vs_entry_mix": 0.025724665349695017,
+          "entry_mix_expected_vtoc_rate": 0.0629635377327588,
+          "residual_vs_entry_mix": 0.025724665349695003,
           "series": "Entry-mix expected",
-          "rate": 0.06296353773275878
+          "rate": 0.0629635377327588
         },
         {
           "first_view_date": "2019-10-05",
@@ -1073,8 +1073,8 @@
           "view_sessions": 299646,
           "vtoc_sessions": 11219,
           "actual_vtoc_rate": 0.03744084686596851,
-          "entry_mix_expected_vtoc_rate": 0.05898286695500302,
-          "residual_vs_entry_mix": -0.02154202008903451,
+          "entry_mix_expected_vtoc_rate": 0.058982866955003016,
+          "residual_vs_entry_mix": -0.021542020089034504,
           "series": "Actual VtoC",
           "rate": 0.03744084686596851
         },
@@ -1083,10 +1083,10 @@
           "view_sessions": 299646,
           "vtoc_sessions": 11219,
           "actual_vtoc_rate": 0.03744084686596851,
-          "entry_mix_expected_vtoc_rate": 0.05898286695500302,
-          "residual_vs_entry_mix": -0.02154202008903451,
+          "entry_mix_expected_vtoc_rate": 0.058982866955003016,
+          "residual_vs_entry_mix": -0.021542020089034504,
           "series": "Entry-mix expected",
-          "rate": 0.05898286695500302
+          "rate": 0.058982866955003016
         },
         {
           "first_view_date": "2019-10-10",
@@ -1113,8 +1113,8 @@
           "view_sessions": 331744,
           "vtoc_sessions": 12835,
           "actual_vtoc_rate": 0.038689471399633454,
-          "entry_mix_expected_vtoc_rate": 0.060549933910226776,
-          "residual_vs_entry_mix": -0.021860462510593322,
+          "entry_mix_expected_vtoc_rate": 0.06054993391022679,
+          "residual_vs_entry_mix": -0.021860462510593336,
           "series": "Actual VtoC",
           "rate": 0.038689471399633454
         },
@@ -1123,10 +1123,10 @@
           "view_sessions": 331744,
           "vtoc_sessions": 12835,
           "actual_vtoc_rate": 0.038689471399633454,
-          "entry_mix_expected_vtoc_rate": 0.060549933910226776,
-          "residual_vs_entry_mix": -0.021860462510593322,
+          "entry_mix_expected_vtoc_rate": 0.06054993391022679,
+          "residual_vs_entry_mix": -0.021860462510593336,
           "series": "Entry-mix expected",
-          "rate": 0.060549933910226776
+          "rate": 0.06054993391022679
         },
         {
           "first_view_date": "2019-10-12",
@@ -1153,8 +1153,8 @@
           "view_sessions": 331942,
           "vtoc_sessions": 14874,
           "actual_vtoc_rate": 0.044809032903338535,
-          "entry_mix_expected_vtoc_rate": 0.060034284967482816,
-          "residual_vs_entry_mix": -0.015225252064144282,
+          "entry_mix_expected_vtoc_rate": 0.06003428496748282,
+          "residual_vs_entry_mix": -0.015225252064144289,
           "series": "Actual VtoC",
           "rate": 0.044809032903338535
         },
@@ -1163,10 +1163,10 @@
           "view_sessions": 331942,
           "vtoc_sessions": 14874,
           "actual_vtoc_rate": 0.044809032903338535,
-          "entry_mix_expected_vtoc_rate": 0.060034284967482816,
-          "residual_vs_entry_mix": -0.015225252064144282,
+          "entry_mix_expected_vtoc_rate": 0.06003428496748282,
+          "residual_vs_entry_mix": -0.015225252064144289,
           "series": "Entry-mix expected",
-          "rate": 0.060034284967482816
+          "rate": 0.06003428496748282
         },
         {
           "first_view_date": "2019-10-14",
@@ -1233,8 +1233,8 @@
           "view_sessions": 301714,
           "vtoc_sessions": 25329,
           "actual_vtoc_rate": 0.08395036358935946,
-          "entry_mix_expected_vtoc_rate": 0.06266836604975583,
-          "residual_vs_entry_mix": 0.021281997539603636,
+          "entry_mix_expected_vtoc_rate": 0.06266836604975584,
+          "residual_vs_entry_mix": 0.021281997539603623,
           "series": "Actual VtoC",
           "rate": 0.08395036358935946
         },
@@ -1243,10 +1243,10 @@
           "view_sessions": 301714,
           "vtoc_sessions": 25329,
           "actual_vtoc_rate": 0.08395036358935946,
-          "entry_mix_expected_vtoc_rate": 0.06266836604975583,
-          "residual_vs_entry_mix": 0.021281997539603636,
+          "entry_mix_expected_vtoc_rate": 0.06266836604975584,
+          "residual_vs_entry_mix": 0.021281997539603623,
           "series": "Entry-mix expected",
-          "rate": 0.06266836604975583
+          "rate": 0.06266836604975584
         },
         {
           "first_view_date": "2019-10-18",
@@ -1333,8 +1333,8 @@
           "view_sessions": 315237,
           "vtoc_sessions": 22900,
           "actual_vtoc_rate": 0.07264375691939715,
-          "entry_mix_expected_vtoc_rate": 0.060690322498688325,
-          "residual_vs_entry_mix": 0.01195343442070882,
+          "entry_mix_expected_vtoc_rate": 0.06069032249868831,
+          "residual_vs_entry_mix": 0.011953434420708835,
           "series": "Actual VtoC",
           "rate": 0.07264375691939715
         },
@@ -1343,10 +1343,10 @@
           "view_sessions": 315237,
           "vtoc_sessions": 22900,
           "actual_vtoc_rate": 0.07264375691939715,
-          "entry_mix_expected_vtoc_rate": 0.060690322498688325,
-          "residual_vs_entry_mix": 0.01195343442070882,
+          "entry_mix_expected_vtoc_rate": 0.06069032249868831,
+          "residual_vs_entry_mix": 0.011953434420708835,
           "series": "Entry-mix expected",
-          "rate": 0.060690322498688325
+          "rate": 0.06069032249868831
         },
         {
           "first_view_date": "2019-10-23",
@@ -1513,8 +1513,8 @@
           "view_sessions": 279992,
           "vtoc_sessions": 10634,
           "actual_vtoc_rate": 0.037979656561616046,
-          "entry_mix_expected_vtoc_rate": 0.06113821355878369,
-          "residual_vs_entry_mix": -0.023158556997167644,
+          "entry_mix_expected_vtoc_rate": 0.061138213558783704,
+          "residual_vs_entry_mix": -0.023158556997167658,
           "series": "Actual VtoC",
           "rate": 0.037979656561616046
         },
@@ -1523,10 +1523,10 @@
           "view_sessions": 279992,
           "vtoc_sessions": 10634,
           "actual_vtoc_rate": 0.037979656561616046,
-          "entry_mix_expected_vtoc_rate": 0.06113821355878369,
-          "residual_vs_entry_mix": -0.023158556997167644,
+          "entry_mix_expected_vtoc_rate": 0.061138213558783704,
+          "residual_vs_entry_mix": -0.023158556997167658,
           "series": "Entry-mix expected",
-          "rate": 0.06113821355878369
+          "rate": 0.061138213558783704
         }
       ],
       "segment_gaps": [
@@ -1673,8 +1673,8 @@
           "block_end_date": "2019-10-03",
           "target_eligible_sessions": 8900,
           "comparator_eligible_sessions": 759748,
-          "target_cluster_95_low": 0.001800328397421141,
-          "target_cluster_95_high": 0.004042368231792342,
+          "target_cluster_95_low": 0.0018003283974211387,
+          "target_cluster_95_high": 0.004042368231792344,
           "target_gap_vs_comparator": -0.03933871686490015,
           "series": "apparel | Q1",
           "rate": 0.0029213483146067415
@@ -1686,8 +1686,8 @@
           "block_end_date": "2019-10-03",
           "target_eligible_sessions": 8900,
           "comparator_eligible_sessions": 759748,
-          "target_cluster_95_low": 0.001800328397421141,
-          "target_cluster_95_high": 0.004042368231792342,
+          "target_cluster_95_low": 0.0018003283974211387,
+          "target_cluster_95_high": 0.004042368231792344,
           "target_gap_vs_comparator": -0.03933871686490015,
           "series": "All other View sessions",
           "rate": 0.04226006517950689
@@ -1699,8 +1699,8 @@
           "block_end_date": "2019-10-06",
           "target_eligible_sessions": 7734,
           "comparator_eligible_sessions": 838735,
-          "target_cluster_95_low": 0.005015538066810545,
-          "target_cluster_95_high": 0.008690176957756302,
+          "target_cluster_95_low": 0.005015538066810548,
+          "target_cluster_95_high": 0.008690176957756299,
           "target_gap_vs_comparator": -0.07242724883835175,
           "series": "apparel | Q1",
           "rate": 0.0068528575122834235
@@ -1712,8 +1712,8 @@
           "block_end_date": "2019-10-06",
           "target_eligible_sessions": 7734,
           "comparator_eligible_sessions": 838735,
-          "target_cluster_95_low": 0.005015538066810545,
-          "target_cluster_95_high": 0.008690176957756302,
+          "target_cluster_95_low": 0.005015538066810548,
+          "target_cluster_95_high": 0.008690176957756299,
           "target_gap_vs_comparator": -0.07242724883835175,
           "series": "All other View sessions",
           "rate": 0.07928010635063518
@@ -1725,8 +1725,8 @@
           "block_end_date": "2019-10-13",
           "target_eligible_sessions": 33708,
           "comparator_eligible_sessions": 2094608,
-          "target_cluster_95_low": 0.002086683240184947,
-          "target_cluster_95_high": 0.003193962303899544,
+          "target_cluster_95_low": 0.0020866832401849464,
+          "target_cluster_95_high": 0.0031939623038995443,
           "target_gap_vs_comparator": -0.03796536573864806,
           "series": "apparel | Q1",
           "rate": 0.0026403227720422453
@@ -1738,8 +1738,8 @@
           "block_end_date": "2019-10-13",
           "target_eligible_sessions": 33708,
           "comparator_eligible_sessions": 2094608,
-          "target_cluster_95_low": 0.002086683240184947,
-          "target_cluster_95_high": 0.003193962303899544,
+          "target_cluster_95_low": 0.0020866832401849464,
+          "target_cluster_95_high": 0.0031939623038995443,
           "target_gap_vs_comparator": -0.03796536573864806,
           "series": "All other View sessions",
           "rate": 0.0406056885106903
@@ -1777,8 +1777,8 @@
           "block_end_date": "2019-10-31",
           "target_eligible_sessions": 18389,
           "comparator_eligible_sessions": 1089913,
-          "target_cluster_95_low": 0.0013644812604499317,
-          "target_cluster_95_high": 0.0026596636087653606,
+          "target_cluster_95_low": 0.0013644812604499319,
+          "target_cluster_95_high": 0.00265966360876536,
           "target_gap_vs_comparator": -0.0373837325516619,
           "series": "apparel | Q1",
           "rate": 0.002012072434607646
@@ -1790,8 +1790,8 @@
           "block_end_date": "2019-10-31",
           "target_eligible_sessions": 18389,
           "comparator_eligible_sessions": 1089913,
-          "target_cluster_95_low": 0.0013644812604499317,
-          "target_cluster_95_high": 0.0026596636087653606,
+          "target_cluster_95_low": 0.0013644812604499319,
+          "target_cluster_95_high": 0.00265966360876536,
           "target_gap_vs_comparator": -0.0373837325516619,
           "series": "All other View sessions",
           "rate": 0.039395804986269545
@@ -2055,7 +2055,7 @@
           "mde_label": "+0.25 pp",
           "baseline_vtoc_rate": 0.004355689141343386,
           "treatment_rate": 0.0068556891413433865,
-          "planning_design_effect": 1.0079258684791843,
+          "planning_design_effect": 1.007925868479166,
           "independent_sessions_per_arm": 14000,
           "cluster_adjusted_sessions_per_arm": 14111,
           "cluster_adjusted_total_sessions": 28222,
@@ -2067,7 +2067,7 @@
           "mde_label": "+0.50 pp",
           "baseline_vtoc_rate": 0.004355689141343386,
           "treatment_rate": 0.009355689141343385,
-          "planning_design_effect": 1.0079258684791843,
+          "planning_design_effect": 1.007925868479166,
           "independent_sessions_per_arm": 4275,
           "cluster_adjusted_sessions_per_arm": 4309,
           "cluster_adjusted_total_sessions": 8618,
@@ -2079,7 +2079,7 @@
           "mde_label": "+1.00 pp",
           "baseline_vtoc_rate": 0.004355689141343386,
           "treatment_rate": 0.014355689141343386,
-          "planning_design_effect": 1.0079258684791843,
+          "planning_design_effect": 1.007925868479166,
           "independent_sessions_per_arm": 1454,
           "cluster_adjusted_sessions_per_arm": 1466,
           "cluster_adjusted_total_sessions": 2932,
@@ -2121,7 +2121,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns the valid View-session population, ordered View-to-Cart outcome, losses, users, and entry-attribute completeness.",
         "sql": "SELECT * FROM phase9.overall_summary;",
         "tables_used": [
@@ -2147,7 +2147,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns daily actual VtoC rates and leave-one-day-out expected rates based on the observed first-view category-price mix.",
         "sql": "SELECT * FROM phase9.daily_mix_baseline ORDER BY first_view_date;",
         "tables_used": [
@@ -2173,7 +2173,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Groups consecutive dates whose VtoC rate is on the same side of the full-month rate.",
         "sql": "SELECT * FROM phase9.observed_rate_blocks ORDER BY block_id;",
         "tables_used": [
@@ -2198,7 +2198,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns apparel Q1 and all-other-session VtoC rates, user-clustered intervals, and rate gaps in each observed block.",
         "sql": "SELECT * FROM phase9.target_stability_by_block ORDER BY block_id;",
         "tables_used": [
@@ -2225,7 +2225,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns crude and directly standardized apparel Q1 versus all-other-session VtoC rates.",
         "sql": "SELECT * FROM phase9.adjusted_target_association;",
         "tables_used": [
@@ -2250,7 +2250,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns material brand and product rates versus their complements with Benjamini-Hochberg FDR control.",
         "sql": "SELECT * FROM phase9.driver_multiple_comparisons ORDER BY driver_name, bh_fdr_q_value, segment_value;",
         "tables_used": [
@@ -2276,7 +2276,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns global penalized binomial daily change-point solutions under three penalty strengths.",
         "sql": "SELECT * FROM phase9.changepoint_sensitivity ORDER BY penalty_multiplier;",
         "tables_used": [
@@ -2303,7 +2303,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns material first-view category-price slices with ordered and same-product VtoC rates and descriptive benchmark gaps.",
         "sql": "SELECT * FROM phase9.driver_segments WHERE driver_name = 'category_price' AND material_segment ORDER BY benchmark_gap_sessions DESC, eligible_sessions DESC, segment_value;",
         "tables_used": [
@@ -2331,7 +2331,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns evidence-bounded recommendations, actions, and decision gates.",
         "sql": "SELECT * FROM phase9.recommendation_register ORDER BY priority;",
         "tables_used": [
@@ -2355,7 +2355,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns the locked decision, exposure, randomization, metrics, guardrails, duration, and decision rule for a prospective test.",
         "sql": "SELECT * FROM phase9.ab_test_plan ORDER BY plan_order;",
         "tables_used": [
@@ -2380,7 +2380,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns independent-session bounds and their historical user-clustering adjustments for the selected segment.",
         "sql": "SELECT * FROM phase9.experiment_cluster_adjustment ORDER BY absolute_mde;",
         "tables_used": [
@@ -2408,7 +2408,7 @@
       "query": {
         "engine": "DuckDB 1.3.2",
         "language": "SQL",
-        "executed_at": "2026-07-28T21:39:35Z",
+        "executed_at": "2026-07-28T21:43:33Z",
         "description": "Returns portfolio-wide arithmetic session equivalents for illustrative absolute VtoC changes.",
         "sql": "SELECT * FROM phase9.opportunity_scenarios ORDER BY absolute_vtoc_delta;",
         "tables_used": [

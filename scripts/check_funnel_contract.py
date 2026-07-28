@@ -21,6 +21,15 @@ TEXT_TARGETS = [
     ROOT / "reports" / "phase4" / "metric_preregistration.csv",
     ROOT / "reports" / "phase4" / "diagnostic_question_preregistration.csv",
     ROOT / "reports" / "phase4" / "replay_summary.csv",
+    ROOT / "docs" / "phase5_session_funnel_diagnostics.md",
+    ROOT / "sql" / "05_session_funnel.sql",
+    ROOT / "scripts" / "build_phase5_notebook.py",
+    ROOT / "scripts" / "build_phase5_report_artifact.py",
+    ROOT / "notebooks" / "05_session_funnel_diagnostics.ipynb",
+    ROOT / "reports" / "phase5" / "funnel_metrics.csv",
+    ROOT / "reports" / "phase5" / "evidence_summary.csv",
+    ROOT / "reports" / "phase5" / "qa_checks.csv",
+    ROOT / "reports" / "phase5" / "report_artifact.json",
 ]
 
 FORBIDDEN_ACTIVE_TEXT = [
@@ -259,6 +268,74 @@ def main() -> int:
                 "segment diagnostic references differ: "
                 f"expected={EXPECTED_SEGMENTS} actual={actual_segments}"
             )
+
+    phase5_metric_path = ROOT / "reports" / "phase5" / "funnel_metrics.csv"
+    if phase5_metric_path.exists():
+        with phase5_metric_path.open(encoding="utf-8", newline="") as handle:
+            phase5_metric_rows = list(csv.DictReader(handle))
+        phase5_formulas = {
+            row["metric_name"]: row["formula"]
+            for row in phase5_metric_rows
+        }
+        if phase5_formulas != CANONICAL_FORMULAS:
+            errors.append(
+                "executed Phase 5 formulas differ: "
+                f"expected={CANONICAL_FORMULAS} actual={phase5_formulas}"
+            )
+        for row in phase5_metric_rows:
+            numerator = int(row["numerator"])
+            denominator = int(row["denominator"])
+            rate = float(row["rate"])
+            if denominator <= 0 or numerator < 0 or numerator > denominator:
+                errors.append(
+                    f"{row['metric_id']} has invalid executed counts"
+                )
+            elif abs(rate - numerator / denominator) > 1e-12:
+                errors.append(
+                    f"{row['metric_id']} executed rate does not reconstruct"
+                )
+
+    phase5_qa_path = ROOT / "reports" / "phase5" / "qa_checks.csv"
+    if phase5_qa_path.exists():
+        with phase5_qa_path.open(encoding="utf-8", newline="") as handle:
+            phase5_qa_rows = list(csv.DictReader(handle))
+        failed_checks = [
+            row["check_id"]
+            for row in phase5_qa_rows
+            if row["passed"].casefold() != "true"
+        ]
+        if failed_checks:
+            errors.append(
+                f"executed Phase 5 QA checks failed: {failed_checks}"
+            )
+
+    phase5_evidence_path = (
+        ROOT / "reports" / "phase5" / "evidence_summary.csv"
+    )
+    if phase5_evidence_path.exists():
+        with phase5_evidence_path.open(
+            encoding="utf-8", newline=""
+        ) as handle:
+            phase5_evidence_rows = list(csv.DictReader(handle))
+        if len(phase5_evidence_rows) != 1:
+            errors.append(
+                "executed Phase 5 evidence summary must contain exactly one row"
+            )
+        else:
+            evidence = phase5_evidence_rows[0]
+            if evidence["supported_diagnostic_id"] not in EXPECTED_DIAGNOSTICS:
+                errors.append(
+                    "executed Phase 5 evidence references an unknown diagnostic"
+                )
+            if evidence["evidence_strength"] not in {
+                "Robust",
+                "Directional",
+                "Insufficient",
+            }:
+                errors.append(
+                    "executed Phase 5 evidence strength is invalid: "
+                    f"{evidence['evidence_strength']}"
+                )
 
     handoff = read_text(ROOT / "docs" / "PROJECT_HANDOFF.md")
     required_relationships = [

@@ -1,0 +1,5 @@
+display_order,population,session_count,share_of_valid_sessions,definition
+1,All valid sessions,9244073,1.0,Non-null session ID associated with exactly one distinct user.
+2,View sessions,9242305,0.9998087423152111,Valid sessions containing at least one view event.
+3,Any-cart sessions,573092,0.061995616001734304,Valid sessions containing any cart event; ordering is not implied.
+4,Any-purchase sessions,629558,0.068103962398393,Valid sessions containing any purchase item-line; ordering is not implied.

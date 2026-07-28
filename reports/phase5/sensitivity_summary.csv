@@ -1,0 +1,6 @@
+scenario_id,scenario_name,view_sessions,vtoc_sessions,vtoctop_sessions,vtop_sessions,vtoc_rate,ctop_rate,vtoctop_rate,vtop_rate,view_stage_loss,cart_stage_loss,absolute_loss_priority,lower_rate_stage
+primary_any_product,"Primary full-session, any-product sequence",9242305,569872,288766,627921,0.06165907747039294,0.5067208074795744,0.03124393752424314,0.0679398699783225,8672433,281106,View-to-Cart,View-to-Cart
+same_product,Same-product ordered sequence sensitivity,9242305,569090,283530,627617,0.06157446654270769,0.4982164508250013,0.030677412182350615,0.06790697775068016,8673215,285560,View-to-Cart,View-to-Cart
+exact_duplicate_removal,Exact-identical row removal sensitivity,9242305,569872,288766,627921,0.06165907747039294,0.5067208074795744,0.03124393752424314,0.0679398699783225,8672433,281106,View-to-Cart,View-to-Cart
+exclude_duration_p99_tail,Exclude valid sessions above pre-outcome duration P99,9149893,561806,285615,620817,0.06140028085574334,0.5083872368753627,0.031215119127622586,0.06784964589203393,8588087,276191,View-to-Cart,View-to-Cart
+exclude_event_count_p99_tail,Exclude valid sessions above pre-outcome event-count P99,9152681,557934,283627,616352,0.060958532259564165,0.508352242379923,0.030988406566338323,0.06734114299405825,8594747,274307,View-to-Cart,View-to-Cart

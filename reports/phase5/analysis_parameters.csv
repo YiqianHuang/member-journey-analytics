@@ -1,0 +1,4 @@
+parameter_name,parameter_value,rationale
+session_duration_p99_seconds,4714.0,Pre-outcome P99 of valid-session duration; sensitivity only.
+session_event_count_p99,32.0,Pre-outcome P99 of valid-session event count; sensitivity only.
+wilson_z_95,1.959963984540054,Two-sided 95% Wilson score interval z value.

@@ -1,0 +1,3 @@
+display_order,diagnostic_id,stage,eligible_sessions,progressed_sessions,lost_sessions,progression_rate
+1,H1,View-to-Cart,9242305,569872,8672433,0.06165907747039294
+2,H2,Cart-to-Purchase,569872,288766,281106,0.5067208074795744

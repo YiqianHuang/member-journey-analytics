@@ -1,0 +1,2 @@
+exact_duplicate_groups,rows_in_duplicate_groups,excess_duplicate_rows,excess_duplicate_row_pct,changed_binary_funnel_sessions,binary_funnel_invariant,rationale
+18099,48319,30220,0.071192,0,true,Removing exact-identical rows preserves the event set used by count-once existential stage flags.

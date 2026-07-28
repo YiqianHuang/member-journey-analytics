@@ -1,0 +1,15 @@
+check_id,check_name,passed,expected_value,observed_value
+QA-01,Base table is one row per View session,true,9242305,9242305
+QA-02,No null session or user identifiers in analysis base,true,0,0
+QA-03,Overall counts reconcile to Phase 9 base,true,9242305/569872,9242305/569872
+QA-04,Daily counts reconcile to overall counts,true,9242305/569872,9242305/569872
+QA-05,Daily baseline covers every observed date,true,31/TRUE,31/true
+QA-06,Every driver partitions the full View denominator,true,TRUE,true
+QA-07,Exactly one well-instrumented below-benchmark test target is selected,true,1/TRUE/TRUE/TRUE,1/true/true/true
+QA-08,All experiment sizing rows are positive,true,3/TRUE/TRUE,3/true/true
+QA-09,Selected target is represented and below both block and non-target rates in all five observed blocks,true,5/TRUE/TRUE/TRUE,5/true/true/true
+QA-10,User-clustered target uncertainty and conservative planning design effect are valid,true,1/TRUE/TRUE/TRUE,1/true/true/true
+QA-11,Direct standardization has sufficient common support and valid rates,true,1/TRUE/TRUE/TRUE,1/true/true/true
+QA-12,Brand and product multiple-comparison families have valid p and BH-FDR q values,true,2/TRUE/TRUE/TRUE,2/true/true/true
+QA-13,Three formal change-point sensitivity policies execute with the locked minimum segment length,true,3/TRUE/TRUE,3/true/true
+QA-14,Cluster-adjusted experiment sizing never reduces the independent bound and enforces 14 days,true,3/TRUE/TRUE,3/true/true

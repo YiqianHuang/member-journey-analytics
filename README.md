@@ -345,7 +345,7 @@ Raw month CSV
 6. Calculate absolute stage losses, transition-time distributions, and uncertainty.
 7. Segments with assignment rules; optional contribution-style comparisons if an anomaly window is studied.  
 8. H1/H2 evidence summary → Robust / Directional / Insufficient.
-9. Evidence-bounded PM recommendations + paper A/B (eligibility, unit, primary, guardrails, SRM, launch/kill, mixed results).  
+9. Evidence-bounded PM recommendations + paper A/B (eligibility, unit, primary, guardrails, SRM, launch/kill, mixed results) — **completed and hardened 2026-07-28**.
 10. Dashboard / report pages.  
 11. Run post-purchase return/cohort analysis as a separate user-level phase.
 12. Portfolio polish: attribution blurb, screenshots, 90s talk track.
@@ -450,8 +450,8 @@ analysis and is not scored alongside the Phase 5 session funnel.
 **Roadmap mapping:** the completed Phase 5 delivery is the consolidated
 diagnostic milestone covering original roadmap steps 5–8: ordered funnel,
 loss/timing/uncertainty, registered segments, and the H1/H2 evidence summary.
-The next active milestone is Phase 9, beginning with business-driver
-diagnostics before recommendations and a prospective paper A/B.
+Phase 9 is also complete; the next active milestone is Phase 10 dashboard /
+report-page delivery.
 
 - Valid sessions: 9,244,073; View sessions: 9,242,305.
 - VtoC sessions: 569,872; VtoCtoP sessions: 288,766; separate VtoP sessions:
@@ -469,11 +469,52 @@ diagnostics before recommendations and a prospective paper A/B.
   aggregate CSV evidence in `reports/phase5/`. The artifact is reproducibly
   built by `scripts/build_phase5_report_artifact.py`.
 
+### Phase 9 business-driver diagnostics — completed and hardened 2026-07-28
+
+- The primary 6.166% VtoC rate is evaluated across first-view category, price,
+  brand, product, date, UTC hour, and weekday. Driver attributes are fixed at
+  first view to avoid post-outcome leakage.
+- Five consecutive high/low VtoC blocks remain after leave-one-day-out
+  standardization for the observed first-view category-price mix. Block
+  residuals range from -2.23 to +1.62 percentage points, so entry mix does not
+  explain the time shifts.
+- First-view category is unknown for 31.41% of View sessions and brand is
+  unknown for 12.97%. These rows form a measurement queue, not a customer
+  segment.
+- `apparel | Q1` is the first well-instrumented product slice selected for
+  discovery: 157,036 View sessions, 1.70% denominator share, 0.44% VtoC, and
+  8,999 benchmark-gap session-equivalents. The gap prioritizes investigation;
+  it is not expected uplift.
+- The slice remains below the all-other-session rate in all five observed
+  blocks. Its user-clustered full-month 95% interval is 0.403%–0.468%, and
+  direct standardization over rate block, UTC hour band, weekday, and brand
+  completeness leaves a -5.83 percentage-point association.
+- Formal penalized-binomial sensitivity retains October 4, 7, 14, 18, and 28
+  under all three penalty policies. October 18 is an additional operating
+  boundary hidden inside the descriptive October 14–27 block.
+- Benjamini-Hochberg FDR control is applied to the material brand and product
+  scans. Statistical significance is widespread at this sample size, so
+  effect size, denominator, instrumentation, and actionability—not p-values
+  alone—govern priority.
+- The paper A/B uses sticky 50/50 `user_id` randomization, canonical VtoC as
+  primary, downstream funnel and telemetry guardrails, a +0.50 percentage-point
+  planning MDE, and a 14-complete-day minimum. Historical user clustering gives
+  a 1.008 planning design effect, raising the +0.50 pp bound from 8,550 to
+  8,618 sessions.
+- All 14 Phase 9.1 QA checks pass. Full artifacts:
+  `docs/phase9_business_driver_diagnostics.md`,
+  `notebooks/09_business_driver_diagnostics.ipynb`,
+  `sql/09_business_driver_diagnostics.sql`,
+  `scripts/phase9_advanced_analysis.py`,
+  `reports/phase9/report_artifact.json`, and the aggregate CSV evidence in
+  `reports/phase9/`.
+
 ### Immediate next step
 
-Translate the Robust H1 priority into a small set of evidence-bounded product
-or instrumentation hypotheses and a prospective paper A/B design. Treat these
-as tests warranted by the observational evidence, not as proven fixes. Keep
-user-level, cross-session, journey-classification, and post-purchase return
-analysis outside this step; regime reporting still waits until one anchor is
-explicitly locked.
+Begin Phase 10 by turning the validated Phase 5 and Phase 9 evidence into
+portfolio-ready report/dashboard pages and screenshots without creating a
+second metric calculation path. Keep user-level, cross-session,
+journey-classification, and post-purchase return analysis in the separate later
+phase. The five descriptive rate blocks and five consensus formal change
+points are operating baselines, not named business regimes until external logs
+establish their meaning.

@@ -3,7 +3,74 @@
 This file records methodology and architecture decisions. It is not a results
 log.
 
+## 2026-07-28
+
+### Phase 9.1 business-readiness hardening completed
+
+- The full-month-selected `apparel | Q1` target is evaluated in each of the
+  five observed rate blocks. It remains below both the block portfolio and
+  all-other-session rates in every block. This is explicitly labeled
+  post-selection descriptive stability, not independent holdout validation.
+- User-cluster sandwich uncertainty is estimated from historical target
+  sessions. The observed and planning design effect is 1.008; the planning
+  value is floored at 1.0 so clustering can never reduce an
+  independent-session experiment bound.
+- Direct standardization compares the target with all other View sessions over
+  observed rate block, 6-hour UTC band, weekday, and brand completeness. Common
+  support covers 100% of View sessions, and the adjusted association remains
+  -5.83 percentage points.
+- Material brand and product scans now compare every segment with its
+  complement and apply Benjamini-Hochberg FDR control within each family.
+  Statistical significance is deliberately separated from practical priority.
+- A global penalized-binomial daily change-point sensitivity uses a minimum
+  three-day segment and 1x, 4x, and 10x session-BIC penalties. October 4, 7,
+  14, 18, and 28 survive all policies; October 11 survives the two less
+  conservative policies.
+- Cluster-adjusted experiment sizing is exported for all three MDE scenarios.
+  The +0.50 pp plan increases from 8,550 independent-session observations to
+  8,618 historically cluster-adjusted observations, while the 14-complete-day
+  minimum remains binding.
+- `scripts/phase9_advanced_analysis.py` owns the reproducible advanced layer.
+  The executed notebook exports the new aggregate tables, records its SHA-256,
+  and passes 14 of 14 Phase 9.1 QA checks.
+- The stakeholder artifact is revised as a complete report with the target
+  stability comparison, consensus change-point table, adjusted association,
+  multiplicity-controlled drill-down, and user-cluster-adjusted sizing.
+
 ## 2026-07-27
+
+### Phase 9 business-driver and prospective-test contract locked
+
+- Phase 9 reuses the canonical valid-session ordered VtoC metric. Primary
+  driver attributes are assigned at the deterministic first view so segment
+  definitions cannot use post-outcome behavior.
+- Primary cuts are category, registered H1 price band, brand, product, date,
+  UTC hour, and weekday. They are correlated observable descriptors, not
+  independent causal effects.
+- Material cells are selected from denominator information: category-price
+  requires at least 1,000 View sessions and 1% of the denominator; brand
+  requires 10,000 View sessions; product requires 5,000 View sessions.
+- Benchmark-gap sessions equal eligible sessions multiplied by the positive
+  gap between the monthly and segment VtoC rates. This is a prioritization
+  quantity, not recoverable volume, uplift, or a forecast.
+- The daily entry-mix baseline weights leave-one-day-out category-price cell
+  rates by each date's observed entry mix. A full-portfolio leave-one-day-out
+  rate is used only for a cell observed on one date so daily denominators
+  reconcile exactly.
+- Consecutive dates on the same side of the monthly VtoC rate define observed
+  rate blocks. These are descriptive operating periods, not named business
+  regimes.
+- The first well-instrumented category-price test target is selected by the
+  largest positive benchmark-gap session quantity. The selection warrants
+  discovery and prospective testing, not a historical causal claim.
+- The paper A/B uses sticky 50/50 `user_id` randomization, exposure before cart,
+  canonical VtoC as primary, user-clustered inference, downstream funnel and
+  telemetry guardrails, a predeclared MDE, and a minimum 14-complete-day run.
+- Experiment sample sizes are independent-session lower bounds. Final sizing
+  must adjust for user clustering, repeat sessions, ramp, exclusions, and
+  weekly coverage.
+- Phase 9 exports aggregate evidence only. Raw user and session identifiers
+  remain inside the ignored DuckDB database.
 
 ### Phase 5 execution implementation locked
 

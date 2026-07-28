@@ -1,8 +1,8 @@
 # E-commerce Journey Diagnostics — Project Handoff
 
-- Status: Active project contract; Phase 5 executed and validated
-- Last updated: 2026-07-27
-- Current focus: Evidence-bounded H1 product and instrumentation hypotheses
+- Status: Active project contract; Phase 9 executed and validated
+- Last updated: 2026-07-28
+- Current focus: Phase 10 portfolio report/dashboard pages
 
 This file is the highest-priority project contract. `docs/CHANGELOG.md` records
 dated decisions. README, Phase documents, registries, notebooks, and project
@@ -14,7 +14,8 @@ The repository uses **Phase 5 delivery** as the consolidated milestone covering
 original roadmap steps 5–8: ordered funnel implementation,
 loss/timing/uncertainty, registered segmentation, and H1/H2 evidence summary.
 These steps are complete; do not reopen separate Phase 6–8 implementations.
-The next active milestone is Phase 9, starting with business-driver diagnostics.
+Phase 9 is also complete. The next active milestone is Phase 10 portfolio
+report/dashboard delivery.
 
 Phase 5 is complete. The executed full-month analysis supports **H1 —
 View-to-Cart progression weakness** with **Robust** evidence:
@@ -37,8 +38,61 @@ and `reports/phase5/`. The bounded stakeholder report is
 `scripts/build_phase5_report_artifact.py`.
 
 This result locates observed progression loss. It does not validate a causal
-mechanism or a product recommendation. The next boundary is to specify
-evidence-bounded product or instrumentation hypotheses and prospective tests.
+mechanism or a product recommendation.
+
+## Phase 9 execution status
+
+Phase 9 translates the Robust H1 priority into business-driver diagnostics,
+evidence-bounded recommendations, and a prospective paper A/B:
+
+- VtoC baseline: 569,872 / 9,242,305 = 6.166%.
+- Five consecutive high/low VtoC rate blocks remain after leave-one-day-out
+  standardization for first-view category-price mix. Block residuals range from
+  -2.23 to +1.62 percentage points.
+- Unknown first-view category covers 31.41% of View sessions; unknown
+  first-view brand covers 12.97%. Unknown rows are a measurement queue, not a
+  customer segment.
+- The first known product slice selected for discovery is `apparel | Q1`:
+  157,036 View sessions, 1.70% of the denominator, 0.44% VtoC, and 8,999
+  benchmark-gap session-equivalents.
+- `apparel | Q1` remains below the all-other-session VtoC rate in all five
+  observed blocks. Its user-clustered full-month 95% interval is
+  0.403%–0.468%.
+- Direct standardization over observed rate block, 6-hour UTC band, weekday,
+  and brand completeness retains a 0.419% target rate versus 6.247% for all
+  other View sessions, a -5.83 percentage-point adjusted association. This is
+  not a causal effect.
+- Formal penalized-binomial sensitivity retains October 4, 7, 14, 18, and 28
+  as boundaries under all three penalty policies. The less conservative
+  policies also retain October 11.
+- Material brand and product scans include Benjamini-Hochberg FDR control.
+  Because 82 of 90 brands and 190 of 197 products are significant at q ≤ 0.05,
+  significance is not a useful prioritization rule by itself.
+- The paper A/B uses sticky 50/50 assignment by `user_id`, logs exposure before
+  cart, keeps canonical VtoC as primary, uses downstream funnel and telemetry
+  guardrails, plans around a +0.50 percentage-point absolute MDE, and runs at
+  least 14 complete days. The historical user-cluster planning design effect is
+  1.008, increasing the +0.50 pp bound from 8,550 to 8,618 sessions.
+- All 14 Phase 9.1 QA checks pass.
+
+Phase 9 artifacts are:
+
+- `docs/phase9_business_driver_diagnostics.md`
+- `sql/09_business_driver_diagnostics.sql`
+- `notebooks/09_business_driver_diagnostics.ipynb`
+- `reports/phase9/`
+- `reports/phase9/report_artifact.json`
+- `scripts/build_phase9_notebook.py`
+- `scripts/phase9_advanced_analysis.py`
+- `scripts/build_phase9_report_artifact.py`
+- `scripts/check_phase9_results.py`
+
+Phase 9 does not establish historical causal drivers or expected uplift.
+`benchmark-gap sessions` is a descriptive prioritization quantity. The rate
+blocks require external release, tracking, catalog, traffic, campaign,
+merchandising, and inventory logs before a business cause can be assigned.
+The selected target was chosen and stress-tested on the same month, so its
+five-block stability is descriptive rather than an independent holdout.
 
 ## Analysis contract
 
@@ -216,12 +270,19 @@ multi-user and null-session exclusions, exact numerator/denominator
 reconstruction, no join multiplication, and clear separation of any-product
 main results from same-product sensitivity.
 
-## Regime reporting
+## Time baseline and regime reporting
 
-The regime assignment anchor is not locked. Full-month Phase 5 funnel work may
-proceed without regime results. If regime reporting is later included, one
-anchor must be explicitly chosen, justified, applied consistently, and tested
-for exact reconciliation.
+Phase 9 groups consecutive dates whose daily VtoC rate is on the same side of
+the full-month VtoC rate. These five observed rate blocks reconcile exactly to
+the month and provide a readable operating baseline. Phase 9.1 also uses global
+penalized-binomial change-point sensitivity with a minimum three-day segment
+and 1x, 4x, and 10x session-BIC penalties. Five boundaries—October 4, 7, 14,
+18, and 28—survive all policies.
+
+They are not named business regimes. No campaign, release, traffic, catalog,
+merchandising, inventory, or tracking anchor is present in the event file. A
+later causal or regime interpretation requires an external anchor that is
+explicitly chosen, justified, applied consistently, and reconciled.
 
 ## Phase 5 execution boundary
 
@@ -239,4 +300,6 @@ Phase 5 should:
 
 Phase 5 must not produce user-level or cross-session analysis, journey
 classification, post-purchase return analysis, fixed-threshold diagnostic
-scores, causal claims, or validated PM recommendations.
+scores, causal claims, or validated PM recommendations. Phase 9 may prioritize
+observable entry slices and define prospective tests, but it still must not
+present historical associations as causal effects or forecasts.

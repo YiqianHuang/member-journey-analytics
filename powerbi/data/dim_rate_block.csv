@@ -1,0 +1,6 @@
+block_id,block_label,block_start_date,block_end_date,observed_days,rate_state,display_order
+1,B1 | Oct 01-Oct 03,2019-10-01,2019-10-03,3,below_monthly,1
+2,B2 | Oct 04-Oct 06,2019-10-04,2019-10-06,3,at_or_above_monthly,2
+3,B3 | Oct 07-Oct 13,2019-10-07,2019-10-13,7,below_monthly,3
+4,B4 | Oct 14-Oct 27,2019-10-14,2019-10-27,14,at_or_above_monthly,4
+5,B5 | Oct 28-Oct 31,2019-10-28,2019-10-31,4,below_monthly,5

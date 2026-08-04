@@ -1,0 +1,3 @@
+quality_dimension,affected_sessions,eligible_sessions,affected_share,business_implication
+Unknown first-view category,2902890,9242305,0.3140872325680661,Do not interpret unknown-category performance as customer behavior until instrumentation provenance is reconciled.
+Unknown first-view brand,1198913,9242305,0.12972012934002936,Brand drill-down is incomplete; reconcile catalog and event mapping before operational action.

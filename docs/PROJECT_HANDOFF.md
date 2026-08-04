@@ -1,8 +1,8 @@
 # E-commerce Journey Diagnostics — Project Handoff
 
-- Status: Active project contract; Phase 9 executed and validated
-- Last updated: 2026-07-28
-- Current focus: Phase 10 portfolio report/dashboard pages
+- Status: Active project contract; Phases 3, 4, 5, 9/9.1, and 10 completed
+- Last updated: 2026-08-03
+- Current focus: Portfolio use, optional local export, and project-owner learning
 
 This file is the highest-priority project contract. `docs/CHANGELOG.md` records
 dated decisions. README, Phase documents, registries, notebooks, and project
@@ -14,8 +14,10 @@ The repository uses **Phase 5 delivery** as the consolidated milestone covering
 original roadmap steps 5–8: ordered funnel implementation,
 loss/timing/uncertainty, registered segmentation, and H1/H2 evidence summary.
 These steps are complete; do not reopen separate Phase 6–8 implementations.
-Phase 9 is also complete. The next active milestone is Phase 10 portfolio
-report/dashboard delivery.
+Phase 9 is also complete. Phase 10 is complete in Fabric: the Lakehouse tables,
+Direct Lake semantic model, DAX measures, and four-page web report were
+assembled and the displayed metrics and visual logic were reconciled to the
+validated Phase 5/9 outputs.
 
 Phase 5 is complete. The executed full-month analysis supports **H1 —
 View-to-Cart progression weakness** with **Robust** evidence:
@@ -93,6 +95,53 @@ blocks require external release, tracking, catalog, traffic, campaign,
 merchandising, and inventory logs before a business cause can be assigned.
 The selected target was chosen and stress-tested on the same month, so its
 five-block stability is descriptive rather than an independent holdout.
+
+## Phase 10 Power BI delivery status
+
+Phase 10 converts the validated Phase 5 and Phase 9 aggregate evidence into a
+Power BI implementation pack without creating a second analytical path:
+
+- `scripts/build_powerbi_pack.py` creates 16 aggregate model tables in
+  `powerbi/data/`.
+- `scripts/check_powerbi_pack.py` validates table/source hashes, absence of raw
+  user/session identifiers, and reconciliation to the canonical Phase 5/9
+  totals.
+- `powerbi/theme.json` provides the report palette.
+- `powerbi/DAX_MEASURES.md` provides copy-ready measures and format strings.
+- `powerbi/DASHBOARD_SPEC.md` locks the four page layouts, visual contracts,
+  filters, and interactions.
+- `powerbi/BUILD_GUIDE.md` defines the Lakehouse Files → Delta tables → Direct
+  Lake semantic model → Fabric web report path, displayed-number QA,
+  interaction QA, and portfolio export.
+
+The semantic model uses one-way relationships from `dim_date` and
+`dim_rate_block` to compatible fact tables. Full-month KPI, segment,
+association, experiment, and data-quality snapshots remain disconnected
+because their grains do not support daily filtering. KPI cards must not change
+under date, block, driver, or MDE selections.
+
+The four required pages are:
+
+1. Executive overview
+2. Time & operations
+3. Segment opportunity
+4. Experiment & data quality
+
+The primary delivery is the completed Fabric workspace semantic model and web
+report. The 16 model CSVs were loaded from Lakehouse Files into separate `dbo`
+Delta tables; `data_manifest.csv` and `source_manifest.csv` remain file-level
+audit artifacts. The semantic model uses Direct Lake with the four documented
+active, single-direction relationships. The four report pages are assembled
+and visually verified. Final QA reconciled full-month KPIs, daily and block
+metrics, positive benchmark-gap segments, locked target evidence, experiment
+sizing, data-quality shares, and table ordering. A local `.pbix` is optional.
+No PDF or page screenshots are currently stored in the repository; their
+absence does not make the Fabric delivery incomplete.
+
+The delivered web layout prioritizes validated charts and readable tables over
+optional decoration. The Executive overview validation badge and decision
+callout were omitted because of canvas space; the underlying decision narrative
+and caveats remain in this handoff and `powerbi/DASHBOARD_SPEC.md`.
 
 ## Analysis contract
 

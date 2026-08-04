@@ -58,11 +58,10 @@ def read_rows(path: Path) -> list[dict[str, str]]:
 
 
 def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest().upper()
+    """Hash text content with platform-specific line endings normalized."""
+    content = path.read_bytes()
+    canonical = content.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(canonical).hexdigest().upper()
 
 
 def close(actual: float, expected: float, tolerance: float = 1e-12) -> bool:

@@ -1,31 +1,41 @@
 # Phase 10 Power BI delivery pack
 
-This folder is the Power BI implementation handoff for E-commerce Journey
-Diagnostics. It turns the validated Phase 5 and Phase 9 aggregate evidence into
-a four-page portfolio report without creating a second metric-calculation path.
+This folder is the Fabric Lakehouse and Power BI implementation handoff for
+E-commerce Journey Diagnostics. It turns the validated Phase 5 and Phase 9
+aggregate evidence into a four-page Direct Lake portfolio report without
+creating a second metric-calculation path.
 
 ## What is ready
 
 - `data/`: 16 modeled, aggregate CSV tables plus source and output manifests.
-- `theme.json`: a restrained, color-safe report theme.
-- `DAX_MEASURES.md`: copy-ready calculated table and measure definitions.
+- `theme.json`: an optional custom report theme; the same palette is documented
+  for Fabric web editors that do not expose JSON theme upload.
+- `DAX_MEASURES.md`: copy-ready measures, home-table placement, and formats.
 - `DASHBOARD_SPEC.md`: page layouts, chart contracts, filters, and interactions.
-- `BUILD_GUIDE.md`: exact Power BI Desktop assembly and QA sequence.
+- `BUILD_GUIDE.md`: exact Lakehouse Files → Delta tables → Direct Lake semantic
+  model → Fabric web report sequence.
 - `scripts/build_powerbi_pack.py`: reproducibly rebuilds the import tables.
 - `scripts/check_powerbi_pack.py`: reconciles the pack to Phase 5/9 evidence.
+- Completed Fabric implementation: 16 Lakehouse `dbo` Delta tables, Direct Lake
+  semantic model, documented DAX measures, and four-page web report.
 
 The data covers October 1–31, 2019 UTC. The current validated analytical run
 was built at `2026-07-28T21:43:33+00:00`. Every table is aggregate; no raw user
 or session identifier is exported.
 
-## What remains in Power BI Desktop
+## Fabric completion status
 
-The final `.pbix` is intentionally not fabricated outside Power BI Desktop.
-The remaining work is mechanical: import the CSVs, create the documented
-relationships and measures, place the specified native visuals, validate the
-displayed numbers, and save/export the report.
+The Lakehouse tables, Direct Lake semantic model, documented relationships and
+measures, native visuals, slicers, and displayed-number QA are complete in the
+Fabric workspace. The report contains Executive overview, Time & operations,
+Segment opportunity, and Experiment & data quality pages. A local `.pbix` is
+optional and not required. PDF and PNG exports have not been saved locally.
+Optional Executive overview decoration was omitted where the Fabric canvas did
+not have space; the validated charts, measures, filters, and tables are the
+completed analytical delivery.
 
-Start with `BUILD_GUIDE.md`. Use `DASHBOARD_SPEC.md` while laying out each page.
+Use `BUILD_GUIDE.md` to reproduce the Fabric implementation and
+`DASHBOARD_SPEC.md` to audit each page.
 
 ## Rebuild and validate
 

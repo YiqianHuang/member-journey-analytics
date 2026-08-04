@@ -3,6 +3,27 @@
 This file records methodology and architecture decisions. It is not a results
 log.
 
+## 2026-08-03
+
+### Fabric Direct Lake delivery completed
+
+- The 16 modeled aggregate tables are registered as separate Lakehouse `dbo`
+  Delta tables and feed the completed Direct Lake semantic model.
+- The model retains exactly four active, single-direction relationships; all
+  incompatible full-month aggregate tables remain disconnected to protect
+  denominators from unsupported slicers.
+- The four-page Fabric web report is complete. Displayed-number and visual QA
+  reconciled the executive KPIs, daily and block metrics, positive benchmark-gap
+  opportunity set, target evidence, experiment sizing, data-quality shares,
+  and ordered recommendation/experiment-plan tables to the validated pack.
+- The segment-priority visual applies the registered materiality and
+  instrumentation filters, excludes unknown category, and displays up to the
+  top eight strictly positive benchmark-gap segments. This avoids Power BI Top
+  N tie behavior retaining zero-gap rows.
+- The Fabric report is the completed delivery artifact. A local `.pbix`, PDF,
+  and page screenshots are optional packaging outputs and have not been added
+  to the repository.
+
 ## 2026-07-28
 
 ### Phase 10 Power BI implementation contract prepared
@@ -22,8 +43,11 @@ log.
   multiplicity results, and experiment sizing retain their Phase 9 caveats in
   page subtitles and callouts.
 - The repository delivers modeled CSVs, manifests, a theme, DAX, a build guide,
-  a visual specification, and an automated reconciliation check. The final
-  `.pbix`, PDF, and screenshots require Power BI Desktop assembly and visual QA.
+  a visual specification, and an automated reconciliation check. The primary
+  delivery route is Lakehouse Files → separate `dbo` Delta tables → Direct Lake
+  semantic model → Fabric web report. The two manifests remain under Files and
+  do not enter the model. A local `.pbix` is optional; the Fabric report, PDF,
+  and screenshots require web assembly and visual QA.
 
 ### Phase 9.1 business-readiness hardening completed
 

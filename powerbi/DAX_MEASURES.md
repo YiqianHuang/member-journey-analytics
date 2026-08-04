@@ -1,19 +1,31 @@
 # DAX measures
 
-Create a dedicated calculated table from **Modeling → New table**:
+In the Fabric semantic-model editor, first select the **home table** named
+below, then select **New measure** and paste that measure's DAX. The home table
+controls where the measure is displayed in the Data pane; it does not change
+the calculation. The tables referenced inside the DAX formula control filter
+behavior.
 
-```DAX
-_Measures =
-DATATABLE (
-    "Placeholder", STRING,
-    { { "Measures" } }
-)
-```
+Use `DIVIDE` for rates so zero or blank denominators return blank.
 
-Hide `_Measures[Placeholder]`, then create the following measures under
-`_Measures`. Use `DIVIDE` for rates so zero or blank denominators return blank.
+## Measure placement map
+
+| Home table | Measures to create under that table |
+|---|---|
+| `kpi_snapshot` | `View Sessions`; `VtoC Sessions`; `VtoC Rate`; `View Stage Loss`; `VtoCtoP Sessions`; `CtoP Rate`; `VtoCtoP Rate`; `Unknown Category Share`; `Unknown Brand Share`; `Target Eligible Sessions`; `Target VtoC Sessions`; `Target VtoC Rate`; `Target Denominator Share`; `Target Benchmark Gap Sessions`; `Standardized Target Rate`; `Standardized Comparator Rate`; `Standardized Rate Gap`; `Source Period` |
+| `fact_daily_vtoc` | `Daily View Sessions`; `Daily VtoC Sessions`; `Daily VtoC Rate`; `Mix Expected VtoC Rate`; `Residual vs Entry Mix` |
+| `fact_rate_block` | `Block View Sessions`; `Block VtoC Sessions`; `Block VtoC Rate`; `Block Mix Expected VtoC Rate`; `Block Residual vs Entry Mix` |
+| `fact_funnel_stage` | `Stage Sessions`; `Stage Lost Sessions`; `Stage Conversion from Prior` |
+| `fact_transition_time` | `Median Transition Seconds`; `P90 Transition Seconds` |
+| `fact_driver_priority` | `Segment Eligible Sessions`; `Segment VtoC Sessions`; `Segment VtoC Rate`; `Benchmark Gap Sessions`; `Segment Denominator Share` |
+| `fact_target_stability` | `Comparison Eligible Sessions`; `Comparison VtoC Sessions`; `Comparison VtoC Rate` |
+| `fact_adjusted_association` | `Crude Association Rate`; `Standardized Association Rate` |
+| `fact_experiment_sizing` | `Selected Absolute MDE`; `Independent Total Sessions`; `Cluster Adjusted Total Sessions`; `Minimum Run Days` |
+| `fact_data_quality` | `Data Quality Affected Sessions`; `Data Quality Eligible Sessions`; `Data Quality Affected Share` |
 
 ## Executive KPI measures
+
+**Create all measures in this section under:** `kpi_snapshot`
 
 ```DAX
 View Sessions =
@@ -80,7 +92,9 @@ FORMAT ( MIN ( kpi_snapshot[source_period_start] ), "MMM d, yyyy" )
     & " UTC"
 ```
 
-## Daily and rate-block measures
+## Daily measures
+
+**Create all measures in this section under:** `fact_daily_vtoc`
 
 ```DAX
 Daily View Sessions =
@@ -104,7 +118,13 @@ DIVIDE (
 
 Residual vs Entry Mix =
 [Daily VtoC Rate] - [Mix Expected VtoC Rate]
+```
 
+## Rate-block measures
+
+**Create all measures in this section under:** `fact_rate_block`
+
+```DAX
 Block View Sessions =
 SUM ( fact_rate_block[view_sessions] )
 
@@ -128,7 +148,9 @@ Block Residual vs Entry Mix =
 [Block VtoC Rate] - [Block Mix Expected VtoC Rate]
 ```
 
-## Funnel and transition measures
+## Funnel measures
+
+**Create all measures in this section under:** `fact_funnel_stage`
 
 ```DAX
 Stage Sessions =
@@ -142,7 +164,13 @@ DIVIDE (
     SUM ( fact_funnel_stage[reached_sessions] ),
     SUM ( fact_funnel_stage[eligible_sessions] )
 )
+```
 
+## Transition-time measures
+
+**Create all measures in this section under:** `fact_transition_time`
+
+```DAX
 Median Transition Seconds =
 MAX ( fact_transition_time[median_seconds] )
 
@@ -150,7 +178,9 @@ P90 Transition Seconds =
 MAX ( fact_transition_time[p90_seconds] )
 ```
 
-## Segment and adjusted-association measures
+## Segment-priority measures
+
+**Create all measures in this section under:** `fact_driver_priority`
 
 ```DAX
 Segment Eligible Sessions =
@@ -167,7 +197,13 @@ SUM ( fact_driver_priority[benchmark_gap_sessions] )
 
 Segment Denominator Share =
 DIVIDE ( [Segment Eligible Sessions], [View Sessions] )
+```
 
+## Target-stability comparison measures
+
+**Create all measures in this section under:** `fact_target_stability`
+
+```DAX
 Comparison Eligible Sessions =
 SUM ( fact_target_stability[eligible_sessions] )
 
@@ -176,7 +212,13 @@ SUM ( fact_target_stability[progressed_sessions] )
 
 Comparison VtoC Rate =
 DIVIDE ( [Comparison VtoC Sessions], [Comparison Eligible Sessions] )
+```
 
+## Adjusted-association measures
+
+**Create all measures in this section under:** `fact_adjusted_association`
+
+```DAX
 Crude Association Rate =
 MAX ( fact_adjusted_association[crude_vtoc_rate] )
 
@@ -184,7 +226,9 @@ Standardized Association Rate =
 MAX ( fact_adjusted_association[standardized_vtoc_rate] )
 ```
 
-## Experiment and data-quality measures
+## Experiment-sizing measures
+
+**Create all measures in this section under:** `fact_experiment_sizing`
 
 ```DAX
 Selected Absolute MDE =
@@ -198,7 +242,13 @@ SELECTEDVALUE ( fact_experiment_sizing[cluster_adjusted_total_sessions] )
 
 Minimum Run Days =
 SELECTEDVALUE ( fact_experiment_sizing[planning_minimum_calendar_days] )
+```
 
+## Data-quality measures
+
+**Create all measures in this section under:** `fact_data_quality`
+
+```DAX
 Data Quality Affected Sessions =
 SUM ( fact_data_quality[affected_sessions] )
 

@@ -149,7 +149,8 @@ and does the selected target remain weak under descriptive robustness checks?
   `Category + price`.
 - For the default opportunity visual, lock visual filters to
   `material_segment = true`, `well_instrumented = true`, and exclude category
-  `unknown`.
+  `unknown`. Also require `[Benchmark Gap Sessions] > 0` so Power BI Top N tie
+  behavior cannot retain zero-gap rows.
 - Optional block slicer from `dim_rate_block[block_label]`.
 
 **Visual 1: Category-price benchmark-gap priority**
@@ -157,7 +158,7 @@ and does the selected target remain weak under descriptive robustness checks?
 - Native visual: horizontal bar.
 - Y-axis: `fact_driver_priority[segment_value]`.
 - X-axis: `[Benchmark Gap Sessions]`.
-- Sort descending; show top 8.
+- Sort descending; show up to the top 8 strictly positive gaps.
 - Blue bars; highlight `is_selected_target = true` with orange.
 - Tooltip: eligible sessions, VtoC sessions, VtoC rate, Wilson interval,
   denominator share, same-product VtoC rate.

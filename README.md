@@ -450,8 +450,11 @@ analysis and is not scored alongside the Phase 5 session funnel.
 **Roadmap mapping:** the completed Phase 5 delivery is the consolidated
 diagnostic milestone covering original roadmap steps 5–8: ordered funnel,
 loss/timing/uncertainty, registered segments, and the H1/H2 evidence summary.
-Phase 9 is also complete. The Phase 10 Power BI implementation pack is prepared;
-the remaining milestone is native Power BI Desktop assembly and visual QA.
+Phase 9 is also complete. Phase 10 is complete in Fabric: the modeled aggregate
+tables were loaded into the Lakehouse, the Direct Lake semantic model and DAX
+layer were assembled, and the four-page web report passed displayed-number and
+visual QA. Local PDF and PNG exports are optional follow-up artifacts and are
+not present in the repository.
 
 - Valid sessions: 9,244,073; View sessions: 9,242,305.
 - VtoC sessions: 569,872; VtoCtoP sessions: 288,766; separate VtoP sessions:
@@ -509,7 +512,7 @@ the remaining milestone is native Power BI Desktop assembly and visual QA.
   `reports/phase9/report_artifact.json`, and the aggregate CSV evidence in
   `reports/phase9/`.
 
-### Phase 10 Power BI delivery pack — prepared 2026-07-28
+### Phase 10 Power BI delivery — completed in Fabric 2026-08-03
 
 - `scripts/build_powerbi_pack.py` reshapes only the validated Phase 5 and Phase
   9 aggregate exports into 16 Power BI model tables. It does not query raw
@@ -519,21 +522,28 @@ the remaining milestone is native Power BI Desktop assembly and visual QA.
   target, change-point, and experiment totals.
 - `powerbi/theme.json`, `powerbi/DAX_MEASURES.md`,
   `powerbi/DASHBOARD_SPEC.md`, and `powerbi/BUILD_GUIDE.md` specify a four-page
-  native Power BI report: Executive overview, Time & operations, Segment
-  opportunity, and Experiment & data quality.
+  Fabric Direct Lake / native Power BI report: Executive overview, Time &
+  operations, Segment opportunity, and Experiment & data quality.
 - The model keeps full-month KPI snapshots disconnected from date and block
   filters, and uses one-way dimension-to-fact relationships for the compatible
   daily and block-grain tables.
-- The prepared pack contains aggregate data only. The final `.pbix`, PDF, and
-  page screenshots must be assembled and visually verified in Power BI
-  Desktop.
+- The prepared pack contains aggregate data only. The primary delivery route is
+  Lakehouse Files → 16 `dbo` Delta tables → Direct Lake semantic model →
+  Fabric web report. A local `.pbix` is optional.
+- The Fabric implementation now contains all 16 Delta tables, the four active
+  single-direction relationships, the documented measures, and the four report
+  pages. Final QA reconciled the KPI cards, daily and block views, positive-gap
+  segment priority, target evidence, experiment sizing, data-quality values,
+  and table ordering to the validated Phase 5/9 outputs.
+- The report is complete in the Fabric workspace. No PDF or page screenshots
+  have been exported to the local repository.
 
 ### Immediate next step
 
-Follow `powerbi/BUILD_GUIDE.md` to assemble
-`Ecommerce_Journey_Diagnostics.pbix`, run the displayed-number and interaction
-QA, then export the four portfolio pages. Keep user-level, cross-session,
-journey-classification, and post-purchase return analysis in the separate later
-phase. The five descriptive rate blocks and five consensus formal change
-points remain operating baselines, not named business regimes until external
-logs establish their meaning.
+Use the completed Fabric report for portfolio presentation and export PDF/PNG
+copies only when a local presentation artifact is needed. Continue owner-led
+study from `docs/PROJECT_OWNER_LEARNING_GUIDE.md`. Keep user-level,
+cross-session, journey-classification, and post-purchase return analysis in the
+separate later phase. The five descriptive rate blocks and five consensus
+formal change points remain operating baselines, not named business regimes
+until external logs establish their meaning.

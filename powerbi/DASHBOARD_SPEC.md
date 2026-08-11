@@ -140,8 +140,8 @@ baseline, and what external evidence is still needed?
 
 ## Page 3 — Segment opportunity
 
-**Page question:** Which observable slice is actionable enough to investigate,
-and does the selected target remain weak under descriptive robustness checks?
+**Page question:** Which observable slice should be investigated first, and
+does the investigation target remain weak under descriptive robustness checks?
 
 **Controls**
 
@@ -159,7 +159,7 @@ and does the selected target remain weak under descriptive robustness checks?
 - Y-axis: `fact_driver_priority[segment_value]`.
 - X-axis: `[Benchmark Gap Sessions]`.
 - Sort descending; show up to the top 8 strictly positive gaps.
-- Blue bars; highlight `is_selected_target = true` with orange.
+- Blue bars; highlight `is_investigation_target = true` with orange.
 - Tooltip: eligible sessions, VtoC sessions, VtoC rate, Wilson interval,
   denominator share, same-product VtoC rate.
 - Subtitle: `Known, material category-price slices; session-equivalents are a descriptive priority quantity.`
@@ -171,7 +171,7 @@ and does the selected target remain weak under descriptive robustness checks?
 - Legend: `fact_target_stability[comparison_group]`.
 - Value: `[Comparison VtoC Rate]`.
 - Colors: target orange, all-other blue, block portfolio grey.
-- Subtitle: `The full-month-selected target is evaluated descriptively in all five blocks; this is not a holdout.`
+- Subtitle: `The full-month-selected investigation target is evaluated descriptively in all five blocks; this is not a holdout.`
 - Use a visible legend and direct labels where they fit.
 
 **Visual 3: Crude vs standardized association**
@@ -201,28 +201,12 @@ Add:
 > Product, channel, device, promotion, inventory, performance, and UI context
 > are unavailable or uncontrolled.
 
-## Page 4 — Experiment & data quality
+## Page 4 — Data quality & next research
 
-**Page question:** What should be tested, what is the decision rule, and what
-must be fixed or monitored first?
+**Page question:** What remains unknown, and what evidence must be collected
+before a root cause or product remedy can be justified?
 
-**Controls**
-
-- Single-select MDE slicer:
-  `fact_experiment_sizing[mde_label]`.
-- Default: `+0.50 pp`.
-
-**Visual 1: Experiment sizing**
-
-- Native visual: two-card comparison plus compact table.
-- Cards: `[Independent Total Sessions]`,
-  `[Cluster Adjusted Total Sessions]`.
-- Table: MDE, baseline rate, treatment rate, adjusted sessions per arm, adjusted
-  total sessions, minimum run days.
-- Subtitle: `The +0.50 pp plan requires 8,618 historical-cluster-adjusted sessions and at least 14 complete days.`
-- Do not imply the historical benchmark gap is the experiment effect.
-
-**Visual 2: First-view instrumentation completeness**
+**Visual 1: First-view instrumentation completeness**
 
 - Native visual: horizontal bar.
 - Y-axis: `fact_data_quality[quality_dimension]`.
@@ -231,34 +215,39 @@ must be fixed or monitored first?
 - Color: orange; start at zero.
 - Tooltip: affected sessions, eligible sessions, business implication.
 
-**Visual 3: Locked paper A/B plan**
-
-- Native visual: table.
-- Rows: `plan_order`, `plan_item`, `locked_definition`.
-- Sort by plan order.
-- Wrap text; alternate row shading.
-- Emphasize rows 4 Primary metric, 6 Guardrails, 8 Minimum run rule, and 9
-  Decision rule through bold text or a subtle background.
-
-**Visual 4: Evidence-bounded recommendations**
+**Visual 2: Evidence-bounded research recommendations**
 
 - Native visual: table.
 - Fields: priority, recommendation, evidence type, next action, decision gate.
 - Sort by priority.
 
+**Visual 3: Missing root-cause evidence**
+
+- Native visual: multi-row card or text box.
+- Required items: PDP exposure, CTA interaction, size selection, inventory,
+  delivery promise, product-page errors, release/catalog/campaign/
+  merchandising logs, and qualitative product review.
+- Subtitle: `These fields are not present in the October event source.`
+
+**Visual 4: Analytical stop boundary**
+
+- Native visual: text callout.
+- Text: `The project identifies session-level View→Cart loss and prioritizes
+  apparel | Q1 for investigation. It does not identify the root cause or
+  recommend a specific treatment.`
+
 **Footer boundary**
 
-> No revenue field, checkout-step event, live experiment result, internal event
-> calendar, or operational log is present. This report recommends the next
-> evidence-gathering action; it does not claim historical causality.
+> No revenue field, checkout-step event, PDP interaction telemetry, internal
+> event calendar, or operational log is present. This report recommends the
+> next evidence-gathering action; it does not claim historical causality.
 
 ## Interaction contract
 
-- KPI cards never respond to date, block, segment, or MDE slicers.
+- KPI cards never respond to date, block, or segment slicers.
 - Date affects only daily visuals.
 - Block affects rate-block and target-stability visuals.
 - Driver level affects only the driver-priority visual.
-- MDE affects only experiment sizing.
 - Selecting a segment bar may filter its tooltip/detail card, but must not
   rewrite the locked `apparel | Q1` target evidence card.
 - Disable cross-highlighting that produces partial totals with an incompatible

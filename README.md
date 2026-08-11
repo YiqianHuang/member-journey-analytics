@@ -3,7 +3,7 @@
 Diagnostic portfolio project using **real ecommerce event data**: locate observed
 conversion drop-offs, answer two **preregistered diagnostic questions** with
 rates, absolute losses, uncertainty, and sensitivity checks, and produce
-**evidence-bounded** PM recommendations (paper A/B only).
+**evidence-bounded** root-cause discovery recommendations.
 
 **Scope statement (Metric Center):** This project borrows the Metric Center *investigation loop* (detect → hypothesize → slice → validate). It does **not** implement a company-wide metric observability platform. The public dataset has no internal release, experiment, incident, or config logs, so event-calendar attribution is out of scope.
 
@@ -24,8 +24,10 @@ Tooling and end-to-end delivery can dominate the story. What general **Data / Pr
 - focused **diagnostic questions** that compare observed drop-off patterns
   without inventing unsupported scoring thresholds;
 - reconstructing **observed session paths**, not only completion KPIs;
-- **primary vs guardrail** metrics and paper experimentation literacy;
-- decision language for a PM (“what to test next”), without claiming guaranteed lift.
+- explicit separation of observed progression metrics from unavailable
+  mechanism telemetry;
+- decision language for a PM about what evidence to collect next, without
+  claiming a root cause or guaranteed lift.
 
 A separate product-analytics style take-home (game / live-ops) made that gap concrete: employers want diagnostic judgment under messy telemetry, not another lakehouse demo.
 
@@ -34,16 +36,16 @@ A separate product-analytics style take-home (game / live-ops) made that gap con
 | Choice | Reason |
 |---|---|
 | **Ecommerce event stream (REES46)** | Real `view → cart → purchase` journeys; covers funnel, session replay, segments, return — without inventing a second Fabric stack |
-| **Not synthetic-only** | User preference for existing public data; paper A/B is enough (no live experiment required) |
+| **Not synthetic-only** | User preference for existing public data; the project stops where the source no longer supports mechanism claims |
 | **Not a full Metric Center rebuild** | Borrow the investigation loop only; public data cannot support internal event calendars or company-wide metric governance |
 | **Not a second BH/Fabric clone** | Avoid skill overlap; widen target roles beyond healthcare |
 
 ### How the two projects sit together in a portfolio
 
 - **Behavioral Health** = domain depth + production-style data platform + statistical caution.
-- **E-commerce Journey Diagnostics** = cross-industry product diagnosis + hypothesis testing + decision boundaries.
+- **E-commerce Journey Diagnostics** = cross-industry product diagnosis + evidence boundaries.
 
-Interview talk track: same person, two proofs — “I can ship trustworthy analytics systems” and “I can diagnose user journeys and recommend the next test without overclaiming causality.”
+Interview talk track: same person, two proofs — “I can ship trustworthy analytics systems” and “I can diagnose user journeys while stopping where the evidence cannot establish cause.”
 
 ---
 
@@ -55,7 +57,7 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 | 2 | Every claim needs a falsifier | Each diagnostic question states the evidence that would strengthen, weaken, or leave the stage-priority interpretation unresolved |
 | 3 | Same outcome, different observed path | Distinguish ordered-cart sessions without purchase from browse-only sessions without inferring motivation |
 | 4 | Primary ≠ retention alone | Funnel-step metrics primary; return as secondary / guardrail |
-| 5 | Correlation ≠ causation | Observational nomination only; A/B is paper design |
+| 5 | Correlation ≠ causation | Observational nomination only; do not define an intervention without mechanism evidence |
 | 6 | Prioritize, don’t enumerate | Ship 2–3 levers; state what you sacrifice |
 | 7 | Don’t jump to redesign | Diagnose before recommending UI/product changes |
 | 8 | Don’t rebuild Fabric | DuckDB/SQL + Power BI unless explicitly requested |
@@ -69,8 +71,8 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 > In the REES46 multi-category ecommerce event log, where is observed
 > same-session progression weakest between view, cart, and purchase; how stable
 > is that stage-priority interpretation across uncertainty, segments, and
-> sensitivity checks; and which product or instrumentation hypothesis should be
-> tested next?
+> sensitivity checks; and what additional evidence is required to diagnose the
+> root cause?
 
 **“Multi-category” meaning (locked):** refers to the **dataset / store type** (REES46 multi-category ecommerce), i.e. the full analysis population of sessions in scope after optional user sampling — **not** the subset of sessions that touch more than one product category. Cross-category-within-session may be used later as an optional segment, not as the default denominator.
 
@@ -84,7 +86,8 @@ Interview talk track: same person, two proofs — “I can ship trustworthy anal
 4. Analyses: **ordered** session funnel + absolute stage losses + transition
    time + ≥1 segmentation cut with unambiguous assignment rules. Post-purchase
    return/cohort analysis is a later, separate user-level phase.
-5. PM decision section: what to test, primary metric, guardrails, launch / iterate / kill criteria (paper A/B).
+5. PM decision section: what instrumentation, qualitative review, and external
+   logs are required before a product remedy can be justified.
 6. Boundary statement: observational limits, censoring, schema gaps (no checkout-step events).
 7. README narrative ~60% diagnosis/decisions, ~40% methods/tools.
 8. Decision-supporting dashboard or report pages (after claims are stable).
@@ -315,7 +318,7 @@ Raw month CSV
   → fact_events, session_summary, user helpers
   → ordered funnel + absolute losses + transition time + segments
   → H1/H2 evidence summary (Robust / Directional / Insufficient)
-  → PM recommendations + paper A/B
+  → root-cause discovery recommendations
   → dashboard last
 ```
 
@@ -345,22 +348,21 @@ Raw month CSV
 6. Calculate absolute stage losses, transition-time distributions, and uncertainty.
 7. Segments with assignment rules; optional contribution-style comparisons if an anomaly window is studied.  
 8. H1/H2 evidence summary → Robust / Directional / Insufficient.
-9. Evidence-bounded PM recommendations + paper A/B (eligibility, unit, primary, guardrails, SRM, launch/kill, mixed results) — **completed and hardened 2026-07-28**.
+9. Evidence-bounded root-cause discovery recommendations — **completed and
+   hardened 2026-08-10**.
 10. Dashboard / report pages.  
 11. Run post-purchase return/cohort analysis as a separate user-level phase.
 12. Portfolio polish: attribution blurb, screenshots, 90s talk track.
 
-### Paper A/B (prospective only)
+### Root-cause discovery boundary
 
-Specify after Phase 8 evidence: eligibility/exposure, control vs treatment, randomization unit (`user_id`), contamination note (none in historical data), primary formula, guardrails, rough MDE or decision sensitivity, duration assumption, SRM check, launch/iterate/kill, mixed-result interpretation.  
-Frame interventions as **next tests warranted by evidence**, not proven fixes. Example directionality:
-
-- If evidence robustly or directionally prioritizes H2 → test a specific
-  cart-to-purchase or instrumentation hypothesis (primary: CtoP rate;
-  guardrails: AOV proxy if available, VtoC rate).
-- If evidence robustly or directionally prioritizes H1 → test a specific
-  discovery/merchandising hypothesis for high-view low-cart slices (primary:
-  VtoC rate; guardrail: CtoP rate).
+The observed event fields locate the weak session transition and prioritize
+where to investigate. They do not observe PDP exposure, CTA interaction, size
+selection, inventory, delivery promises, product-page errors, or qualitative
+customer reasoning. The project therefore stops before defining an
+intervention. The next evidence-gathering step is to add or reconcile those
+fields, review the selected product-detail experience, and map rate boundaries
+to operational logs.
 
 ---
 
@@ -381,7 +383,7 @@ analysis and is not scored alongside the Phase 5 session funnel.
 | Role family | Use this project for |
 |---|---|
 | Data Analyst | SQL funnel/cohort, segmentation, storytelling |
-| Product / Growth Analyst | Journey diagnosis, diagnostic hypotheses, paper experiment |
+| Product / Growth Analyst | Journey diagnosis, diagnostic hypotheses, and evidence boundaries |
 | Marketing Analyst | Conversion by category/segment |
 | BI Analyst | Decision-tied dashboard |
 | Healthcare DA | Secondary — keep BH project as domain proof |
@@ -499,12 +501,10 @@ not present in the repository.
   scans. Statistical significance is widespread at this sample size, so
   effect size, denominator, instrumentation, and actionability—not p-values
   alone—govern priority.
-- The paper A/B uses sticky 50/50 `user_id` randomization, canonical VtoC as
-  primary, downstream funnel and telemetry guardrails, a +0.50 percentage-point
-  planning MDE, and a 14-complete-day minimum. Historical user clustering gives
-  a 1.008 planning design effect, raising the +0.50 pp bound from 8,550 to
-  8,618 sessions.
-- All 14 Phase 9.1 QA checks pass. Full artifacts:
+- The source does not contain the PDP, CTA, size-selection, inventory,
+  delivery-promise, error, or qualitative fields needed to distinguish a
+  root-cause mechanism. No specific treatment is recommended.
+- All 12 Phase 9.1 QA checks pass. Full artifacts:
   `docs/phase9_business_driver_diagnostics.md`,
   `notebooks/09_business_driver_diagnostics.ipynb`,
   `sql/09_business_driver_diagnostics.sql`,
@@ -515,34 +515,32 @@ not present in the repository.
 ### Phase 10 Power BI delivery — completed in Fabric 2026-08-03
 
 - `scripts/build_powerbi_pack.py` reshapes only the validated Phase 5 and Phase
-  9 aggregate exports into 16 Power BI model tables. It does not query raw
+  9 aggregate exports into 14 Power BI model tables. It does not query raw
   events or create a second funnel calculation.
 - `scripts/check_powerbi_pack.py` verifies source/output hashes, forbids raw
   user and session identifiers, and reconciles daily, rate-block, funnel,
-  target, change-point, and experiment totals.
+  target, change-point, recommendation, and data-quality totals.
 - `powerbi/theme.json`, `powerbi/DAX_MEASURES.md`,
   `powerbi/DASHBOARD_SPEC.md`, and `powerbi/BUILD_GUIDE.md` specify a four-page
   Fabric Direct Lake / native Power BI report: Executive overview, Time &
-  operations, Segment opportunity, and Experiment & data quality.
+  operations, Segment opportunity, and Data quality & next research.
 - The model keeps full-month KPI snapshots disconnected from date and block
   filters, and uses one-way dimension-to-fact relationships for the compatible
   daily and block-grain tables.
 - The prepared pack contains aggregate data only. The primary delivery route is
-  Lakehouse Files → 16 `dbo` Delta tables → Direct Lake semantic model →
+  Lakehouse Files → 14 `dbo` Delta tables → Direct Lake semantic model →
   Fabric web report. A local `.pbix` is optional.
-- The Fabric implementation now contains all 16 Delta tables, the four active
-  single-direction relationships, the documented measures, and the four report
-  pages. Final QA reconciled the KPI cards, daily and block views, positive-gap
-  segment priority, target evidence, experiment sizing, data-quality values,
-  and table ordering to the validated Phase 5/9 outputs.
-- The report is complete in the Fabric workspace. No PDF or page screenshots
-  have been exported to the local repository.
+- The repository pack is now canonical. The previously assembled Fabric
+  workspace used a superseded 16-table design with an experiment page; remove
+  those two legacy tables and rebuild page 4 from the current pack before
+  presenting that workspace again.
+- No PDF or page screenshots have been exported to the local repository.
 
 ### Immediate next step
 
-Use the completed Fabric report for portfolio presentation and export PDF/PNG
-copies only when a local presentation artifact is needed. Continue owner-led
-study from `docs/PROJECT_OWNER_LEARNING_GUIDE.md`. Keep user-level,
+Refresh the Fabric report from the current repository pack before portfolio
+presentation. Continue owner-led study from
+`docs/PROJECT_OWNER_LEARNING_GUIDE.md`. Keep user-level,
 cross-session, journey-classification, and post-purchase return analysis in the
 separate later phase. The five descriptive rate blocks and five consensus
 formal change points remain operating baselines, not named business regimes

@@ -20,7 +20,6 @@ Use `DIVIDE` for rates so zero or blank denominators return blank.
 | `fact_driver_priority` | `Segment Eligible Sessions`; `Segment VtoC Sessions`; `Segment VtoC Rate`; `Benchmark Gap Sessions`; `Segment Denominator Share` |
 | `fact_target_stability` | `Comparison Eligible Sessions`; `Comparison VtoC Sessions`; `Comparison VtoC Rate` |
 | `fact_adjusted_association` | `Crude Association Rate`; `Standardized Association Rate` |
-| `fact_experiment_sizing` | `Selected Absolute MDE`; `Independent Total Sessions`; `Cluster Adjusted Total Sessions`; `Minimum Run Days` |
 | `fact_data_quality` | `Data Quality Affected Sessions`; `Data Quality Eligible Sessions`; `Data Quality Affected Share` |
 
 ## Executive KPI measures
@@ -224,24 +223,6 @@ MAX ( fact_adjusted_association[crude_vtoc_rate] )
 
 Standardized Association Rate =
 MAX ( fact_adjusted_association[standardized_vtoc_rate] )
-```
-
-## Experiment-sizing measures
-
-**Create all measures in this section under:** `fact_experiment_sizing`
-
-```DAX
-Selected Absolute MDE =
-SELECTEDVALUE ( fact_experiment_sizing[absolute_mde] )
-
-Independent Total Sessions =
-SELECTEDVALUE ( fact_experiment_sizing[independent_total_sessions] )
-
-Cluster Adjusted Total Sessions =
-SELECTEDVALUE ( fact_experiment_sizing[cluster_adjusted_total_sessions] )
-
-Minimum Run Days =
-SELECTEDVALUE ( fact_experiment_sizing[planning_minimum_calendar_days] )
 ```
 
 ## Data-quality measures

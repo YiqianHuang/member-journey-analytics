@@ -1,16 +1,16 @@
 block_id,target_segment,rate_state,comparison_group,group_order,eligible_sessions,progressed_sessions,vtoc_rate,interval_95_low,interval_95_high,uncertainty_method
-1,apparel | Q1,below_monthly,Target,1,8900,26,0.0029213483146067415,0.0018003283974211387,0.004042368231792344,User-clustered
+1,apparel | Q1,below_monthly,Target,1,8900,26,0.0029213483146067415,0.0018003283974211393,0.004042368231792343,User-clustered
 1,apparel | Q1,below_monthly,All other,2,759748,32107,0.04226006517950689,,,
 1,apparel | Q1,below_monthly,Block portfolio,3,768648,32133,0.04180457114309801,,,
-2,apparel | Q1,at_or_above_monthly,Target,1,7734,53,0.0068528575122834235,0.005015538066810548,0.008690176957756299,User-clustered
+2,apparel | Q1,at_or_above_monthly,Target,1,7734,53,0.0068528575122834235,0.005015538066810552,0.008690176957756295,User-clustered
 2,apparel | Q1,at_or_above_monthly,All other,2,838735,66495,0.07928010635063518,,,
 2,apparel | Q1,at_or_above_monthly,Block portfolio,3,846469,66548,0.0786183546001094,,,
-3,apparel | Q1,below_monthly,Target,1,33708,89,0.0026403227720422453,0.0020866832401849464,0.0031939623038995443,User-clustered
+3,apparel | Q1,below_monthly,Target,1,33708,89,0.0026403227720422453,0.0020866832401849437,0.003193962303899547,User-clustered
 3,apparel | Q1,below_monthly,All other,2,2094608,85053,0.0406056885106903,,,
 3,apparel | Q1,below_monthly,Block portfolio,3,2128316,85142,0.04000439784317742,,,
 4,apparel | Q1,at_or_above_monthly,Target,1,88305,479,0.005424381405356435,0.004939797244142313,0.0059089655665705565,User-clustered
 4,apparel | Q1,at_or_above_monthly,All other,2,4302265,342595,0.0796313104841287,,,
 4,apparel | Q1,at_or_above_monthly,Block portfolio,3,4390570,343074,0.07813882935473071,,,
-5,apparel | Q1,below_monthly,Target,1,18389,37,0.002012072434607646,0.0013644812604499319,0.00265966360876536,User-clustered
+5,apparel | Q1,below_monthly,Target,1,18389,37,0.002012072434607646,0.0013644812604499314,0.0026596636087653606,User-clustered
 5,apparel | Q1,below_monthly,All other,2,1089913,42938,0.039395804986269545,,,
 5,apparel | Q1,below_monthly,Block portfolio,3,1108302,42975,0.03877553230076279,,,

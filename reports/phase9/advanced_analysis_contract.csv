@@ -1,7 +1,7 @@
 contract_item,locked_definition
 adjusted_association,"Directly standardize target and all-other-session rates over rate block, 6-hour UTC band, weekday, and brand completeness."
-causal_boundary,All historical outputs remain associative. Only a prospective randomized test can estimate product lift.
+causal_boundary,"All historical outputs remain associative. Root-cause claims require new telemetry, qualitative evidence, or external operational logs before any intervention is defined."
 changepoint_sensitivity,"Use global penalized binomial segmentation with at least three days per segment and 1x, 4x, and 10x session-BIC penalties."
-clustered_uncertainty,Estimate intercept-only user-cluster sandwich variance and use a planning design effect floored at 1.0.
+clustered_uncertainty,Estimate intercept-only user-cluster sandwich variance for descriptive target uncertainty.
 multiple_comparisons,Compare each material brand/product segment with its complement and control Benjamini-Hochberg FDR within each driver family.
 target_stability,"Evaluate the full-month-selected apparel Q1 target in each observed rate block; descriptive post-selection stability, not holdout confirmation."

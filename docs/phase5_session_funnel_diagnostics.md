@@ -210,7 +210,7 @@ Run:
   or long-term behavior.
 - The analysis locates stage loss but does not identify why sessions ended.
 
-The next step is to turn the robust H1 priority into a small set of
-evidence-bounded product or instrumentation hypotheses and prospective tests.
-Those hypotheses must remain explicitly unvalidated until new evidence or an
-experiment is available.
+The next step is to turn the robust H1 priority into evidence-bounded
+root-cause discovery: instrumentation review, product-detail qualitative
+assessment, and reconciliation with operational logs. Any mechanism hypothesis
+must remain explicitly unvalidated until new supporting evidence is available.

@@ -1,12 +1,12 @@
 """Build the Phase 9.1 business-readiness diagnostics in DuckDB.
 
 The core Phase 9 SQL owns the registered session population, outcome, entry
-attributes, descriptive driver ranks, and paper experiment. This module adds
+attributes, descriptive driver ranks, and discovery recommendations. This module adds
 the robustness checks that are easier to express as a small reproducible
 analysis layer:
 
 * selected-target stability across the five observed rate blocks;
-* user-clustered uncertainty and experiment design-effect adjustment;
+* user-clustered uncertainty for the selected investigation target;
 * direct standardization over observed time and brand-completeness strata;
 * Benjamini-Hochberg false-discovery-rate control for brand/product scans; and
 * penalized binomial change-point sensitivity on the 31 daily observations.
@@ -49,7 +49,7 @@ def _create_target_stability(con: Any) -> None:
             JOIN phase9.observed_rate_blocks blocks
               ON sessions.first_view_date BETWEEN blocks.block_start_date
                                               AND blocks.block_end_date
-            CROSS JOIN phase9.selected_test_target target
+            CROSS JOIN phase9.selected_investigation_target target
         ), counts AS (
             SELECT
                 block_id,
@@ -206,7 +206,7 @@ def _create_target_stability(con: Any) -> None:
                 AS interpretation
         FROM wilson
         JOIN cluster_variance USING (block_id)
-        CROSS JOIN phase9.selected_test_target target
+        CROSS JOIN phase9.selected_investigation_target target
         ORDER BY wilson.block_id
         """
     )
@@ -221,7 +221,7 @@ def _create_clustered_uncertainty(con: Any) -> None:
                 sessions.representative_user_id,
                 sessions.is_vtoc_session::INTEGER AS progressed
             FROM phase9.base_view_sessions sessions
-            CROSS JOIN phase9.selected_test_target target
+            CROSS JOIN phase9.selected_investigation_target target
             WHERE sessions.first_view_top_category = target.category_value
               AND sessions.first_view_price_band = target.price_band_value
         ), totals AS (
@@ -292,68 +292,11 @@ def _create_clustered_uncertainty(con: Any) -> None:
                     + {Z_95} * SQRT(variance.cluster_variance)
             ) AS cluster_95_high,
             variance.cluster_variance / NULLIF(variance.naive_variance, 0.0)
-                AS observed_design_effect,
-            GREATEST(
-                1.0,
-                variance.cluster_variance
-                    / NULLIF(variance.naive_variance, 0.0)
-            ) AS planning_design_effect,
-            variance.eligible_sessions / GREATEST(
-                1.0,
-                variance.cluster_variance
-                    / NULLIF(variance.naive_variance, 0.0)
-            ) AS effective_independent_sessions,
-            'Intercept-only user-cluster sandwich variance. The planning design effect is floored at 1.0 so historical clustering cannot reduce an independent-session sample bound.'
+                AS observed_variance_ratio,
+            'Intercept-only user-cluster sandwich variance for descriptive uncertainty; it does not estimate a causal effect or support treatment planning.'
                 AS interpretation
         FROM variance
-        CROSS JOIN phase9.selected_test_target target
-        """
-    )
-
-    con.execute(
-        """
-        CREATE OR REPLACE TABLE phase9.experiment_cluster_adjustment AS
-        SELECT
-            sizing.target_segment,
-            sizing.mde_label,
-            sizing.baseline_vtoc_rate,
-            sizing.absolute_mde,
-            sizing.treatment_rate,
-            sizing.two_sided_alpha,
-            sizing.target_power,
-            sizing.sessions_per_arm_lower_bound
-                AS independent_sessions_per_arm,
-            sizing.total_sessions_lower_bound
-                AS independent_total_sessions,
-            uncertainty.observed_design_effect,
-            uncertainty.planning_design_effect,
-            CEIL(
-                sizing.sessions_per_arm_lower_bound
-                    * uncertainty.planning_design_effect
-            )::BIGINT AS cluster_adjusted_sessions_per_arm,
-            2 * CEIL(
-                sizing.sessions_per_arm_lower_bound
-                    * uncertainty.planning_design_effect
-            )::BIGINT AS cluster_adjusted_total_sessions,
-            sizing.average_daily_eligible_sessions,
-            CEIL(
-                2.0 * sizing.sessions_per_arm_lower_bound
-                    * uncertainty.planning_design_effect
-                    / sizing.average_daily_eligible_sessions
-            )::BIGINT AS cluster_adjusted_calendar_days,
-            GREATEST(
-                14,
-                CEIL(
-                    2.0 * sizing.sessions_per_arm_lower_bound
-                        * uncertainty.planning_design_effect
-                        / sizing.average_daily_eligible_sessions
-                )::BIGINT
-            ) AS planning_minimum_calendar_days,
-            'Historical user clustering adjustment; production sizing must still include ramp, exclusions, allocation loss, and full-week coverage.'
-                AS interpretation
-        FROM phase9.ab_test_sizing sizing
-        CROSS JOIN phase9.target_clustered_uncertainty uncertainty
-        ORDER BY sizing.absolute_mde
+        CROSS JOIN phase9.selected_investigation_target target
         """
     )
 
@@ -388,7 +331,7 @@ def _create_adjusted_association(con: Any) -> None:
             JOIN phase9.observed_rate_blocks blocks
               ON sessions.first_view_date BETWEEN blocks.block_start_date
                                               AND blocks.block_end_date
-            CROSS JOIN phase9.selected_test_target target
+            CROSS JOIN phase9.selected_investigation_target target
         ), strata AS (
             SELECT
                 block_id,
@@ -466,7 +409,7 @@ def _create_adjusted_association(con: Any) -> None:
                 AS interpretation
         FROM totals
         CROSS JOIN standardized
-        CROSS JOIN phase9.selected_test_target target
+        CROSS JOIN phase9.selected_investigation_target target
         """
     )
 
@@ -880,7 +823,7 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             ),
             (
                 'clustered_uncertainty',
-                'Estimate intercept-only user-cluster sandwich variance and use a planning design effect floored at 1.0.'
+                'Estimate intercept-only user-cluster sandwich variance for descriptive target uncertainty.'
             ),
             (
                 'adjusted_association',
@@ -896,7 +839,7 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             ),
             (
                 'causal_boundary',
-                'All historical outputs remain associative. Only a prospective randomized test can estimate product lift.'
+                'All historical outputs remain associative. Root-cause claims require new telemetry, qualitative evidence, or external operational logs before any intervention is defined.'
             )
         ) contract(contract_item, locked_definition)
         ORDER BY contract_item
@@ -917,8 +860,6 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             SELECT
                 COUNT(*) AS rows_found,
                 BOOL_AND(cluster_standard_error > 0) AS positive_cluster_se,
-                BOOL_AND(planning_design_effect >= 1.0)
-                    AS conservative_design_effect,
                 BOOL_AND(cluster_95_low <= vtoc_rate
                     AND vtoc_rate <= cluster_95_high) AS interval_contains_rate
             FROM phase9.target_clustered_uncertainty
@@ -946,19 +887,9 @@ def _create_contract_qa_and_summary(con: Any) -> None:
                 BOOL_AND(changepoint_count > 0) AS boundaries_found,
                 BOOL_AND(minimum_segment_days = 3) AS minimum_days_locked
             FROM phase9.changepoint_sensitivity
-        ), sizing AS (
-            SELECT
-                COUNT(*) AS sizing_rows,
-                BOOL_AND(
-                    cluster_adjusted_sessions_per_arm
-                        >= independent_sessions_per_arm
-                ) AS no_downward_adjustment,
-                BOOL_AND(planning_minimum_calendar_days >= 14)
-                    AS minimum_duration_enforced
-            FROM phase9.experiment_cluster_adjustment
         ), advanced_checks AS (
             SELECT
-                'QA-09' AS check_id,
+                'QA-08' AS check_id,
                 'Selected target is represented and below both block and non-target rates in all five observed blocks'
                     AS check_name,
                 block_rows = 5
@@ -973,21 +904,19 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             FROM target_blocks
             UNION ALL
             SELECT
-                'QA-10',
-                'User-clustered target uncertainty and conservative planning design effect are valid',
+                'QA-09',
+                'User-clustered target uncertainty is valid',
                 rows_found = 1
                     AND positive_cluster_se
-                    AND conservative_design_effect
                     AND interval_contains_rate,
-                '1/TRUE/TRUE/TRUE',
+                '1/TRUE/TRUE',
                 rows_found::VARCHAR || '/'
                     || positive_cluster_se::VARCHAR || '/'
-                    || conservative_design_effect::VARCHAR || '/'
                     || interval_contains_rate::VARCHAR
             FROM cluster
             UNION ALL
             SELECT
-                'QA-11',
+                'QA-10',
                 'Direct standardization has sufficient common support and valid rates',
                 rows_found = 1
                     AND sufficient_common_support
@@ -1001,7 +930,7 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             FROM adjusted
             UNION ALL
             SELECT
-                'QA-12',
+                'QA-11',
                 'Brand and product multiple-comparison families have valid p and BH-FDR q values',
                 driver_families = 2
                     AND p_values_valid
@@ -1015,7 +944,7 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             FROM multiplicity
             UNION ALL
             SELECT
-                'QA-13',
+                'QA-12',
                 'Three formal change-point sensitivity policies execute with the locked minimum segment length',
                 policy_rows = 3
                     AND boundaries_found
@@ -1025,18 +954,6 @@ def _create_contract_qa_and_summary(con: Any) -> None:
                     || boundaries_found::VARCHAR || '/'
                     || minimum_days_locked::VARCHAR
             FROM changepoints
-            UNION ALL
-            SELECT
-                'QA-14',
-                'Cluster-adjusted experiment sizing never reduces the independent bound and enforces 14 days',
-                sizing_rows = 3
-                    AND no_downward_adjustment
-                    AND minimum_duration_enforced,
-                '3/TRUE/TRUE',
-                sizing_rows::VARCHAR || '/'
-                    || no_downward_adjustment::VARCHAR || '/'
-                    || minimum_duration_enforced::VARCHAR
-            FROM sizing
         )
         SELECT * FROM phase9.qa_checks
         UNION ALL
@@ -1096,8 +1013,7 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             cluster.cluster_standard_error AS target_cluster_standard_error,
             cluster.cluster_95_low AS target_cluster_95_low,
             cluster.cluster_95_high AS target_cluster_95_high,
-            cluster.observed_design_effect,
-            cluster.planning_design_effect,
+            cluster.observed_variance_ratio,
             adjusted.crude_rate_gap AS target_crude_rate_gap,
             adjusted.standardized_target_rate,
             adjusted.standardized_comparator_rate,
@@ -1111,7 +1027,7 @@ def _create_contract_qa_and_summary(con: Any) -> None:
             qa.all_qa_passed_v91 AS all_qa_passed,
             CASE
                 WHEN qa.all_qa_passed_v91 THEN
-                    'The selected apparel Q1 slice remains below portfolio and non-target rates in every observed block, and its standardized association remains negative. User-clustered uncertainty, FDR-controlled scans, and formal change-point sensitivity strengthen prioritization but do not establish cause; audit operational boundaries and validate a specific remedy prospectively.'
+                    'The selected apparel Q1 slice remains below portfolio and non-target rates in every observed block, and its standardized association remains negative. User-clustered uncertainty, FDR-controlled scans, and formal change-point sensitivity strengthen prioritization but do not establish cause; audit operational boundaries and collect root-cause evidence before defining any intervention.'
                 ELSE
                     'Phase 9.1 evidence is not ready because one or more QA checks failed.'
             END AS decision_summary

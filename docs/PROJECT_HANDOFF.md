@@ -45,7 +45,8 @@ mechanism or a product recommendation.
 ## Phase 9 execution status
 
 Phase 9 translates the Robust H1 priority into business-driver diagnostics,
-evidence-bounded recommendations, and a prospective paper A/B:
+evidence-bounded root-cause discovery recommendations, and an explicit stop
+before any intervention is defined:
 
 - VtoC baseline: 569,872 / 9,242,305 = 6.166%.
 - Five consecutive high/low VtoC rate blocks remain after leave-one-day-out
@@ -70,12 +71,11 @@ evidence-bounded recommendations, and a prospective paper A/B:
 - Material brand and product scans include Benjamini-Hochberg FDR control.
   Because 82 of 90 brands and 190 of 197 products are significant at q ≤ 0.05,
   significance is not a useful prioritization rule by itself.
-- The paper A/B uses sticky 50/50 assignment by `user_id`, logs exposure before
-  cart, keeps canonical VtoC as primary, uses downstream funnel and telemetry
-  guardrails, plans around a +0.50 percentage-point absolute MDE, and runs at
-  least 14 complete days. The historical user-cluster planning design effect is
-  1.008, increasing the +0.50 pp bound from 8,550 to 8,618 sessions.
-- All 14 Phase 9.1 QA checks pass.
+- The available fields do not observe PDP exposure, CTA interaction, sizing,
+  inventory, delivery promises, product-page errors, or other mechanisms that
+  could explain the segment gap. The project therefore does not recommend a
+  specific treatment.
+- All 12 Phase 9.1 QA checks pass.
 
 Phase 9 artifacts are:
 
@@ -101,7 +101,7 @@ five-block stability is descriptive rather than an independent holdout.
 Phase 10 converts the validated Phase 5 and Phase 9 aggregate evidence into a
 Power BI implementation pack without creating a second analytical path:
 
-- `scripts/build_powerbi_pack.py` creates 16 aggregate model tables in
+- `scripts/build_powerbi_pack.py` creates 14 aggregate model tables in
   `powerbi/data/`.
 - `scripts/check_powerbi_pack.py` validates table/source hashes, absence of raw
   user/session identifiers, and reconciliation to the canonical Phase 5/9
@@ -116,27 +116,29 @@ Power BI implementation pack without creating a second analytical path:
 
 The semantic model uses one-way relationships from `dim_date` and
 `dim_rate_block` to compatible fact tables. Full-month KPI, segment,
-association, experiment, and data-quality snapshots remain disconnected
+association, recommendation, and data-quality snapshots remain disconnected
 because their grains do not support daily filtering. KPI cards must not change
-under date, block, driver, or MDE selections.
+under date, block, or driver selections.
 
 The four required pages are:
 
 1. Executive overview
 2. Time & operations
 3. Segment opportunity
-4. Experiment & data quality
+4. Data quality & next research
 
-The primary delivery is the completed Fabric workspace semantic model and web
-report. The 16 model CSVs were loaded from Lakehouse Files into separate `dbo`
-Delta tables; `data_manifest.csv` and `source_manifest.csv` remain file-level
-audit artifacts. The semantic model uses Direct Lake with the four documented
-active, single-direction relationships. The four report pages are assembled
-and visually verified. Final QA reconciled full-month KPIs, daily and block
-metrics, positive benchmark-gap segments, locked target evidence, experiment
-sizing, data-quality shares, and table ordering. A local `.pbix` is optional.
-No PDF or page screenshots are currently stored in the repository; their
-absence does not make the Fabric delivery incomplete.
+The repository implementation pack is the canonical Phase 10 specification.
+It contains 14 model CSVs plus `data_manifest.csv` and `source_manifest.csv` as
+file-level audit artifacts. The semantic model uses Direct Lake with the four
+documented active, single-direction relationships. The four-page design now
+ends with data quality and root-cause research recommendations. A local `.pbix`
+is optional.
+
+The previously assembled Fabric workspace used a superseded 16-table design
+with an experiment page. Before that workspace is presented again, remove the
+two legacy experiment tables and rebuild page 4 from the current repository
+pack. Until then, the repository artifacts and this handoffâ€”not the older
+deployed pageâ€”are authoritative.
 
 The delivered web layout prioritizes validated charts and readable tables over
 optional decoration. The Executive overview validation badge and decision
@@ -350,5 +352,6 @@ Phase 5 should:
 Phase 5 must not produce user-level or cross-session analysis, journey
 classification, post-purchase return analysis, fixed-threshold diagnostic
 scores, causal claims, or validated PM recommendations. Phase 9 may prioritize
-observable entry slices and define prospective tests, but it still must not
-present historical associations as causal effects or forecasts.
+observable entry slices and define the next evidence-gathering actions, but it
+must not assign a root cause, define a treatment, or present historical
+associations as causal effects or forecasts.

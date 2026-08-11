@@ -17,15 +17,15 @@ The repository is `C:\Users\10619\member-journey-analytics`, with private remote
 `3de18b7` (`Complete Phase 5 funnel diagnostics`) was merged through PR #4;
 `origin/main` points to merge commit `575a94b`.
 
-Phase 3, Phase 4, and Phase 5 are complete and merged. Start future work from
-the latest `origin/main`, then verify the branch and worktree state. Do not
-commit, push, or merge future changes unless the user explicitly asks.
+Phases 3, 4, 5, 9/9.1, and the repository Phase 10 pack are complete. Start
+future work from the latest `origin/main`, then verify the branch and worktree
+state. Do not commit, push, or merge future changes unless the user explicitly
+asks. The current boundary is root-cause discovery; do not recreate the removed
+experiment artifacts.
 
 The completed Phase 5 delivery consolidates original roadmap steps 5–8:
 ordered funnel, loss/timing/uncertainty, registered segments, and the H1/H2
-evidence summary. Do not start duplicate Phase 6–8 implementations. The next
-active milestone is Phase 9 business-driver diagnostics, followed by
-evidence-bounded recommendations and a prospective paper A/B.
+evidence summary. Do not start duplicate Phase 6–8 implementations.
 
 ## Verified Phase 3 and Phase 4 foundation
 
@@ -129,6 +129,31 @@ The bounded stakeholder artifact is
 by `scripts/build_phase5_report_artifact.py`. No raw user or session identifiers
 are exported.
 
-The next boundary is evidence-bounded product or instrumentation hypotheses and
-a prospective experiment design. The Phase 5 result does not prove a causal
-defect or a specific fix.
+The next boundary is additional root-cause evidence through instrumentation,
+qualitative review, and operational logs. The Phase 5 result does not prove a
+causal defect or specific fix.
+
+## Phase 9 diagnostic boundary and current repository conclusion
+
+- Date: 2026-08-10
+- Status: active
+- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; docs/phase9_business_driver_diagnostics.md; reports/phase9/; explicit user decision on 2026-08-10
+- Review after: 2026-09-10
+
+Phase 9/9.1 is complete. The project conclusion stops at session-level
+funnel-loss diagnosis, observed time-pattern analysis, and observable segment
+prioritization. View-to-Cart remains the Robust stage priority. `apparel | Q1`
+is the selected investigation target because its low VtoC association is
+material and stable, but neither that association nor the available event
+fields identify a root cause.
+
+The canonical repository contains no specific treatment, experiment plan,
+sample-size scenario, or launch rule. The next valid actions are product-detail
+qualitative review; PDP exposure, CTA interaction, size-selection, inventory,
+delivery-promise, and error telemetry; and reconciliation with release,
+catalog, traffic, campaign, merchandising, inventory, and tracking logs.
+
+The repository Power BI pack has 14 modeled tables and ends with
+`Data quality & next research`. The older deployed Fabric workspace used a
+superseded 16-table design with an experiment page and must be refreshed from
+the repository pack before presentation.

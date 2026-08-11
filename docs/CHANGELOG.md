@@ -3,6 +3,26 @@
 This file records methodology and architecture decisions. It is not a results
 log.
 
+## 2026-08-10
+
+### Project boundary revised to stop before treatment design
+
+- The completed evidence supports session-level funnel loss diagnosis,
+  observable time-pattern analysis, and investigation-segment prioritization.
+  It does not identify the root cause of the View-to-Cart loss.
+- The prior paper experiment, sample-size scenarios, randomization contract,
+  and treatment concept are removed from the canonical SQL, notebook, report,
+  documentation, and Power BI implementation pack.
+- `apparel | Q1` is now named the selected investigation target rather than a
+  test target. Its historical association prioritizes discovery; it does not
+  justify a specific product change.
+- The next actions are product-detail qualitative review, PDP/CTA/size/
+  inventory/delivery/error telemetry, and reconciliation with release,
+  catalog, campaign, merchandising, inventory, and tracking logs.
+- The repository Power BI pack is authoritative. The previously deployed
+  Fabric experiment page is superseded and must be refreshed from the current
+  14-table pack before presentation.
+
 ## 2026-08-03
 
 ### Fabric Direct Lake delivery completed

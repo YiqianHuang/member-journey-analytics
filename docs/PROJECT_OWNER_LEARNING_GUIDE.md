@@ -32,13 +32,14 @@ The major analytical and delivery stages are substantially complete:
 - Phase 3: data-quality assessment;
 - Phase 4: event dictionary, deterministic session replay, and preregistration;
 - Phase 5: ordered same-session funnel diagnostics;
-- Phase 9/9.1: time, segment, robustness, recommendation, and paper A/B work;
+- Phase 9/9.1: time, segment, robustness, and root-cause discovery recommendations;
 - Phase 10: Lakehouse, Direct Lake semantic model, DAX, and four-page Fabric
   Power BI report.
 
-The final Power BI QA confirmed that the core metrics, block calculations,
-segment filters, experiment sizing, and table sorting reconcile to the
-validated project outputs. Minor cosmetic issues are not analytical blockers.
+The repository Power BI pack reconciles the core metrics, block calculations,
+segment filters, recommendations, and table sorting to the validated project
+outputs. The previously assembled Fabric workspace used a superseded
+experiment page and must be refreshed from the current pack before use.
 
 ---
 
@@ -136,20 +137,14 @@ Standardized rate gap:       -5.83 percentage points
 This is a standardized historical association. It is not a standard deviation,
 causal effect, or predicted uplift.
 
-### Prospective paper A/B plan
+### Root-cause discovery boundary
 
-| Planning item | Result |
-|---|---:|
-| Baseline VtoC rate | approximately 0.44% |
-| Planning MDE | +0.50 percentage point absolute |
-| Treatment scenario | approximately 0.94% |
-| Independent-session lower bound | 8,550 total sessions |
-| Historical-cluster-adjusted total | 8,618 sessions |
-| Minimum duration | 14 complete days |
-
-The plan uses sticky 50/50 assignment by `user_id`, records exposure before a
-cart event, analyzes the assigned variant, and clusters uncertainty at
-`user_id`. The historical benchmark gap is not the assumed experiment effect.
+The source can locate session non-progression and prioritize an investigation
+slice. It cannot observe delivery and return information, size selection,
+inventory, CTA interaction, PDP exposure, page errors, or qualitative customer
+reasoning. The project therefore stops before defining a treatment. The next
+step is to collect those signals, review the product-detail experience, and
+reconcile the rate boundaries with operational logs.
 
 ---
 
@@ -171,7 +166,7 @@ Read in this order:
    - funnel results, losses, uncertainty, segments, and sensitivities;
 6. `docs/phase9_business_driver_diagnostics.md`
    - time variation, entry-mix baseline, selected segment, standardization,
-     recommendations, and experiment plan;
+     recommendations and the root-cause boundary;
 7. `powerbi/DAX_MEASURES.md`
    - calculations and home-table placement;
 8. `powerbi/DASHBOARD_SPEC.md`
@@ -224,10 +219,9 @@ The project contains many report CSVs. Prioritize these:
 - `reports/phase9/observed_rate_blocks.csv`;
 - `reports/phase9/daily_mix_baseline.csv`;
 - `reports/phase9/category_price_priority.csv`;
-- `reports/phase9/selected_test_target.csv`;
+- `reports/phase9/selected_investigation_target.csv`;
 - `reports/phase9/target_stability_by_block.csv`;
 - `reports/phase9/adjusted_target_association.csv`;
-- `reports/phase9/ab_test_sizing.csv`;
 - `reports/phase9/recommendation_register.csv`;
 - `reports/phase9/qa_checks.csv`.
 
@@ -288,7 +282,7 @@ Required explanation:
 
 ```text
 category_price_priority.csv
--> selected_test_target.csv
+-> selected_investigation_target.csv
 -> target_stability_by_block.csv
 -> adjusted_target_association.csv
 -> Segment opportunity page
@@ -304,22 +298,21 @@ Required explanation:
 - direct standardization reduces observed imbalance but does not create a
   randomized causal comparison.
 
-### Trace 4: Why plan for 8,618 sessions?
+### Trace 4: Why does the project stop before assigning a root cause?
 
 ```text
-ab_test_sizing.csv
--> experiment_cluster_adjustment.csv
--> experiment DAX measures
--> Experiment & data quality page
+source field contract
+-> Phase 9 limitations
+-> recommendation_register.csv
+-> Data quality & next research page
 ```
 
 Required explanation:
 
-- baseline, alpha, power, and MDE determine the independent lower bound;
-- repeated sessions from the same user can be correlated;
-- the historical design effect adjusts 8,550 to 8,618;
-- the experiment must run at least 14 complete days;
-- downstream funnel rates and telemetry quality are guardrails.
+- the source observes events, products, category, brand, price, user, and session;
+- it does not observe the proposed PDP or operational mechanisms;
+- segment stability and standardization strengthen prioritization, not causality;
+- the next valid action is additional evidence collection, not a specific remedy.
 
 ---
 
@@ -369,13 +362,12 @@ Be able to answer these without reading the documentation:
 16. Which observable dimensions are included in direct standardization?
 17. Why does widespread statistical significance not determine business
     priority?
-18. What are alpha, power, MDE, and sample size?
-19. Why is the A/B assignment sticky by `user_id`?
-20. Why is cluster adjustment needed?
-21. Why are only four semantic-model relationships created?
-22. Why do several aggregate tables remain disconnected?
-23. Why must the full-month KPI cards ignore date, block, driver, and MDE
-    slicers?
+18. Which mechanism fields are missing from the source?
+19. Why does same-product VtoC not establish a product-page cause?
+20. Why are only four semantic-model relationships created?
+21. Why do several aggregate tables remain disconnected?
+22. Why must the full-month KPI cards ignore incompatible date, block, and
+    driver slicers?
 
 ---
 
@@ -408,10 +400,10 @@ sensitivities, and evidence-strength conclusion.
 Explain daily variation, observed blocks, entry-mix expectation, residuals,
 target selection, stability, standardization, and multiple-comparison limits.
 
-### Session 6: experiment design
+### Session 6: root-cause discovery boundary
 
-Explain the decision, eligibility, exposure, randomization, primary metric,
-guardrails, MDE, sample size, minimum duration, and decision rule.
+Explain which explanations remain plausible, which fields are unavailable,
+which telemetry or logs should be added, and why no treatment is yet justified.
 
 ### Session 7: Power BI ownership
 
@@ -494,8 +486,8 @@ Useful language replacements:
 > After standardizing over observed time block, time of day, weekday, and brand
 > completeness, the target rate remained approximately 5.83 percentage points
 > below the all-other comparator. However, this is still a historical
-> association. It is not a causal effect and should not be interpreted as
-> predicted experiment uplift.
+> association. It is not a causal effect and should not be interpreted as a
+> diagnosed product-page mechanism or expected improvement.
 
 ---
 

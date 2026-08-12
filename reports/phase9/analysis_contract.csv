@@ -1,6 +1,6 @@
 contract_item,locked_definition
 benchmark,Full-month VtoC rate; daily mix expectations use leave-one-day-out category-price cell rates.
-decision,"Prioritize observable entry slices and operational periods for investigation, then define a prospective test."
+decision,"Prioritize observable entry slices and operational periods for investigation, then define the additional evidence required for root-cause diagnosis."
 driver_timing,"Category, price, brand, product, date, weekday, and hour are assigned from the deterministic first view."
 excluded_scope,"No channel, device, geography, promotion, inventory, page performance, UI error, order value, revenue, or cross-session journey claims."
 interpretation,Observed associations and benchmark gaps prioritize investigation; they are not independent causal effects or forecasts.

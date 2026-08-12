@@ -18,14 +18,12 @@ PHASE9 = ROOT / "reports" / "phase9"
 REQUIRED_TABLES = {
     "data_manifest.csv",
     "dim_date.csv",
-    "dim_experiment_plan.csv",
     "dim_rate_block.csv",
     "fact_adjusted_association.csv",
     "fact_changepoint_consensus.csv",
     "fact_daily_vtoc.csv",
     "fact_data_quality.csv",
     "fact_driver_priority.csv",
-    "fact_experiment_sizing.csv",
     "fact_funnel_stage.csv",
     "fact_rate_block.csv",
     "fact_recommendation.csv",
@@ -34,6 +32,11 @@ REQUIRED_TABLES = {
     "kpi_snapshot.csv",
     "metric_dictionary.csv",
     "source_manifest.csv",
+}
+
+REMOVED_TABLES = {
+    "dim_experiment_plan.csv",
+    "fact_experiment_sizing.csv",
 }
 
 REQUIRED_SUPPORT_FILES = {
@@ -78,6 +81,9 @@ def main() -> int:
         missing = REQUIRED_TABLES - actual
         if missing:
             errors.append(f"missing Power BI tables: {sorted(missing)}")
+        lingering = REMOVED_TABLES & actual
+        if lingering:
+            errors.append(f"removed experiment tables still exist: {sorted(lingering)}")
 
     for relative_path in REQUIRED_SUPPORT_FILES:
         if not (ROOT / relative_path).exists():
@@ -173,8 +179,8 @@ def main() -> int:
             errors.append("kpi snapshot VtoCtoP sessions do not match Phase 5")
         if int(kpi_row["phase5_qa_passed"]) != 14:
             errors.append("kpi snapshot does not report 14 passed Phase 5 checks")
-        if int(kpi_row["phase9_qa_passed"]) != 14:
-            errors.append("kpi snapshot does not report 14 passed Phase 9 checks")
+        if int(kpi_row["phase9_qa_passed"]) != 12:
+            errors.append("kpi snapshot does not report 12 passed Phase 9 checks")
 
     daily = read_rows(DATA_DIR / "fact_daily_vtoc.csv")
     if len(daily) != 31:
@@ -257,28 +263,13 @@ def main() -> int:
     if any(int(row["policy_count"]) != 3 for row in changepoints):
         errors.append("a consensus boundary is not supported by three policies")
 
-    experiment = read_rows(DATA_DIR / "fact_experiment_sizing.csv")
-    recommended = [
-        row
-        for row in experiment
-        if row["recommended_scenario"].casefold() == "true"
-    ]
-    if len(recommended) != 1:
-        errors.append("experiment sizing must have one recommended scenario")
-    else:
-        row = recommended[0]
-        if row["mde_label"] != "+0.50 pp":
-            errors.append("recommended experiment scenario is not +0.50 pp")
-        if int(row["cluster_adjusted_total_sessions"]) != 8618:
-            errors.append("recommended adjusted sample size is not 8,618")
-        if int(row["planning_minimum_calendar_days"]) != 14:
-            errors.append("recommended minimum run is not 14 complete days")
-
     drivers = read_rows(DATA_DIR / "fact_driver_priority.csv")
     if len(drivers) != 304:
         errors.append(f"expected 304 driver rows, found {len(drivers)}")
     selected = [
-        row for row in drivers if row["is_selected_target"].casefold() == "true"
+        row
+        for row in drivers
+        if row["is_investigation_target"].casefold() == "true"
     ]
     if len(selected) != 1 or selected[0]["segment_value"] != "apparel | Q1":
         errors.append("driver table does not identify the locked target")
@@ -297,7 +288,7 @@ def main() -> int:
         "\nVtoC Rate =",
         "\nMix Expected VtoC Rate =",
         "\nBenchmark Gap Sessions =",
-        "\nCluster Adjusted Total Sessions =",
+        "\nData Quality Affected Share =",
     ):
         if required_measure not in dax_text:
             errors.append(

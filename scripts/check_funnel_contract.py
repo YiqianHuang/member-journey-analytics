@@ -44,7 +44,6 @@ TEXT_TARGETS = [
     ROOT / "reports" / "phase9" / "adjusted_target_association.csv",
     ROOT / "reports" / "phase9" / "driver_multiple_comparisons.csv",
     ROOT / "reports" / "phase9" / "changepoint_sensitivity.csv",
-    ROOT / "reports" / "phase9" / "experiment_cluster_adjustment.csv",
     ROOT / "reports" / "phase9" / "qa_checks.csv",
     ROOT / "reports" / "phase9" / "report_artifact.json",
 ]

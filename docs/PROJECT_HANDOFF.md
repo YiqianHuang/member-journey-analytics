@@ -1,8 +1,8 @@
 # E-commerce Journey Diagnostics — Project Handoff
 
-- Status: Active project contract; Phases 3, 4, 5, 9/9.1, and 10 completed
-- Last updated: 2026-08-03
-- Current focus: Portfolio use, optional local export, and project-owner learning
+- Status: Completed project contract; Phases 3, 4, 5, 9/9.1, and 10 completed
+- Last updated: 2026-08-12
+- Current focus: Project closeout, portfolio use, optional local export, and project-owner learning
 
 This file is the highest-priority project contract. `docs/CHANGELOG.md` records
 dated decisions. README, Phase documents, registries, notebooks, and project
@@ -15,7 +15,7 @@ original roadmap steps 5–8: ordered funnel implementation,
 loss/timing/uncertainty, registered segmentation, and H1/H2 evidence summary.
 These steps are complete; do not reopen separate Phase 6–8 implementations.
 Phase 9 is also complete. Phase 10 is complete in Fabric: the Lakehouse tables,
-Direct Lake semantic model, DAX measures, and four-page web report were
+Direct Lake semantic model, DAX measures, and final three-page web report were
 assembled and the displayed metrics and visual logic were reconciled to the
 validated Phase 5/9 outputs.
 
@@ -45,7 +45,8 @@ mechanism or a product recommendation.
 ## Phase 9 execution status
 
 Phase 9 translates the Robust H1 priority into business-driver diagnostics,
-evidence-bounded recommendations, and a prospective paper A/B:
+evidence-bounded root-cause discovery recommendations, and an explicit stop
+before any intervention is defined:
 
 - VtoC baseline: 569,872 / 9,242,305 = 6.166%.
 - Five consecutive high/low VtoC rate blocks remain after leave-one-day-out
@@ -70,12 +71,11 @@ evidence-bounded recommendations, and a prospective paper A/B:
 - Material brand and product scans include Benjamini-Hochberg FDR control.
   Because 82 of 90 brands and 190 of 197 products are significant at q ≤ 0.05,
   significance is not a useful prioritization rule by itself.
-- The paper A/B uses sticky 50/50 assignment by `user_id`, logs exposure before
-  cart, keeps canonical VtoC as primary, uses downstream funnel and telemetry
-  guardrails, plans around a +0.50 percentage-point absolute MDE, and runs at
-  least 14 complete days. The historical user-cluster planning design effect is
-  1.008, increasing the +0.50 pp bound from 8,550 to 8,618 sessions.
-- All 14 Phase 9.1 QA checks pass.
+- The available fields do not observe PDP exposure, CTA interaction, sizing,
+  inventory, delivery promises, product-page errors, or other mechanisms that
+  could explain the segment gap. The project therefore does not recommend a
+  specific treatment.
+- All 12 Phase 9.1 QA checks pass.
 
 Phase 9 artifacts are:
 
@@ -101,14 +101,14 @@ five-block stability is descriptive rather than an independent holdout.
 Phase 10 converts the validated Phase 5 and Phase 9 aggregate evidence into a
 Power BI implementation pack without creating a second analytical path:
 
-- `scripts/build_powerbi_pack.py` creates 16 aggregate model tables in
+- `scripts/build_powerbi_pack.py` creates 14 model-ready aggregate tables in
   `powerbi/data/`.
 - `scripts/check_powerbi_pack.py` validates table/source hashes, absence of raw
   user/session identifiers, and reconciliation to the canonical Phase 5/9
   totals.
 - `powerbi/theme.json` provides the report palette.
 - `powerbi/DAX_MEASURES.md` provides copy-ready measures and format strings.
-- `powerbi/DASHBOARD_SPEC.md` locks the four page layouts, visual contracts,
+- `powerbi/DASHBOARD_SPEC.md` locks the three page layouts, visual contracts,
   filters, and interactions.
 - `powerbi/BUILD_GUIDE.md` defines the Lakehouse Files → Delta tables → Direct
   Lake semantic model → Fabric web report path, displayed-number QA,
@@ -116,32 +116,34 @@ Power BI implementation pack without creating a second analytical path:
 
 The semantic model uses one-way relationships from `dim_date` and
 `dim_rate_block` to compatible fact tables. Full-month KPI, segment,
-association, experiment, and data-quality snapshots remain disconnected
+association, and data-quality snapshots remain disconnected
 because their grains do not support daily filtering. KPI cards must not change
-under date, block, driver, or MDE selections.
+under date, block, or driver selections.
 
-The four required pages are:
+The three required pages are:
 
 1. Executive overview
 2. Time & operations
 3. Segment opportunity
-4. Experiment & data quality
 
-The primary delivery is the completed Fabric workspace semantic model and web
-report. The 16 model CSVs were loaded from Lakehouse Files into separate `dbo`
-Delta tables; `data_manifest.csv` and `source_manifest.csv` remain file-level
-audit artifacts. The semantic model uses Direct Lake with the four documented
-active, single-direction relationships. The four report pages are assembled
-and visually verified. Final QA reconciled full-month KPIs, daily and block
-metrics, positive benchmark-gap segments, locked target evidence, experiment
-sizing, data-quality shares, and table ordering. A local `.pbix` is optional.
-No PDF or page screenshots are currently stored in the repository; their
-absence does not make the Fabric delivery incomplete.
+The repository implementation pack is the canonical Phase 10 specification.
+It contains 14 reproducible aggregate CSVs plus `data_manifest.csv` and
+`source_manifest.csv` as file-level audit artifacts. The deployed three-page
+semantic model uses 13 of those tables: `fact_recommendation` is retained in
+the pack as an evidence-handoff artifact but is not loaded into the final
+report model. The semantic model uses Direct Lake with the four documented
+active, single-direction relationships. A local `.pbix` is optional.
+
+The Fabric workspace was synchronized on 2026-08-12. The superseded experiment
+page is removed, the report contains exactly the three pages listed above, and
+the repository documents the same layout. There is no Page 4, treatment
+recommendation, or A/B-test plan in the active delivery.
 
 The delivered web layout prioritizes validated charts and readable tables over
-optional decoration. The Executive overview validation badge and decision
-callout were omitted because of canvas space; the underlying decision narrative
-and caveats remain in this handoff and `powerbi/DASHBOARD_SPEC.md`.
+optional decoration. The analytical stop boundary is shown on Segment
+opportunity: the project prioritizes `apparel | Q1` for further investigation
+but does not identify a root cause, recoverable volume, or appropriate
+treatment.
 
 ## Analysis contract
 
@@ -350,5 +352,6 @@ Phase 5 should:
 Phase 5 must not produce user-level or cross-session analysis, journey
 classification, post-purchase return analysis, fixed-threshold diagnostic
 scores, causal claims, or validated PM recommendations. Phase 9 may prioritize
-observable entry slices and define prospective tests, but it still must not
-present historical associations as causal effects or forecasts.
+observable entry slices and define the next evidence-gathering actions, but it
+must not assign a root cause, define a treatment, or present historical
+associations as causal effects or forecasts.

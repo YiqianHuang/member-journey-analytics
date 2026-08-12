@@ -25,13 +25,11 @@ SOURCE_FILES = {
     "phase9_category_price": PHASE9 / "category_price_priority.csv",
     "phase9_brand": PHASE9 / "brand_priority.csv",
     "phase9_product": PHASE9 / "product_priority.csv",
-    "phase9_target": PHASE9 / "selected_test_target.csv",
+    "phase9_target": PHASE9 / "selected_investigation_target.csv",
     "phase9_target_uncertainty": PHASE9 / "target_clustered_uncertainty.csv",
     "phase9_target_stability": PHASE9 / "target_stability_by_block.csv",
     "phase9_adjusted": PHASE9 / "adjusted_target_association.csv",
     "phase9_changepoints": PHASE9 / "changepoint_boundaries.csv",
-    "phase9_experiment": PHASE9 / "experiment_cluster_adjustment.csv",
-    "phase9_experiment_plan": PHASE9 / "ab_test_plan.csv",
     "phase9_recommendations": PHASE9 / "recommendation_register.csv",
     "phase9_qa": PHASE9 / "qa_checks.csv",
     "phase9_run": PHASE9 / "run_metadata.csv",
@@ -112,6 +110,11 @@ def build() -> None:
         raise FileNotFoundError(f"Missing source files: {missing}")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    for legacy_filename in (
+        "dim_experiment_plan.csv",
+        "fact_experiment_sizing.csv",
+    ):
+        (OUTPUT_DIR / legacy_filename).unlink(missing_ok=True)
     output_catalog: list[dict[str, object]] = []
 
     funnel_rows = read_rows(SOURCE_FILES["phase5_funnel"])
@@ -121,7 +124,10 @@ def build() -> None:
     overall = one(read_rows(SOURCE_FILES["phase9_overall"]), "overall_summary")
     daily_rows = read_rows(SOURCE_FILES["phase9_daily"])
     block_rows = read_rows(SOURCE_FILES["phase9_blocks"])
-    target = one(read_rows(SOURCE_FILES["phase9_target"]), "selected_test_target")
+    target = one(
+        read_rows(SOURCE_FILES["phase9_target"]),
+        "selected_investigation_target",
+    )
     target_uncertainty = one(
         read_rows(SOURCE_FILES["phase9_target_uncertainty"]),
         "target_clustered_uncertainty",
@@ -132,8 +138,6 @@ def build() -> None:
         "adjusted_target_association",
     )
     changepoint_rows = read_rows(SOURCE_FILES["phase9_changepoints"])
-    experiment_rows = read_rows(SOURCE_FILES["phase9_experiment"])
-    experiment_plan_rows = read_rows(SOURCE_FILES["phase9_experiment_plan"])
     recommendation_rows = read_rows(SOURCE_FILES["phase9_recommendations"])
     phase9_qa = read_rows(SOURCE_FILES["phase9_qa"])
     run_metadata = one(read_rows(SOURCE_FILES["phase9_run"]), "run_metadata")
@@ -396,7 +400,7 @@ def build() -> None:
                     "rest_vtoc_rate": row.get("rest_vtoc_rate", ""),
                     "bh_fdr_q_value": row.get("bh_fdr_q_value", ""),
                     "significant_fdr_05": row.get("significant_fdr_05", ""),
-                    "is_selected_target": bool_text(
+                    "is_investigation_target": bool_text(
                         driver_level == "Category + price"
                         and row["segment_value"] == target["target_segment"]
                     ),
@@ -427,7 +431,7 @@ def build() -> None:
             "rest_vtoc_rate",
             "bh_fdr_q_value",
             "significant_fdr_05",
-            "is_selected_target",
+            "is_investigation_target",
         ],
         driver_rows,
         "One row per exported category-price, brand, or product segment",
@@ -588,30 +592,6 @@ def build() -> None:
         output_catalog,
     )
 
-    experiment_output = []
-    for row in experiment_rows:
-        experiment_output.append(
-            {
-                **row,
-                "recommended_scenario": bool_text(row["mde_label"] == "+0.50 pp"),
-            }
-        )
-    output(
-        "fact_experiment_sizing.csv",
-        list(experiment_rows[0].keys()) + ["recommended_scenario"],
-        experiment_output,
-        "One row per absolute MDE planning scenario",
-        ["phase9_experiment"],
-        output_catalog,
-    )
-    output(
-        "dim_experiment_plan.csv",
-        list(experiment_plan_rows[0].keys()),
-        experiment_plan_rows,
-        "One row per locked paper A/B plan item",
-        ["phase9_experiment_plan"],
-        output_catalog,
-    )
     output(
         "fact_recommendation.csv",
         list(recommendation_rows[0].keys()),
@@ -682,8 +662,8 @@ def build() -> None:
             "target_benchmark_gap_sessions": target["benchmark_gap_sessions"],
             "target_cluster_95_low": target_uncertainty["cluster_95_low"],
             "target_cluster_95_high": target_uncertainty["cluster_95_high"],
-            "planning_design_effect": target_uncertainty[
-                "planning_design_effect"
+            "target_observed_variance_ratio": target_uncertainty[
+                "observed_variance_ratio"
             ],
             "standardized_target_rate": adjusted["standardized_target_rate"],
             "standardized_comparator_rate": adjusted[
@@ -799,14 +779,6 @@ def build() -> None:
             "source": "reports/phase9/overall_summary.csv",
             "caveat": "Measure separately for category and brand.",
         },
-        {
-            "metric_name": "Cluster-adjusted sample size",
-            "formula": "Independent-session bound * planning design effect",
-            "unit": "Sessions",
-            "primary_use": "Prospective experiment planning",
-            "source": "reports/phase9/experiment_cluster_adjustment.csv",
-            "caveat": "Still excludes ramp, allocation loss, and exclusions.",
-        },
     ]
     output(
         "metric_dictionary.csv",
@@ -826,7 +798,6 @@ def build() -> None:
             "phase9_category_price",
             "phase9_adjusted",
             "phase9_overall",
-            "phase9_experiment",
         ],
         output_catalog,
     )

@@ -1,4 +1,4 @@
--- Phase 9: business-driver diagnostics and prospective experiment design.
+-- Phase 9: business-driver diagnostics and root-cause discovery priorities.
 -- Analytical grain: one valid provider-defined session with a first view.
 -- Primary outcome: canonical same-session ordered View-to-Cart progression.
 -- Driver attributes are fixed at the first view to avoid post-outcome leakage.
@@ -11,7 +11,7 @@ CREATE TABLE phase9.analysis_contract AS
 SELECT * FROM (VALUES
     (
         'decision',
-        'Prioritize observable entry slices and operational periods for investigation, then define a prospective test.'
+        'Prioritize observable entry slices and operational periods for investigation, then define the additional evidence required for root-cause diagnosis.'
     ),
     (
         'population',
@@ -330,7 +330,7 @@ SELECT
 FROM intervals
 ORDER BY driver_name, eligible_sessions DESC, segment_value;
 
-CREATE TABLE phase9.selected_test_target AS
+CREATE TABLE phase9.selected_investigation_target AS
 WITH target AS (
     SELECT *
     FROM phase9.driver_segments
@@ -370,7 +370,7 @@ SELECT
         AS eligible_sessions_per_user,
     target.eligible_sessions::DOUBLE / summary.observed_calendar_days
         AS average_daily_eligible_sessions,
-    'Investigation and prospective test target; historical association is not causal.'
+    'Investigation target for root-cause discovery; historical association is not causal and does not support a specific treatment.'
         AS interpretation
 FROM target
 JOIN user_counts USING (segment_value)
@@ -494,154 +494,6 @@ FROM numbered
 GROUP BY block_id
 ORDER BY block_id;
 
-CREATE TABLE phase9.opportunity_scenarios AS
-WITH deltas AS (
-    SELECT * FROM (VALUES
-        ('S1', 0.0025, 'Illustrative +0.25 percentage-point VtoC change'),
-        ('S2', 0.0050, 'Illustrative +0.50 percentage-point VtoC change'),
-        ('S3', 0.0100, 'Illustrative +1.00 percentage-point VtoC change')
-    ) scenarios(scenario_id, absolute_vtoc_delta, scenario_label)
-), ctop AS (
-    SELECT rate AS observed_ctop_rate
-    FROM phase5.funnel_metrics
-    WHERE metric_id = 'M-FUNNEL-CTOP'
-)
-SELECT
-    scenario_id,
-    scenario_label,
-    absolute_vtoc_delta,
-    summary.view_sessions,
-    ROUND(summary.view_sessions * absolute_vtoc_delta)
-        AS additional_vtoc_sessions,
-    ctop.observed_ctop_rate,
-    ROUND(summary.view_sessions * absolute_vtoc_delta
-        * ctop.observed_ctop_rate) AS downstream_vtoctop_sessions_if_ctop_stable,
-    'Arithmetic scenario, not a forecast; assumes the observed CtoP rate remains stable.'
-        AS interpretation
-FROM deltas
-CROSS JOIN phase9.overall_summary summary
-CROSS JOIN ctop
-ORDER BY absolute_vtoc_delta;
-
-CREATE TABLE phase9.ab_test_sizing AS
-WITH deltas AS (
-    SELECT * FROM (VALUES
-        (0.0025, '+0.25 pp'),
-        (0.0050, '+0.50 pp'),
-        (0.0100, '+1.00 pp')
-    ) values_to_test(absolute_mde, mde_label)
-), inputs AS (
-    SELECT
-        target.*,
-        deltas.absolute_mde,
-        deltas.mde_label,
-        target.vtoc_rate + deltas.absolute_mde AS treatment_rate,
-        (target.vtoc_rate + target.vtoc_rate + deltas.absolute_mde) / 2.0
-            AS pooled_rate
-    FROM phase9.selected_test_target target
-    CROSS JOIN deltas
-), sizes AS (
-    SELECT
-        *,
-        CEIL(POWER(
-            1.959963984540054
-                * SQRT(2.0 * pooled_rate * (1.0 - pooled_rate))
-            + 0.8416212335729143
-                * SQRT(
-                    vtoc_rate * (1.0 - vtoc_rate)
-                    + treatment_rate * (1.0 - treatment_rate)
-                ),
-            2
-        ) / POWER(absolute_mde, 2))::BIGINT AS sessions_per_arm_lower_bound
-    FROM inputs
-)
-SELECT
-    target_segment,
-    vtoc_rate AS baseline_vtoc_rate,
-    absolute_mde,
-    mde_label,
-    treatment_rate,
-    0.05 AS two_sided_alpha,
-    0.80 AS target_power,
-    sessions_per_arm_lower_bound,
-    2 * sessions_per_arm_lower_bound AS total_sessions_lower_bound,
-    average_daily_eligible_sessions,
-    CEIL(
-        2.0 * sessions_per_arm_lower_bound / average_daily_eligible_sessions
-    )::BIGINT AS unadjusted_calendar_days_lower_bound,
-    'Independent-session lower bound only; final sizing must adjust for user-level randomization, repeat sessions, ramp, exclusions, and weekly coverage.'
-        AS interpretation
-FROM sizes
-ORDER BY absolute_mde;
-
-CREATE TABLE phase9.ab_test_plan AS
-WITH target AS (
-    SELECT * FROM phase9.selected_test_target
-), sizing AS (
-    SELECT *
-    FROM phase9.ab_test_sizing
-    WHERE absolute_mde = 0.005
-)
-SELECT * FROM (
-    SELECT
-        1 AS plan_order,
-        'Decision' AS plan_item,
-        'Does a clearer purchase-readiness module and primary add-to-cart action improve same-session ordered View-to-Cart progression for '
-            || target.target_segment || '?' AS locked_definition
-    FROM target
-    UNION ALL
-    SELECT
-        2,
-        'Eligibility and exposure',
-        'First qualifying view in ' || target.target_segment
-            || '; log exposure before any cart event.'
-    FROM target
-    UNION ALL
-    SELECT
-        3,
-        'Randomization',
-        'Sticky 50/50 assignment by user_id; analyze by assigned variant and cluster uncertainty at user_id.'
-    UNION ALL
-    SELECT
-        4,
-        'Primary metric',
-        'Canonical VtoC rate: VtoC sessions / View sessions within the eligible exposed population.'
-    UNION ALL
-    SELECT
-        5,
-        'Secondary metrics',
-        'Same-product VtoC rate, CtoP rate, and VtoCtoP rate; no historical revenue metric is available.'
-    UNION ALL
-    SELECT
-        6,
-        'Guardrails',
-        'Sample-ratio mismatch, exposure logging completeness, category/brand completeness, CtoP rate, and VtoCtoP rate.'
-    UNION ALL
-    SELECT
-        7,
-        'Planning MDE',
-        '+0.50 percentage point absolute VtoC change; '
-            || sizing.total_sessions_lower_bound::VARCHAR
-            || ' sessions is the independent-session lower bound before clustering and operational adjustments.'
-    FROM sizing
-    UNION ALL
-    SELECT
-        8,
-        'Minimum run rule',
-        'Run at least 14 complete days and until the cluster-adjusted sample target is met; do not stop early on nominal significance.'
-    UNION ALL
-    SELECT
-        9,
-        'Decision rule',
-        'Ship only if the predeclared primary analysis is positive, sample-ratio and telemetry checks pass, and CtoP/VtoCtoP guardrails show no material harm.'
-    UNION ALL
-    SELECT
-        10,
-        'Launch / iterate / kill',
-        'Launch: primary is positive and all gates pass. Iterate: primary is inconclusive with no guardrail harm. Kill: primary is negative or a material guardrail harms. Mixed result: do not ship when VtoC improves but CtoP or VtoCtoP materially declines; diagnose the downstream tradeoff.'
-)
-ORDER BY plan_order;
-
 CREATE TABLE phase9.recommendation_register AS
 WITH unknowns AS (
     SELECT
@@ -649,7 +501,7 @@ WITH unknowns AS (
         unknown_brand_share
     FROM phase9.overall_summary
 ), target AS (
-    SELECT * FROM phase9.selected_test_target
+    SELECT * FROM phase9.selected_investigation_target
 ), blocks AS (
     SELECT
         COUNT(*) AS observed_blocks,
@@ -675,15 +527,15 @@ SELECT * FROM (
     UNION ALL
     SELECT
         2,
-        'Run targeted discovery and a prospective PDP-to-cart test for '
+        'Conduct targeted root-cause discovery for '
             || target_segment,
         target_segment || ' contributes '
             || ROUND(benchmark_gap_sessions)::BIGINT::VARCHAR
             || ' benchmark-gap session-equivalents at a '
             || ROUND(100.0 * vtoc_rate, 2)::VARCHAR || '% VtoC rate.',
         'Observed first-view segment association',
-        'Review product-page and add-to-cart friction in this segment, then test a clearer purchase-readiness module and primary add-to-cart action.',
-        'Ship only after telemetry QA; treat the historical segment gap as prioritization evidence, not expected uplift.'
+        'Review the product-detail experience and add telemetry for PDP exposure, CTA interaction, size selection, inventory, delivery promise, and errors; compare findings with catalog and qualitative evidence.',
+        'Do not define an intervention until a specific, observable friction has supporting evidence.'
     FROM target
     UNION ALL
     SELECT
@@ -728,7 +580,7 @@ WITH base AS (
             AS target_has_valid_price_band,
         BOOL_AND(vtoc_rate < overall_vtoc_rate)
             AS target_is_below_benchmark
-    FROM phase9.selected_test_target
+    FROM phase9.selected_investigation_target
 ), driver_reconciliation AS (
     SELECT
         BOOL_AND(driver_total = summary.view_sessions) AS reconciles
@@ -794,7 +646,7 @@ SELECT * FROM (
     UNION ALL
     SELECT
         'QA-07',
-        'Exactly one well-instrumented below-benchmark test target is selected',
+        'Exactly one well-instrumented below-benchmark investigation target is selected',
         targets.target_rows = 1
             AND targets.target_has_known_category
             AND targets.target_has_valid_price_band
@@ -805,18 +657,6 @@ SELECT * FROM (
             || targets.target_has_valid_price_band::VARCHAR || '/'
             || targets.target_is_below_benchmark::VARCHAR
     FROM targets
-    UNION ALL
-    SELECT
-        'QA-08',
-        'All experiment sizing rows are positive',
-        COUNT(*) = 3
-            AND BOOL_AND(sessions_per_arm_lower_bound > 0)
-            AND BOOL_AND(unadjusted_calendar_days_lower_bound > 0),
-        '3/TRUE/TRUE',
-        COUNT(*)::VARCHAR || '/'
-            || BOOL_AND(sessions_per_arm_lower_bound > 0)::VARCHAR || '/'
-            || BOOL_AND(unadjusted_calendar_days_lower_bound > 0)::VARCHAR
-    FROM phase9.ab_test_sizing
 ) checks
 ORDER BY check_id;
 
@@ -824,7 +664,7 @@ CREATE TABLE phase9.evidence_summary AS
 WITH summary AS (
     SELECT * FROM phase9.overall_summary
 ), target AS (
-    SELECT * FROM phase9.selected_test_target
+    SELECT * FROM phase9.selected_investigation_target
 ), residuals AS (
     SELECT
         MAX(absolute_residual_vs_entry_mix) AS max_daily_absolute_residual,
@@ -856,7 +696,7 @@ SELECT
     qa.all_qa_passed,
     CASE
         WHEN qa.all_qa_passed THEN
-            'Entry mix does not explain the observed time shifts; audit operational changes and instrument quality, while using the selected known category-price segment for prospective discovery and testing.'
+            'Entry mix does not explain the observed time shifts; audit operational changes and instrumentation, and use the selected known category-price segment for root-cause discovery without assigning a treatment.'
         ELSE 'Phase 9 evidence is not ready because one or more QA checks failed.'
     END AS decision_summary
 FROM summary

@@ -17,8 +17,6 @@ NOTEBOOK = ROOT / "notebooks" / "09_business_driver_diagnostics.ipynb"
 REPORT_ARTIFACT = REPORT_DIR / "report_artifact.json"
 
 REQUIRED_FILES = {
-    "ab_test_plan.csv",
-    "ab_test_sizing.csv",
     "adjusted_target_association.csv",
     "advanced_analysis_contract.csv",
     "analysis_contract.csv",
@@ -30,19 +28,25 @@ REQUIRED_FILES = {
     "driver_multiple_comparisons.csv",
     "driver_segments.csv",
     "evidence_summary.csv",
-    "experiment_cluster_adjustment.csv",
     "metric_definitions.csv",
     "observed_rate_blocks.csv",
-    "opportunity_scenarios.csv",
     "overall_summary.csv",
     "product_priority.csv",
     "qa_checks.csv",
     "recommendation_register.csv",
     "report_artifact.json",
     "run_metadata.csv",
-    "selected_test_target.csv",
+    "selected_investigation_target.csv",
     "target_clustered_uncertainty.csv",
     "target_stability_by_block.csv",
+}
+
+REMOVED_FILES = {
+    "ab_test_plan.csv",
+    "ab_test_sizing.csv",
+    "experiment_cluster_adjustment.csv",
+    "opportunity_scenarios.csv",
+    "selected_test_target.csv",
 }
 
 FORBIDDEN_EXPORTED_COLUMNS = {
@@ -78,6 +82,9 @@ def main() -> int:
         missing = REQUIRED_FILES - {path.name for path in REPORT_DIR.iterdir()}
         if missing:
             errors.append(f"missing Phase 9 files: {sorted(missing)}")
+        lingering = REMOVED_FILES & {path.name for path in REPORT_DIR.iterdir()}
+        if lingering:
+            errors.append(f"removed experiment artifacts still exist: {sorted(lingering)}")
 
     required_code = [
         ROOT / "sql" / "09_business_driver_diagnostics.sql",
@@ -147,8 +154,8 @@ def main() -> int:
                 errors.append(f"{field} is outside [0, 1]")
 
     qa_rows = read_rows("qa_checks.csv")
-    if len(qa_rows) != 14:
-        errors.append(f"expected 14 Phase 9.1 QA checks, found {len(qa_rows)}")
+    if len(qa_rows) != 12:
+        errors.append(f"expected 12 Phase 9.1 QA checks, found {len(qa_rows)}")
     failed_qa = [
         row["check_id"]
         for row in qa_rows
@@ -208,17 +215,19 @@ def main() -> int:
         if summary and total_views != int(summary["view_sessions"]):
             errors.append("rate-block View counts do not reconcile")
 
-    target_rows = read_rows("selected_test_target.csv")
+    target_rows = read_rows("selected_investigation_target.csv")
     if len(target_rows) != 1:
-        errors.append("selected_test_target.csv must contain exactly one row")
+        errors.append(
+            "selected_investigation_target.csv must contain exactly one row"
+        )
     else:
         target = target_rows[0]
         if target["category_value"] == "unknown":
-            errors.append("selected test target has unknown category")
+            errors.append("selected investigation target has unknown category")
         if target["price_band_value"] not in {"Q1", "Q2", "Q3", "Q4"}:
-            errors.append("selected test target has invalid price band")
+            errors.append("selected investigation target has invalid price band")
         if float(target["vtoc_rate"]) >= float(target["overall_vtoc_rate"]):
-            errors.append("selected test target is not below benchmark")
+            errors.append("selected investigation target is not below benchmark")
         expected_gap = int(target["eligible_sessions"]) * (
             float(target["overall_vtoc_rate"]) - float(target["vtoc_rate"])
         )
@@ -289,8 +298,8 @@ def main() -> int:
             float(target_rows[0]["vtoc_rate"]),
         ):
             errors.append("clustered target rate does not match selected target")
-        if float(clustered["planning_design_effect"]) < 1:
-            errors.append("planning design effect must be at least one")
+        if float(clustered["observed_variance_ratio"]) <= 0:
+            errors.append("observed clustered-to-naive variance ratio must be positive")
         if float(clustered["cluster_standard_error"]) <= 0:
             errors.append("cluster standard error must be positive")
 
@@ -349,21 +358,6 @@ def main() -> int:
                 )
             previous_q = q_value
 
-    cluster_sizing_rows = read_rows("experiment_cluster_adjustment.csv")
-    if len(cluster_sizing_rows) != 3:
-        errors.append(
-            "experiment_cluster_adjustment.csv must contain three MDE rows"
-        )
-    for row in cluster_sizing_rows:
-        if int(row["cluster_adjusted_sessions_per_arm"]) < int(
-            row["independent_sessions_per_arm"]
-        ):
-            errors.append(
-                "cluster adjustment reduces the independent sample bound"
-            )
-        if int(row["planning_minimum_calendar_days"]) < 14:
-            errors.append("experiment plan does not enforce 14 complete days")
-
     changepoint_rows = read_rows("changepoint_sensitivity.csv")
     if len(changepoint_rows) != 3:
         errors.append(
@@ -384,33 +378,6 @@ def main() -> int:
         {row["penalty_policy"] for row in boundary_rows}
     ) != len(changepoint_rows):
         errors.append("change-point boundary policies do not reconcile")
-
-    sizing_rows = read_rows("ab_test_sizing.csv")
-    if len(sizing_rows) != 3:
-        errors.append("ab_test_sizing.csv must contain three MDE rows")
-    else:
-        ordered = sorted(sizing_rows, key=lambda row: float(row["absolute_mde"]))
-        sizes = [int(row["sessions_per_arm_lower_bound"]) for row in ordered]
-        if not all(value > 0 for value in sizes):
-            errors.append("experiment sample sizes must be positive")
-        if sizes != sorted(sizes, reverse=True):
-            errors.append("sample size must decrease as MDE increases")
-
-    plan_rows = read_rows("ab_test_plan.csv")
-    expected_plan_items = {
-        "Decision",
-        "Eligibility and exposure",
-        "Randomization",
-        "Primary metric",
-        "Secondary metrics",
-        "Guardrails",
-        "Planning MDE",
-        "Minimum run rule",
-        "Decision rule",
-        "Launch / iterate / kill",
-    }
-    if {row["plan_item"] for row in plan_rows} != expected_plan_items:
-        errors.append("A/B test plan items differ from the locked contract")
 
     notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
     unrun_cells = []
@@ -462,7 +429,6 @@ def main() -> int:
         "chart_daily_actual_expected",
         "chart_target_stability",
         "chart_known_segment_gaps",
-        "chart_opportunity_scenarios",
     }
     if required_chart_ids - {
         chart.get("id") for chart in charts
@@ -474,8 +440,6 @@ def main() -> int:
         "table_adjusted_association",
         "table_driver_scan",
         "table_recommendations",
-        "table_test_plan",
-        "table_sizing",
     }
     if required_table_ids - {
         table.get("id") for table in tables
@@ -492,7 +456,7 @@ def main() -> int:
             "consensus_boundary_rows",
             "adjusted_rows",
             "driver_scan_rows",
-            "sizing_rows",
+            "recommendation_rows",
         }
         if required_datasets - set(datasets):
             errors.append(
@@ -567,7 +531,7 @@ def main() -> int:
         "reconciliation, entry-mix baselines, contiguous rate blocks, "
         "selected-target stability, user-clustered uncertainty, adjusted "
         "association, FDR-controlled scans, change-point sensitivity, "
-        "experiment sizing, notebook execution, identifier safety, and "
+        "root-cause discovery recommendations, notebook execution, identifier safety, and "
         "bounded report structure are consistent."
     )
     return 0

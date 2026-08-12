@@ -37,8 +37,8 @@ notebook["cells"] = [
 
 Full-month October 2019 diagnostics at the valid View-session grain. This
 notebook rebuilds the `phase9` schema, exports aggregate evidence, validates the
-analysis contract, stress-tests the selected target, and defines an
-evidence-bounded prospective A/B test."""
+analysis contract, stress-tests the selected investigation target, and defines
+the evidence required for root-cause discovery."""
     ),
     code(
         r'''from datetime import datetime, timezone
@@ -222,7 +222,7 @@ display_query("""
         ROUND(100.0 * denominator_share, 2) AS denominator_percent,
         ROUND(100.0 * vtoc_rate, 2) AS vtoc_percent,
         ROUND(benchmark_gap_sessions) AS benchmark_gap_session_equivalents
-    FROM phase9.selected_test_target
+    FROM phase9.selected_investigation_target
 """, "Selected known entry slice")
 
 display_query("""
@@ -261,8 +261,7 @@ display_query("""
         ROUND(100.0 * vtoc_rate, 3) AS target_vtoc_percent,
         ROUND(100.0 * cluster_95_low, 3) AS cluster_95_low_percent,
         ROUND(100.0 * cluster_95_high, 3) AS cluster_95_high_percent,
-        ROUND(observed_design_effect, 4) AS observed_design_effect,
-        ROUND(planning_design_effect, 4) AS planning_design_effect
+        ROUND(observed_variance_ratio, 4) AS observed_variance_ratio
     FROM phase9.target_clustered_uncertainty
 """, "User-clustered uncertainty")
 '''
@@ -331,39 +330,9 @@ display_query("""
 """, "Multiplicity-controlled exploratory scans")
 '''
     ),
-    markdown("## Prospective paper A/B plan"),
+    markdown("## Formal time-boundary sensitivity"),
     code(
         r'''display_query("""
-    SELECT plan_order, plan_item, locked_definition
-    FROM phase9.ab_test_plan
-    ORDER BY plan_order
-""", "Test contract")
-
-display_query("""
-    SELECT
-        mde_label,
-        ROUND(100.0 * baseline_vtoc_rate, 3)
-            AS baseline_vtoc_percent,
-        sessions_per_arm_lower_bound,
-        total_sessions_lower_bound,
-        unadjusted_calendar_days_lower_bound
-    FROM phase9.ab_test_sizing
-    ORDER BY absolute_mde
-""", "Independent-session sizing lower bounds")
-
-display_query("""
-    SELECT
-        mde_label,
-        ROUND(planning_design_effect, 4) AS planning_design_effect,
-        independent_total_sessions,
-        cluster_adjusted_total_sessions,
-        cluster_adjusted_calendar_days,
-        planning_minimum_calendar_days
-    FROM phase9.experiment_cluster_adjustment
-    ORDER BY absolute_mde
-""", "User-cluster-adjusted experiment planning")
-
-display_query("""
     SELECT
         penalty_policy,
         minimum_segment_days,
@@ -377,7 +346,16 @@ display_query("""
     ),
     markdown("## Export aggregate evidence and validate"),
     code(
-        r'''exports = {
+        r'''for legacy_filename in (
+    "ab_test_plan.csv",
+    "ab_test_sizing.csv",
+    "experiment_cluster_adjustment.csv",
+    "opportunity_scenarios.csv",
+    "selected_test_target.csv",
+):
+    (EXPORT_DIR / legacy_filename).unlink(missing_ok=True)
+
+exports = {
     "analysis_contract.csv": """
         SELECT * FROM phase9.analysis_contract ORDER BY contract_item
     """,
@@ -443,17 +421,8 @@ display_query("""
     "observed_rate_blocks.csv": """
         SELECT * FROM phase9.observed_rate_blocks ORDER BY block_id
     """,
-    "selected_test_target.csv": """
-        SELECT * FROM phase9.selected_test_target
-    """,
-    "opportunity_scenarios.csv": """
-        SELECT * FROM phase9.opportunity_scenarios ORDER BY absolute_vtoc_delta
-    """,
-    "ab_test_sizing.csv": """
-        SELECT * FROM phase9.ab_test_sizing ORDER BY absolute_mde
-    """,
-    "ab_test_plan.csv": """
-        SELECT * FROM phase9.ab_test_plan ORDER BY plan_order
+    "selected_investigation_target.csv": """
+        SELECT * FROM phase9.selected_investigation_target
     """,
     "advanced_analysis_contract.csv": """
         SELECT *
@@ -475,11 +444,6 @@ display_query("""
         SELECT *
         FROM phase9.driver_multiple_comparisons
         ORDER BY driver_name, bh_fdr_q_value, segment_value
-    """,
-    "experiment_cluster_adjustment.csv": """
-        SELECT *
-        FROM phase9.experiment_cluster_adjustment
-        ORDER BY absolute_mde
     """,
     "changepoint_sensitivity.csv": """
         SELECT *
@@ -545,10 +509,11 @@ con.close()
 
 The source contains event time, event type, product, category, brand, price,
 user, and session identifiers. It does not contain traffic channel, device,
-geography, promotion exposure, inventory, page performance, UI errors,
-experiment assignment, order ID, currency metadata, refunds, or margin.
-Accordingly, Phase 9 prioritizes where to investigate and what to test; it does
-not claim why the historical differences occurred."""
+geography, promotion exposure, inventory, delivery promise, page performance,
+UI errors, PDP exposure, CTA interaction, size selection, order ID, currency
+metadata, refunds, or margin. Accordingly, Phase 9 prioritizes where to
+investigate and which evidence to collect next; it does not claim why the
+historical differences occurred or define a treatment."""
     ),
 ]
 

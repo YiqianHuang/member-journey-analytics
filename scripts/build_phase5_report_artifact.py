@@ -543,7 +543,7 @@ def build_artifact() -> dict[str, object]:
                     "## Recommended Next Steps\n\n"
                     "1. Audit view and cart event completeness, especially for unknown categories and dates with sharp rate changes.\n"
                     "2. Review the product-detail-to-cart experience and merchandise availability as hypotheses, not established causes.\n"
-                    "3. Convert the strongest actionable hypothesis into a prospective experiment with a primary conversion metric and instrumentation guardrails.\n"
+                    "3. Add PDP exposure, CTA interaction, size-selection, inventory, delivery-promise, and error evidence before defining any intervention.\n"
                     "4. Keep Cart-to-Purchase monitored as a secondary diagnostic rather than the first intervention target."
                 ),
                 "layout": "full",

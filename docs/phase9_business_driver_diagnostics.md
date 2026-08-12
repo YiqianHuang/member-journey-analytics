@@ -1,8 +1,8 @@
 # Phase 9.1 — Business Driver Diagnostics
 
 Phase 9 converts the completed Phase 5 View-to-Cart priority into a business
-diagnostic, an evidence-bounded action sequence, and a prospective paper A/B
-design.
+diagnostic, an evidence-bounded investigation sequence, and a clear boundary
+for the additional evidence required before any intervention is defined.
 
 - Source window: October 1–31, 2019 (UTC)
 - Analysis unit: valid provider-defined session with at least one view
@@ -30,8 +30,8 @@ Three findings determine the next action:
    is unknown for **31.41%** of View sessions and first-view brand is unknown
    for **12.97%**. Unknown rows are an instrumentation and catalog-mapping queue,
    not a customer segment.
-3. **`apparel | Q1` is the first well-instrumented product slice to investigate
-   and test.** It contains 157,036 View sessions (**1.70%** of the denominator)
+3. **`apparel | Q1` is the first well-instrumented product slice to investigate.**
+   It contains 157,036 View sessions (**1.70%** of the denominator)
    and has a **0.44%** VtoC rate. Its same-product VtoC sensitivity is also
    **0.43%**, so cross-product carts do not create the low rate. It remains
    below all-other-session rates in every observed block, and direct
@@ -42,8 +42,9 @@ The recommended sequence is:
 1. reconcile category and brand completeness and map the five consensus formal
    boundaries—especially the newly surfaced October 18 boundary—to release,
    tracking, catalog, traffic, campaign, merchandising, and inventory logs;
-2. review product-page and add-to-cart friction for `apparel | Q1`; and
-3. run the predeclared user-randomized test only after telemetry QA.
+2. review the product-detail experience for `apparel | Q1/Q2`; and
+3. add PDP exposure, CTA interaction, size-selection, inventory,
+   delivery-promise, and error telemetry before choosing a remedy.
 
 Historical gaps prioritize investigation. They are not causal uplift estimates,
 recoverable sessions, or forecasts.
@@ -53,7 +54,8 @@ recoverable sessions, or forecasts.
 ### Decision
 
 Prioritize observable entry slices and operating periods for investigation,
-then define the next prospective test.
+then define the telemetry, qualitative review, and external logs required for
+root-cause diagnosis.
 
 ### Population and outcome
 
@@ -111,8 +113,7 @@ population or VtoC outcome:
 
 1. evaluate the full-month-selected target in all five observed blocks, while
    labeling this as post-selection descriptive stability rather than a holdout;
-2. estimate uncertainty with a user-cluster sandwich variance and floor the
-   experiment-planning design effect at 1.0;
+2. estimate descriptive uncertainty with a user-cluster sandwich variance;
 3. directly standardize the target and all-other-session rates over observed
    rate block, 6-hour UTC band, weekday, and brand completeness;
 4. apply Benjamini-Hochberg false-discovery-rate control separately to material
@@ -120,8 +121,8 @@ population or VtoC outcome:
 5. fit global penalized-binomial daily change points with at least three days
    per segment under 1x, 4x, and 10x session-BIC penalties.
 
-These checks strengthen prioritization and experiment planning. They do not
-convert the historical file into causal evidence.
+These checks strengthen prioritization. They do not convert the historical
+file into causal evidence or identify a remedy.
 
 ## Business findings
 
@@ -216,7 +217,7 @@ benchmark-gap sessions
 
 Benchmark-gap session-equivalents compare the slice with the portfolio average.
 They do not estimate recoverable sessions. The result justifies qualitative
-discovery and a prospective test; it does not prove that apparel, the Q1 price
+discovery; it does not prove that apparel, the Q1 price
 band, product-page design, or add-to-cart friction caused the historical gap.
 
 ### The selected target is stable across operating periods
@@ -232,7 +233,8 @@ band, product-page design, or add-to-cart friction caused the historical gap.
 | Oct 28–31 | 18,389 | 0.20% | 3.94% | -3.74 pp |
 
 The full-month user-clustered 95% interval is **0.403%–0.468%**. The observed
-design effect is **1.008**, so repeat sessions add little historical variance.
+clustered-to-naive variance ratio is **1.008**, so repeat sessions add little
+historical variance to this descriptive estimate.
 The target was selected on the full month and evaluated on the same month;
 this is descriptive stability, not independent confirmation.
 
@@ -265,7 +267,7 @@ Operational ranking should combine:
 - known versus missing instrumentation;
 - stability across time;
 - whether the business owns a plausible product or operational lever; and
-- prospective experimental validation.
+- whether new telemetry or qualitative evidence can distinguish competing mechanisms.
 
 ## Evidence-bounded recommendations
 
@@ -276,64 +278,21 @@ business and tracking logs, and retain October 11 as a secondary sensitivity
 date. Reconcile category and brand completeness by event source. Do not treat
 unknown rows as customer behavior until provenance is understood.
 
-### 2. Review apparel Q1 product-page friction
+### 2. Review the apparel Q1/Q2 product-detail experience
 
-Inspect the selected products and their product-page and add-to-cart experience.
-The historical data identifies where to look but does not reveal the remedy.
-Qualitative review should determine whether delivery, returns, sizing,
-availability, CTA visibility, or another purchase-readiness element is the
-best testable hypothesis.
+Inspect the selected products and their product-detail and add-to-cart
+experience. The historical data identifies where to look but does not reveal
+the remedy. Compare `apparel | Q1` with `apparel | Q2` and appropriate product
+controls so that the price-band label is not mistaken for a causal mechanism.
 
-### 3. Validate the chosen remedy prospectively
+### 3. Add root-cause evidence before defining an intervention
 
-The paper test uses a clearer purchase-readiness module and primary add-to-cart
-action as the initial treatment concept. The exact UI should be finalized only
-after the review in step 2.
-
-## Prospective paper A/B design
-
-| Plan item | Locked definition |
-|---|---|
-| Decision | Does a clearer purchase-readiness module and primary add-to-cart action improve ordered same-session VtoC for `apparel | Q1`? |
-| Eligibility | First qualifying view in `apparel | Q1`; exposure must be logged before any cart |
-| Assignment | Sticky 50/50 randomization by `user_id` |
-| Primary metric | Canonical VtoC rate within the eligible exposed population |
-| Inference | Analyze assigned variants and cluster uncertainty at `user_id` |
-| Secondary metrics | Same-product VtoC rate, CtoP rate, and VtoCtoP rate |
-| Guardrails | Sample-ratio mismatch, exposure completeness, category/brand completeness, CtoP, and VtoCtoP |
-| Planning MDE | +0.50 percentage point absolute VtoC change |
-| Minimum duration | At least 14 complete days and until the cluster-adjusted sample target is met |
-| Decision rule | Ship only when the primary analysis is positive, telemetry and sample-ratio checks pass, and downstream guardrails show no material harm |
-| Launch / iterate / kill | Launch when primary and gates pass; iterate when the primary result is inconclusive without guardrail harm; kill when the primary is negative or a material guardrail harms |
-
-A mixed result in which VtoC improves while CtoP or VtoCtoP materially declines
-is not a launch. Diagnose the downstream tradeoff and revise the treatment
-before another test.
-
-At the historical 0.44% target-segment rate, the independent-session
-two-proportion lower bound for the +0.50 percentage-point MDE is **4,275
-sessions per arm**, or **8,550 total sessions**, at two-sided 5% alpha and 80%
-power.
-
-Historical user-cluster variance produces a **1.008 planning design effect**.
-The corresponding bound is **4,309 sessions per arm**, or **8,618 total
-sessions**. This is still not the final launch sample: ramp, exclusions,
-allocation loss, and full-week coverage need operational allowance. The
-14-day minimum remains binding even if the count is reached earlier. Do not
-stop the test early on nominal significance.
-
-## Arithmetic scale scenarios
-
-Across all 9,242,305 View sessions:
-
-| Illustrative absolute VtoC change | Additional VtoC session-equivalents | Downstream VtoCtoP equivalents if CtoP stays stable |
-|---:|---:|---:|
-| +0.25 pp | 23,106 | 11,708 |
-| +0.50 pp | 46,212 | 23,416 |
-| +1.00 pp | 92,423 | 46,833 |
-
-These are arithmetic scenarios, not forecasts. The downstream column assumes
-the observed 50.672% CtoP rate remains stable.
+Add or reconcile PDP exposure, CTA interaction, size selection, inventory,
+delivery promise, error, release, catalog, campaign, and merchandising data.
+Use qualitative product review or user research to distinguish delivery,
+returns, sizing, availability, price presentation, CTA visibility, and other
+plausible mechanisms. Do not define an intervention until at least one
+specific, observable friction has supporting evidence.
 
 ## What the source cannot answer
 
@@ -346,7 +305,6 @@ It does not contain:
 - device, geography, or customer type;
 - promotion exposure, inventory, or delivery promise;
 - page performance or UI errors;
-- experiment assignment or exposure;
 - order ID, currency metadata, refunds, cost, or margin; or
 - product-page content or design variants.
 
@@ -357,10 +315,10 @@ FDR control limits multiplicity error but does not make a statistically
 significant segment causal or practically important. Formal change points
 identify dates to investigate; they do not name business regimes.
 
-Phase 9 therefore supports business prioritization, external-log
-reconciliation, and prospective test design. It does not identify a historical
-causal driver, validate a remedy, estimate revenue, or support user-level
-cross-session journey conclusions.
+Phase 9 therefore supports session-loss diagnosis, business prioritization,
+external-log reconciliation, and root-cause discovery planning. It does not
+identify a historical causal driver, validate a remedy, estimate revenue, or
+support user-level cross-session journey conclusions.
 
 ## Reproduction and validation
 
@@ -380,10 +338,10 @@ The executed run:
 - binds `scripts/phase9_advanced_analysis.py` and the notebook builder with
   SHA-256 hashes;
 - exports aggregates only;
-- passes all 14 Phase 9.1 QA checks;
+- passes all 12 Phase 9.1 QA checks;
 - reconciles daily, block, target-stability, driver, and overall denominators;
 - validates user-clustered uncertainty, direct standardization, FDR-controlled
-  scans, formal change-point sensitivity, and adjusted experiment sizing;
+  scans, and formal change-point sensitivity;
 - contains no raw user or session identifiers in report datasets; and
 - produces a bounded stakeholder report validated against the Data Analytics
   artifact contract.

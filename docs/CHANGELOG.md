@@ -3,6 +3,45 @@
 This file records methodology and architecture decisions. It is not a results
 log.
 
+## 2026-08-12
+
+### Fabric report finalized and synchronized to a three-page closeout
+
+- The final Fabric report contains exactly three pages: Executive overview,
+  Time & operations, and Segment opportunity.
+- The superseded experiment/recommendation page is removed. The report ends at
+  session-level loss localization, time-pattern evidence, investigation-target
+  prioritization, and the explicit analytical stop boundary.
+- The Page 2 consensus change-point table is sorted chronologically by boundary
+  date and has no total row. The five displayed dates are October 4, 7, 14, 18,
+  and 28.
+- Page 3 compares `apparel | Q1` directly with all other sessions across the
+  five observed blocks and states that the project does not identify a root
+  cause, recoverable volume, or appropriate treatment.
+- The repository retains 14 reproducible aggregate CSVs. The deployed
+  three-page semantic model uses 13 tables; `fact_recommendation` remains an
+  unused evidence-handoff table rather than an active report dependency.
+
+## 2026-08-10
+
+### Project boundary revised to stop before treatment design
+
+- The completed evidence supports session-level funnel loss diagnosis,
+  observable time-pattern analysis, and investigation-segment prioritization.
+  It does not identify the root cause of the View-to-Cart loss.
+- The prior paper experiment, sample-size scenarios, randomization contract,
+  and treatment concept are removed from the canonical SQL, notebook, report,
+  documentation, and Power BI implementation pack.
+- `apparel | Q1` is now named the selected investigation target rather than a
+  test target. Its historical association prioritizes discovery; it does not
+  justify a specific product change.
+- The next actions are product-detail qualitative review, PDP/CTA/size/
+  inventory/delivery/error telemetry, and reconciliation with release,
+  catalog, campaign, merchandising, inventory, and tracking logs.
+- The repository Power BI pack is authoritative. The previously deployed
+  Fabric experiment page is superseded and must be refreshed from the current
+  14-table pack before presentation.
+
 ## 2026-08-03
 
 ### Fabric Direct Lake delivery completed

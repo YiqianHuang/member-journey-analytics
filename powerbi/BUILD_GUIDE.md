@@ -11,18 +11,18 @@ Local validated aggregates
   → PDF and page screenshots
 ```
 
-The final portfolio artifact is a four-page report saved in the Fabric
+The final portfolio artifact is a three-page report saved in the Fabric
 workspace. A local `.pbix` is optional and is not required for this route.
 
 ## What is already prepared
 
 The repository already provides:
 
-- 16 modeled aggregate CSVs in `powerbi/data/`;
+- 14 modeled aggregate CSVs in `powerbi/data/`;
 - source and output manifests;
 - the semantic-model relationships;
 - copy-ready DAX measures;
-- four page visual specifications;
+- three-page visual specifications;
 - exact number and interaction QA targets.
 
 The work below is intentionally manual so the Fabric Lakehouse, Direct Lake,
@@ -42,17 +42,17 @@ aggregate Phase 5/9 results; Fabric is the governed delivery layer.
 
 ## 2. Confirm the Lakehouse Files upload
 
-In the Fabric Lakehouse, open `Files`. The upload is complete when all 18 CSVs
+In the Fabric Lakehouse, open `Files`. The upload is complete when all 16 CSVs
 appear:
 
-- 16 model tables;
+- 14 aggregate table files, of which 13 enter the final report model;
 - `data_manifest.csv`;
 - `source_manifest.csv`.
 
 The two manifest files document provenance and row counts. Keep them in
 `Files`, but do not convert them into model tables.
 
-## 3. Load 16 CSVs into dbo Delta tables
+## 3. Load the 13 report-model CSVs into dbo Delta tables
 
 This step must be completed in Fabric.
 
@@ -67,25 +67,22 @@ For each file in the checklist below:
 7. Use comma as the separator.
 8. Select **Load**.
 
-Do not load the entire folder into one table. The 16 files have different
-schemas and must become 16 separate Delta tables.
+Do not load the entire folder into one table. The report-model files have
+different schemas and must become separate Delta tables.
 
 ### Table loading checklist
 
 | Load | CSV / target table | Expected rows | Model role |
 |---|---|---:|---|
 | ☐ | `dim_date` | 31 | Date dimension |
-| ☐ | `dim_experiment_plan` | 10 | Paper A/B plan lookup |
 | ☐ | `dim_rate_block` | 5 | Observed-block dimension |
 | ☐ | `fact_adjusted_association` | 2 | Target vs all-other association |
 | ☐ | `fact_changepoint_consensus` | 5 | Consensus change points |
 | ☐ | `fact_daily_vtoc` | 31 | Daily VtoC trend |
 | ☐ | `fact_data_quality` | 2 | Instrumentation completeness |
 | ☐ | `fact_driver_priority` | 304 | Segment-priority detail |
-| ☐ | `fact_experiment_sizing` | 3 | MDE scenarios |
 | ☐ | `fact_funnel_stage` | 3 | Ordered funnel stages |
 | ☐ | `fact_rate_block` | 5 | Block-level performance |
-| ☐ | `fact_recommendation` | 3 | Evidence-bounded actions |
 | ☐ | `fact_target_stability` | 15 | Five blocks × three comparison groups |
 | ☐ | `fact_transition_time` | 3 | Transition-time summary |
 | ☐ | `kpi_snapshot` | 1 | Full-month KPI snapshot |
@@ -93,6 +90,8 @@ schemas and must become 16 separate Delta tables.
 
 Do not load:
 
+- `fact_recommendation.csv` (retained only as a reproducible evidence-handoff
+  artifact; the final three-page report does not use it)
 - `data_manifest.csv`
 - `source_manifest.csv`
 
@@ -105,7 +104,7 @@ After all loads finish:
 
 1. Refresh the Lakehouse Explorer.
 2. Expand **Tables → dbo**.
-3. Confirm all 16 table names and row counts match the checklist.
+3. Confirm all 13 table names and row counts match the checklist.
 4. Open each table preview and check that the first CSV row was treated as
    headers, not data.
 
@@ -135,11 +134,11 @@ This step must be completed in Fabric.
 
 From the Lakehouse:
 
-1. Confirm the 16 objects appear under **Tables → dbo**.
+1. Confirm the 14 objects appear under **Tables → dbo**.
 2. Select **New semantic model** in the Lakehouse ribbon.
 3. Name it `Ecommerce Journey Diagnostics Model`.
 4. Save it in the same workspace as the Lakehouse.
-5. Select all 16 dbo tables in the checklist.
+5. Select all 14 dbo tables in the checklist.
 6. Select **Confirm**.
 
 The resulting semantic model uses Direct Lake over the Lakehouse tables. The
@@ -157,7 +156,7 @@ This step must be completed in Fabric.
 2. Open `Ecommerce Journey Diagnostics Model`.
 3. Select **Open data model** or **Open**.
 4. Switch the top-right mode from **Viewing** to **Editing**.
-5. Confirm all 16 tables appear in the model diagram.
+5. Confirm all 13 tables appear in the model diagram.
 
 Model changes are saved automatically in the web editor. If a table is missing,
 return to the Lakehouse, confirm it is under `Tables → dbo`, refresh the SQL
@@ -217,8 +216,8 @@ The measures are grouped under their source-oriented home tables:
 - daily measures → `fact_daily_vtoc`;
 - block measures → `fact_rate_block`;
 - funnel and timing measures → their corresponding funnel/timing tables;
-- segment, comparison, association, experiment, and quality measures → their
-  corresponding fact tables.
+- segment, comparison, association, and quality measures → their corresponding
+  fact tables.
 
 The home table is an organizational property. A measure's filter behavior comes
 from the tables referenced inside its DAX formula, not from where the measure is
@@ -230,7 +229,7 @@ Create the measures in this order:
 2. Daily and rate-block measures
 3. Funnel and transition measures
 4. Segment and adjusted-association measures
-5. Experiment and data-quality measures
+5. Data-quality measures
 
 Microsoft documents web DAX and relationship editing under
 [Edit semantic models in the Power BI service](https://learn.microsoft.com/en-us/power-bi/transform-model/service-edit-data-models).
@@ -252,8 +251,6 @@ Use **New report** temporarily or the DAX query view, if available, to validate:
 | Target | apparel \| Q1 |
 | Target VtoC Rate | 0.4356% |
 | Standardized gap vs all other | -5.8286 pp |
-| Recommended +0.50 pp adjusted sample | 8,618 |
-| Minimum experiment duration | 14 complete days |
 
 Also confirm:
 
@@ -284,7 +281,6 @@ Use these page names:
 1. `Executive overview`
 2. `Time & operations`
 3. `Segment opportunity`
-4. `Experiment & data quality`
 
 Use native Power BI visuals only. Do not add a pie chart, decomposition tree,
 custom visual, or auto-generated narrative.
@@ -316,9 +312,8 @@ for the Fabric-only route.
 
 1. The block slicer filters block visuals and target-stability visuals only.
 2. The date slicer filters the daily trend and daily residual only.
-3. The MDE slicer is single-select and defaults to `+0.50 pp`.
-4. The driver-level slicer defaults to `Category + price`.
-5. Full-month KPI cards do not change under date or block selections.
+3. The driver-level slicer defaults to `Category + price`.
+4. Full-month KPI cards do not change under date or block selections.
 6. Clearing selections restores every value in the QA table.
 
 Disable cross-highlighting where a selection would create a partial numerator
@@ -329,7 +324,7 @@ with an incompatible full-month denominator.
 When the report is complete:
 
 1. Save it in the workspace.
-2. Export all four pages to PDF if the option is available.
+2. Export all three pages to PDF if the option is available.
 3. Capture one PNG screenshot per page.
 4. Record the semantic-model and report links.
 5. Optionally download a `.pbix` only if the tenant and license expose that
@@ -340,14 +335,14 @@ Lakehouse/Direct Lake/DAX implementation second.
 
 ## Fabric completion checklist
 
-- ☒ 18 CSVs visible under Lakehouse Files
-- ☒ 16 Delta tables visible under Tables → dbo
+- ☒ 16 CSVs visible under Lakehouse Files
+- ☒ 13 report-model Delta tables visible under Tables → dbo
 - ☒ Row counts match the checklist
 - ☒ Core date, integer, decimal, Boolean, and text types verified
-- ☒ Direct Lake semantic model created with 16 tables
+- ☒ Direct Lake semantic model refreshed with 13 tables
 - ☒ Exactly four active, single-direction relationships created
 - ☒ Required DAX measures created and formatted
 - ☒ Semantic-model QA values reconcile
-- ☒ Four report pages built
+- ☒ Three report pages built
 - ☒ Slicer interactions tested
-- ☐ PDF and four screenshots exported locally (optional packaging step)
+- ☐ PDF and three screenshots exported locally (optional packaging step)

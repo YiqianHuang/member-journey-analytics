@@ -1,8 +1,8 @@
 # E-commerce Journey Diagnostics — Project Handoff
 
-- Status: Active project contract; Phases 3, 4, 5, 9/9.1, and 10 completed
-- Last updated: 2026-08-03
-- Current focus: Portfolio use, optional local export, and project-owner learning
+- Status: Completed project contract; Phases 3, 4, 5, 9/9.1, and 10 completed
+- Last updated: 2026-08-12
+- Current focus: Project closeout, portfolio use, optional local export, and project-owner learning
 
 This file is the highest-priority project contract. `docs/CHANGELOG.md` records
 dated decisions. README, Phase documents, registries, notebooks, and project
@@ -15,7 +15,7 @@ original roadmap steps 5–8: ordered funnel implementation,
 loss/timing/uncertainty, registered segmentation, and H1/H2 evidence summary.
 These steps are complete; do not reopen separate Phase 6–8 implementations.
 Phase 9 is also complete. Phase 10 is complete in Fabric: the Lakehouse tables,
-Direct Lake semantic model, DAX measures, and four-page web report were
+Direct Lake semantic model, DAX measures, and final three-page web report were
 assembled and the displayed metrics and visual logic were reconciled to the
 validated Phase 5/9 outputs.
 
@@ -101,14 +101,14 @@ five-block stability is descriptive rather than an independent holdout.
 Phase 10 converts the validated Phase 5 and Phase 9 aggregate evidence into a
 Power BI implementation pack without creating a second analytical path:
 
-- `scripts/build_powerbi_pack.py` creates 14 aggregate model tables in
+- `scripts/build_powerbi_pack.py` creates 14 model-ready aggregate tables in
   `powerbi/data/`.
 - `scripts/check_powerbi_pack.py` validates table/source hashes, absence of raw
   user/session identifiers, and reconciliation to the canonical Phase 5/9
   totals.
 - `powerbi/theme.json` provides the report palette.
 - `powerbi/DAX_MEASURES.md` provides copy-ready measures and format strings.
-- `powerbi/DASHBOARD_SPEC.md` locks the four page layouts, visual contracts,
+- `powerbi/DASHBOARD_SPEC.md` locks the three page layouts, visual contracts,
   filters, and interactions.
 - `powerbi/BUILD_GUIDE.md` defines the Lakehouse Files → Delta tables → Direct
   Lake semantic model → Fabric web report path, displayed-number QA,
@@ -116,34 +116,34 @@ Power BI implementation pack without creating a second analytical path:
 
 The semantic model uses one-way relationships from `dim_date` and
 `dim_rate_block` to compatible fact tables. Full-month KPI, segment,
-association, recommendation, and data-quality snapshots remain disconnected
+association, and data-quality snapshots remain disconnected
 because their grains do not support daily filtering. KPI cards must not change
 under date, block, or driver selections.
 
-The four required pages are:
+The three required pages are:
 
 1. Executive overview
 2. Time & operations
 3. Segment opportunity
-4. Data quality & next research
 
 The repository implementation pack is the canonical Phase 10 specification.
-It contains 14 model CSVs plus `data_manifest.csv` and `source_manifest.csv` as
-file-level audit artifacts. The semantic model uses Direct Lake with the four
-documented active, single-direction relationships. The four-page design now
-ends with data quality and root-cause research recommendations. A local `.pbix`
-is optional.
+It contains 14 reproducible aggregate CSVs plus `data_manifest.csv` and
+`source_manifest.csv` as file-level audit artifacts. The deployed three-page
+semantic model uses 13 of those tables: `fact_recommendation` is retained in
+the pack as an evidence-handoff artifact but is not loaded into the final
+report model. The semantic model uses Direct Lake with the four documented
+active, single-direction relationships. A local `.pbix` is optional.
 
-The previously assembled Fabric workspace used a superseded 16-table design
-with an experiment page. Before that workspace is presented again, remove the
-two legacy experiment tables and rebuild page 4 from the current repository
-pack. Until then, the repository artifacts and this handoffâ€”not the older
-deployed pageâ€”are authoritative.
+The Fabric workspace was synchronized on 2026-08-12. The superseded experiment
+page is removed, the report contains exactly the three pages listed above, and
+the repository documents the same layout. There is no Page 4, treatment
+recommendation, or A/B-test plan in the active delivery.
 
 The delivered web layout prioritizes validated charts and readable tables over
-optional decoration. The Executive overview validation badge and decision
-callout were omitted because of canvas space; the underlying decision narrative
-and caveats remain in this handoff and `powerbi/DASHBOARD_SPEC.md`.
+optional decoration. The analytical stop boundary is shown on Segment
+opportunity: the project prioritizes `apparel | Q1` for further investigation
+but does not identify a root cause, recoverable volume, or appropriate
+treatment.
 
 ## Analysis contract
 

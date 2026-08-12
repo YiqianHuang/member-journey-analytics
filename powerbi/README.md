@@ -2,7 +2,7 @@
 
 This folder is the Fabric Lakehouse and Power BI implementation handoff for
 E-commerce Journey Diagnostics. It turns the validated Phase 5 and Phase 9
-aggregate evidence into a four-page Direct Lake portfolio report without
+aggregate evidence into a three-page Direct Lake portfolio report without
 creating a second metric-calculation path.
 
 ## What is ready
@@ -17,7 +17,9 @@ creating a second metric-calculation path.
 - `scripts/build_powerbi_pack.py`: reproducibly rebuilds the import tables.
 - `scripts/check_powerbi_pack.py`: reconciles the pack to Phase 5/9 evidence.
 - Current repository implementation: 14 Lakehouse-ready aggregate tables,
-  documented DAX measures, and a four-page web-report specification.
+  documented DAX measures, and a three-page web-report specification. The live
+  semantic model uses 13 tables; `fact_recommendation` remains an unused,
+  reproducible evidence-handoff table.
 
 The data covers October 1–31, 2019 UTC. The current validated analytical run
 was built at `2026-07-28T21:43:33+00:00`. Every table is aggregate; no raw user
@@ -25,12 +27,11 @@ or session identifier is exported.
 
 ## Fabric completion status
 
-The repository pack is authoritative. It specifies Executive overview, Time &
-operations, Segment opportunity, and Data quality & next research pages. The
-previously assembled Fabric workspace used a superseded 16-table design with
-an experiment page and must be refreshed from this pack before presentation. A
-local `.pbix` is optional and not required. PDF and PNG exports have not been
-saved locally.
+The repository pack and Fabric report are synchronized as of 2026-08-12. The
+final report contains Executive overview, Time & operations, and Segment
+opportunity. The superseded experiment/recommendation page is absent. A local
+`.pbix` is optional and not required. PDF and PNG exports have not been saved
+locally.
 
 Use `BUILD_GUIDE.md` to reproduce the Fabric implementation and
 `DASHBOARD_SPEC.md` to audit each page.

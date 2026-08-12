@@ -454,9 +454,9 @@ diagnostic milestone covering original roadmap steps 5–8: ordered funnel,
 loss/timing/uncertainty, registered segments, and the H1/H2 evidence summary.
 Phase 9 is also complete. Phase 10 is complete in Fabric: the modeled aggregate
 tables were loaded into the Lakehouse, the Direct Lake semantic model and DAX
-layer were assembled, and the four-page web report passed displayed-number and
-visual QA. Local PDF and PNG exports are optional follow-up artifacts and are
-not present in the repository.
+layer were assembled, and the final three-page web report passed
+displayed-number and visual QA. Local PDF and PNG exports are optional follow-up
+artifacts and are not present in the repository.
 
 - Valid sessions: 9,244,073; View sessions: 9,242,305.
 - VtoC sessions: 569,872; VtoCtoP sessions: 288,766; separate VtoP sessions:
@@ -512,36 +512,36 @@ not present in the repository.
   `reports/phase9/report_artifact.json`, and the aggregate CSV evidence in
   `reports/phase9/`.
 
-### Phase 10 Power BI delivery — completed in Fabric 2026-08-03
+### Phase 10 Power BI delivery — finalized in Fabric 2026-08-12
 
 - `scripts/build_powerbi_pack.py` reshapes only the validated Phase 5 and Phase
-  9 aggregate exports into 14 Power BI model tables. It does not query raw
+  9 aggregate exports into 14 model-ready aggregate tables. It does not query raw
   events or create a second funnel calculation.
 - `scripts/check_powerbi_pack.py` verifies source/output hashes, forbids raw
   user and session identifiers, and reconciles daily, rate-block, funnel,
   target, change-point, recommendation, and data-quality totals.
 - `powerbi/theme.json`, `powerbi/DAX_MEASURES.md`,
-  `powerbi/DASHBOARD_SPEC.md`, and `powerbi/BUILD_GUIDE.md` specify a four-page
-  Fabric Direct Lake / native Power BI report: Executive overview, Time &
-  operations, Segment opportunity, and Data quality & next research.
+  `powerbi/DASHBOARD_SPEC.md`, and `powerbi/BUILD_GUIDE.md` specify the final
+  three-page Fabric Direct Lake / native Power BI report: Executive overview,
+  Time & operations, and Segment opportunity.
 - The model keeps full-month KPI snapshots disconnected from date and block
   filters, and uses one-way dimension-to-fact relationships for the compatible
   daily and block-grain tables.
-- The prepared pack contains aggregate data only. The primary delivery route is
-  Lakehouse Files → 14 `dbo` Delta tables → Direct Lake semantic model →
-  Fabric web report. A local `.pbix` is optional.
-- The repository pack is now canonical. The previously assembled Fabric
-  workspace used a superseded 16-table design with an experiment page; remove
-  those two legacy tables and rebuild page 4 from the current pack before
-  presenting that workspace again.
+- The prepared pack contains aggregate data only. It retains 14 reproducible
+  model-ready CSVs; the final three-page semantic model uses 13 tables and does
+  not load the unused `fact_recommendation` handoff table.
+- The Fabric report is synchronized with the repository specification. The
+  superseded experiment page has been removed; there is no Page 4 and no
+  treatment or A/B-test recommendation in the final report.
 - No PDF or page screenshots have been exported to the local repository.
 
 ### Immediate next step
 
-Refresh the Fabric report from the current repository pack before portfolio
-presentation. Continue owner-led study from
-`docs/PROJECT_OWNER_LEARNING_GUIDE.md`. Keep user-level,
-cross-session, journey-classification, and post-purchase return analysis in the
+The Fabric report and repository specification are synchronized for project
+closeout. Continue owner-led study from `docs/PROJECT_OWNER_LEARNING_GUIDE.md`.
+Any future root-cause work requires new qualitative evidence, telemetry, or
+external operating logs and is outside the completed project. Keep user-level,
+cross-session, journey-classification, and post-purchase return analysis in a
 separate later phase. The five descriptive rate blocks and five consensus
 formal change points remain operating baselines, not named business regimes
 until external logs establish their meaning.

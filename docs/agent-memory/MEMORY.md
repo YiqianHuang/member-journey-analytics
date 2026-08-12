@@ -7,21 +7,21 @@ memory if they conflict.
 
 ## Current project and Git baseline
 
-- Date: 2026-07-27
-- Status: active
+- Date: 2026-08-12
+- Status: completed
 - Source: README.md; docs/PROJECT_HANDOFF.md; reports/phase5/run_metadata.csv; explicit user decision
 - Review after: 2026-08-31
 
 The repository is `C:\Users\10619\member-journey-analytics`, with private remote
-`YiqianHuang/member-journey-analytics`. The default branch is `main`. Commit
-`3de18b7` (`Complete Phase 5 funnel diagnostics`) was merged through PR #4;
-`origin/main` points to merge commit `575a94b`.
+`YiqianHuang/member-journey-analytics`. The default branch is `main`. Always
+fetch and start future work from the latest `origin/main`; do not rely on a
+memorized commit hash.
 
-Phases 3, 4, 5, 9/9.1, and the repository Phase 10 pack are complete. Start
-future work from the latest `origin/main`, then verify the branch and worktree
-state. Do not commit, push, or merge future changes unless the user explicitly
-asks. The current boundary is root-cause discovery; do not recreate the removed
-experiment artifacts.
+Phases 3, 4, 5, 9/9.1, and Phase 10 are complete, including the final Fabric
+report. Verify the branch and worktree state before any future task. Do not
+commit, push, or merge future changes unless the user explicitly asks. The
+completed project stops before root-cause identification or treatment design;
+do not recreate removed experiment artifacts.
 
 The completed Phase 5 delivery consolidates original roadmap steps 5–8:
 ordered funnel, loss/timing/uncertainty, registered segments, and the H1/H2
@@ -129,9 +129,9 @@ The bounded stakeholder artifact is
 by `scripts/build_phase5_report_artifact.py`. No raw user or session identifiers
 are exported.
 
-The next boundary is additional root-cause evidence through instrumentation,
-qualitative review, and operational logs. The Phase 5 result does not prove a
-causal defect or specific fix.
+Any future root-cause extension requires new instrumentation, qualitative
+review, or operational logs and is outside the completed project. The Phase 5
+result does not prove a causal defect or specific fix.
 
 ## Phase 9 diagnostic boundary and current repository conclusion
 
@@ -153,7 +153,10 @@ qualitative review; PDP exposure, CTA interaction, size-selection, inventory,
 delivery-promise, and error telemetry; and reconciliation with release,
 catalog, traffic, campaign, merchandising, inventory, and tracking logs.
 
-The repository Power BI pack has 14 modeled tables and ends with
-`Data quality & next research`. The older deployed Fabric workspace used a
-superseded 16-table design with an experiment page and must be refreshed from
-the repository pack before presentation.
+Phase 10 was finalized in Fabric on 2026-08-12. The report contains exactly
+three pages: `Executive overview`, `Time & operations`, and
+`Segment opportunity`. The repository retains 14 reproducible aggregate CSVs;
+the deployed semantic model uses 13 tables and does not load the unused
+`fact_recommendation` evidence-handoff table. There is no fourth page,
+experiment page, treatment recommendation, or A/B-test plan in the active
+delivery.

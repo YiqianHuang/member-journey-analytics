@@ -3,6 +3,25 @@
 This file records methodology and architecture decisions. It is not a results
 log.
 
+## 2026-08-12
+
+### Fabric report finalized and synchronized to a three-page closeout
+
+- The final Fabric report contains exactly three pages: Executive overview,
+  Time & operations, and Segment opportunity.
+- The superseded experiment/recommendation page is removed. The report ends at
+  session-level loss localization, time-pattern evidence, investigation-target
+  prioritization, and the explicit analytical stop boundary.
+- The Page 2 consensus change-point table is sorted chronologically by boundary
+  date and has no total row. The five displayed dates are October 4, 7, 14, 18,
+  and 28.
+- Page 3 compares `apparel | Q1` directly with all other sessions across the
+  five observed blocks and states that the project does not identify a root
+  cause, recoverable volume, or appropriate treatment.
+- The repository retains 14 reproducible aggregate CSVs. The deployed
+  three-page semantic model uses 13 tables; `fact_recommendation` remains an
+  unused evidence-handoff table rather than an active report dependency.
+
 ## 2026-08-10
 
 ### Project boundary revised to stop before treatment design

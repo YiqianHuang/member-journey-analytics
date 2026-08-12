@@ -32,14 +32,14 @@ The major analytical and delivery stages are substantially complete:
 - Phase 3: data-quality assessment;
 - Phase 4: event dictionary, deterministic session replay, and preregistration;
 - Phase 5: ordered same-session funnel diagnostics;
-- Phase 9/9.1: time, segment, robustness, and root-cause discovery recommendations;
-- Phase 10: Lakehouse, Direct Lake semantic model, DAX, and four-page Fabric
+- Phase 9/9.1: time, segment, robustness, and the root-cause evidence boundary;
+- Phase 10: Lakehouse, Direct Lake semantic model, DAX, and three-page Fabric
   Power BI report.
 
 The repository Power BI pack reconciles the core metrics, block calculations,
-segment filters, recommendations, and table sorting to the validated project
-outputs. The previously assembled Fabric workspace used a superseded
-experiment page and must be refreshed from the current pack before use.
+segment filters, and table sorting to the validated project outputs. The final
+three-page Fabric report is synchronized with the repository and contains no
+experiment page or treatment recommendation.
 
 ---
 
@@ -304,7 +304,7 @@ Required explanation:
 source field contract
 -> Phase 9 limitations
 -> recommendation_register.csv
--> Data quality & next research page
+-> Segment opportunity analytical stop boundary
 ```
 
 Required explanation:

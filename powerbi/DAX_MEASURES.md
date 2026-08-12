@@ -18,7 +18,7 @@ Use `DIVIDE` for rates so zero or blank denominators return blank.
 | `fact_funnel_stage` | `Stage Sessions`; `Stage Lost Sessions`; `Stage Conversion from Prior` |
 | `fact_transition_time` | `Median Transition Seconds`; `P90 Transition Seconds` |
 | `fact_driver_priority` | `Segment Eligible Sessions`; `Segment VtoC Sessions`; `Segment VtoC Rate`; `Benchmark Gap Sessions`; `Segment Denominator Share` |
-| `fact_target_stability` | `Comparison Eligible Sessions`; `Comparison VtoC Sessions`; `Comparison VtoC Rate` |
+| `fact_target_stability` | `Comparison Eligible Sessions`; `Comparison VtoC Sessions`; `Comparison VtoC Rate`; `Apparel | Q1 VtoC`; `All other sessions VtoC` |
 | `fact_adjusted_association` | `Crude Association Rate`; `Standardized Association Rate` |
 | `fact_data_quality` | `Data Quality Affected Sessions`; `Data Quality Eligible Sessions`; `Data Quality Affected Share` |
 
@@ -211,6 +211,18 @@ SUM ( fact_target_stability[progressed_sessions] )
 
 Comparison VtoC Rate =
 DIVIDE ( [Comparison VtoC Sessions], [Comparison Eligible Sessions] )
+
+Apparel | Q1 VtoC =
+CALCULATE (
+    [Comparison VtoC Rate],
+    KEEPFILTERS ( fact_target_stability[comparison_group] = "Target" )
+)
+
+All other sessions VtoC =
+CALCULATE (
+    [Comparison VtoC Rate],
+    KEEPFILTERS ( fact_target_stability[comparison_group] = "All other" )
+)
 ```
 
 ## Adjusted-association measures

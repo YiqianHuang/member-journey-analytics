@@ -9,7 +9,7 @@ point for future study sessions after the implementation work is complete.
 Repository:
 
 ```text
-C:\Users\10619\member-journey-analytics
+member-journey-analytics (local clone of YiqianHuang/member-journey-analytics)
 ```
 
 Current learning goal:
@@ -40,6 +40,60 @@ The repository Power BI pack reconciles the core metrics, block calculations,
 segment filters, and table sorting to the validated project outputs. The final
 three-page Fabric report is synchronized with the repository and contains no
 experiment page or treatment recommendation.
+
+---
+
+## Current learning progress
+
+Last study checkpoint: 2026-08-10.
+
+| Learning unit | Status | Demonstrated understanding / remaining work |
+|---|---|---|
+| 1. Business question and data contract | Completed | Can explain session grain, valid-session rules, ordered funnel definitions, rate, loss, and the causal boundary. |
+| 2. Data quality and event definitions | Approximately 80% complete | Understands missing values, duplicate events, zero price, short sessions, sessions without observed Cart before Purchase, and preregistration. Reinforce upstream-versus-current-step exclusions while tracing SQL. |
+| 3. Phase 5 funnel SQL | In progress | Can distinguish event grain from session grain, explain count-once ordered flags, identify the `session_funnel` grain and multi-user exclusion, and calculate the main stage rates and losses. Next: finish event-count versus session-count reconciliation, then trace `funnel_counts`, `funnel_metrics`, and `stage_losses` in SQL. |
+| 4. Phase 5 results and QA | Partially introduced | Has encountered sensitivity checks; still needs Wilson intervals, transition-time populations, segment coverage, the 14 QA checks, and the Robust evidence rule. |
+| 5. Phase 9 business diagnosis | Partially introduced | Understands benchmark-gap priority, target segmentation, and standardized association at a high level; still needs systematic work on time baselines, entry-mix residuals, driver evidence, and multiple-comparison limits. |
+| 6. Root-cause discovery boundary | Not formally started | Needs to separate supported observations from missing mechanisms, identify the telemetry and external logs required, and explain why the current evidence does not yet justify a treatment. |
+| 7. Power BI ownership and interview delivery | Build completed; ownership practice pending | The Fabric report has been assembled, but each visual still needs to be traced through DAX, model table, CSV, and SQL, followed by 30-second, 2-minute, and 10-minute presentation practice. |
+
+### Concepts demonstrated in Session 3 so far
+
+- Raw data is one row per event; `phase5.session_funnel` is one row per valid
+  session.
+- A VtoC numerator session must contain an ordered same-session
+  `view_time < cart_time` sequence; an arbitrary Cart event is insufficient.
+- Repeated events do not multiply funnel contribution because each session has
+  count-once Boolean stage flags.
+- `WHERE distinct_users = 1` excludes session identifiers mapped to multiple
+  users; null-session handling occurs upstream.
+- `CtoP rate = VtoCtoP sessions / VtoC sessions` is the conditional second-stage
+  rate, whereas `VtoCtoP rate = VtoCtoP sessions / View sessions` is the
+  end-to-end completion rate.
+- View-to-Cart is prioritized because its absolute observed session loss is
+  8,672,433 versus 281,106 for Cart-to-Purchase, not merely because its
+  progression rate is lower.
+- The two stage rates cannot determine priority by direct percentage comparison
+  because they use different denominators.
+
+### Resume checkpoint
+
+Continue Session 3 with this two-session example:
+
+```text
+Session A: 100 View events and 1 ordered Cart event
+Session B: 1 View event and no Cart event
+```
+
+Answer before reading the SQL:
+
+1. What does `COUNT(*) FILTER (WHERE is_view_session)` return?
+2. What does `COUNT(*) FILTER (WHERE is_vtoc_session)` return?
+3. What is the correct session-level VtoC rate?
+4. What incorrect rate results from `Cart events / View events`?
+
+Then trace lines 176 onward in `sql/05_session_funnel.sql` from
+`funnel_counts` to `funnel_metrics` and `stage_losses`.
 
 ---
 
@@ -512,14 +566,15 @@ The project is genuinely understood when the owner can:
 Paste this into a new window:
 
 ```text
-Project path: C:\Users\10619\member-journey-analytics
+Project path: the local clone of YiqianHuang/member-journey-analytics
 
 Please read docs/PROJECT_OWNER_LEARNING_GUIDE.md first. This file preserves my
 project-understanding and interview-preparation context from a temporary side
 conversation.
 
-Continue with Learning Session 1: business question and data contract. Ask me
-to explain the project in my own words, then challenge inaccuracies, ask
-technical follow-up questions, and help me trace claims to the current source
-files. Do not simply give me another summary.
+Continue with Learning Session 3 from the "Resume checkpoint." Start with the
+two-session event-count versus session-count exercise, then trace
+`funnel_counts`, `funnel_metrics`, and `stage_losses` in
+`sql/05_session_funnel.sql`. Ask me to explain each step in my own words,
+challenge inaccuracies, and do not simply give me another summary.
 ```

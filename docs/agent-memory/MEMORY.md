@@ -12,7 +12,7 @@ memory if they conflict.
 - Source: README.md; docs/PROJECT_HANDOFF.md; reports/phase5/run_metadata.csv; explicit user decision
 - Review after: 2026-08-31
 
-The repository is `C:\Users\10619\member-journey-analytics`, with private remote
+The repository is `member-journey-analytics`, with remote
 `YiqianHuang/member-journey-analytics`. The default branch is `main`. Always
 fetch and start future work from the latest `origin/main`; do not rely on a
 memorized commit hash.

@@ -101,8 +101,20 @@ never treated as ordered evidence.
 
 ## 5. Metric / data contract
 
-The binding contract is [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md);
+The binding contract is [`docs/ANALYSIS_CONTRACT.md`](docs/ANALYSIS_CONTRACT.md);
 dated amendments live in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+
+The numbered folders (`phase3`, `sql/05`, `phase9`, …) keep the original
+project IDs so hashes, notebooks, and QA scripts stay reproducible. Read them
+as five completed stages, not as a skipped-number roadmap:
+
+| Work stage | Historical ID | What it produced |
+|---|---|---|
+| Data quality | 3 | Schema, nulls, duplicates, session validity |
+| Event dictionary and preregistration | 4 | Locked event meanings, metrics, H1/H2 questions |
+| Ordered session funnel | 5 | Stage rates, absolute losses, sensitivities, QA |
+| Business-driver diagnostics | 9 | Time blocks, instrumentation queue, investigation target |
+| Power BI delivery | 10 | Three-page Fabric report from validated aggregates |
 
 ### 5.1 Ordered session funnel (locked)
 
@@ -228,7 +240,7 @@ The part of this project most worth inspecting is how it stays honest:
 - **Preregistration before outcomes** — diagnostic questions, metrics, and
   segment rules registered in `reports/phase4/*.csv` before the funnel ran;
   unsupported fixed percentage bands were retired *before* results existed.
-- **One contract, one calculation path** — `docs/PROJECT_HANDOFF.md` binds the
+- **One contract, one calculation path** — `docs/ANALYSIS_CONTRACT.md` binds the
   definitions; the Power BI pack reshapes validated exports and is forbidden
   from recomputing metrics; automated checks reconcile every displayed number
   back to the executed evidence.
@@ -270,7 +282,7 @@ any remedy is defined.
 
 | Document | Role |
 |---|---|
-| [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md) | Binding analysis contract: definitions, QA rules, boundaries |
+| [`docs/ANALYSIS_CONTRACT.md`](docs/ANALYSIS_CONTRACT.md) | Binding analysis contract: definitions, QA rules, boundaries |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Dated methodology decisions |
 | [`docs/phase5_session_funnel_diagnostics.md`](docs/phase5_session_funnel_diagnostics.md) | Funnel methodology, results, sensitivities, QA |
 | [`docs/phase9_business_driver_diagnostics.md`](docs/phase9_business_driver_diagnostics.md) | Driver diagnostics, target selection, robustness layer |

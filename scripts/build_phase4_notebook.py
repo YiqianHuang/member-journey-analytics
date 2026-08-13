@@ -374,7 +374,7 @@ print(f"Exported {len(exports)} files to {EXPORT_DIR.relative_to(ROOT)}")
   Directional, or Insufficient; no fixed percentage band determines priority.
 - Post-purchase D1–7 observable return is deferred to a separate user-level
   phase and is not scored alongside the Phase 5 funnel.
-- The active Phase 5 funnel names and formulas match `docs/PROJECT_HANDOFF.md`;
+- The active Phase 5 funnel names and formulas match `docs/ANALYSIS_CONTRACT.md`;
   journey classification remains deferred.
 - Phase 5 must use the qualifying view → later cart → later purchase chain already
   constructed here, with segment/regime sensitivity and no causal overclaim.

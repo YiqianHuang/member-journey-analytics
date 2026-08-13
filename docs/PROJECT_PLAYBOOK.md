@@ -4,7 +4,7 @@ This file preserves the planning, scoping, and operating detail that previously
 lived in the repository README. On 2026-08-12 the README was restructured as
 the portfolio-facing narrative; nothing here was retired. Precedence order:
 
-1. `docs/PROJECT_HANDOFF.md` — the binding analysis contract
+1. `docs/ANALYSIS_CONTRACT.md` — the binding analysis contract
 2. `docs/CHANGELOG.md` — dated methodology decisions
 3. `README.md` — portfolio narrative aligned to the contract
 4. This playbook — planning detail, registries, and operating rules
@@ -204,8 +204,8 @@ analysis and is not scored alongside the Phase 5 session funnel.
 
 ## 9. Rules for future agents
 
-1. Read the README, `docs/PROJECT_HANDOFF.md`, and this playbook for project
-   context; the handoff is the binding contract.
+1. Read the README, `docs/ANALYSIS_CONTRACT.md`, and this playbook for project
+   context; the analysis contract is binding.
 2. Do not invent checkout, payment, or release-log fields that are not in the schema.
 3. Do not call first-observed users “new users” without the censoring caveat.
 4. Do not modify the Behavioral Health repo unless the user explicitly asks.

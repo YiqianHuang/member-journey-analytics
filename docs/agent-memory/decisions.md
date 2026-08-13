@@ -23,7 +23,7 @@ from dataset rights.
 
 - Date: 2026-07-24
 - Status: active
-- Source: docs/PROJECT_HANDOFF.md; README.md; explicit user decision on 2026-07-24
+- Source: docs/ANALYSIS_CONTRACT.md; README.md; explicit user decision on 2026-07-24
 - Review after: 2026-08-31
 
 The primary Phase 5 analysis remains a closed, same-session funnel beginning
@@ -75,7 +75,7 @@ Consistent, Inconsistent, or Indeterminate classification.
 
 - Date: 2026-07-27
 - Status: active
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decision on 2026-07-27
+- Source: docs/ANALYSIS_CONTRACT.md; docs/CHANGELOG.md; explicit user decision on 2026-07-27
 - Review after: 2026-08-31
 
 Phase 5 retains H1 and H2 as diagnostic questions but does not classify them
@@ -110,7 +110,7 @@ conversion segments.
 
 - Date: 2026-07-24
 - Status: active
-- Source: docs/phase3_data_quality.md; docs/PROJECT_HANDOFF.md; explicit user decision on 2026-07-24
+- Source: docs/phase3_data_quality.md; docs/ANALYSIS_CONTRACT.md; explicit user decision on 2026-07-24
 - Review after: 2026-08-31
 
 Sessions associated with multiple distinct users remain invalid under the

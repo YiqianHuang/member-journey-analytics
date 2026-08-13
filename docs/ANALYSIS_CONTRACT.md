@@ -1,12 +1,14 @@
-# E-commerce Journey Diagnostics — Project Handoff
+# E-commerce Journey Diagnostics — Analysis Contract
 
-- Status: Completed project contract; Phases 3, 4, 5, 9/9.1, and 10 completed
+- Status: Completed analysis contract; work stages 3, 4, 5, 9/9.1, and 10 completed
 - Last updated: 2026-08-12
-- Current focus: Project closeout, portfolio use, optional local export, and project-owner learning
+- Current focus: Portfolio closeout
 
-This file is the highest-priority project contract. `docs/CHANGELOG.md` records
-dated decisions. README, Phase documents, registries, notebooks, and project
-memory must use the same definitions.
+This file is the binding analysis contract: metric definitions, funnel grain,
+QA rules, and claim boundaries. `docs/CHANGELOG.md` records dated decisions.
+README, phase documents, registries, and notebooks must use the same
+definitions. The numeric stage IDs (3, 4, 5, 9, 10) are historical project
+labels, not a claim that stages 1–2 or 6–8 are missing work.
 
 ## Phase 5 execution status
 

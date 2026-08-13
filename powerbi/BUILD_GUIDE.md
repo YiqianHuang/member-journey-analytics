@@ -18,7 +18,7 @@ workspace. A local `.pbix` is optional and is not required for this route.
 
 The repository already provides:
 
-- 14 modeled aggregate CSVs in `powerbi/data/`;
+- 14 aggregate CSVs in `powerbi/data/` (13 of them enter the report model);
 - source and output manifests;
 - the semantic-model relationships;
 - copy-ready DAX measures;
@@ -86,7 +86,7 @@ different schemas and must become separate Delta tables.
 | ☐ | `fact_target_stability` | 15 | Five blocks × three comparison groups |
 | ☐ | `fact_transition_time` | 3 | Transition-time summary |
 | ☐ | `kpi_snapshot` | 1 | Full-month KPI snapshot |
-| ☐ | `metric_dictionary` | 9 | Metric definitions and caveats |
+| ☐ | `metric_dictionary` | 8 | Metric definitions and caveats |
 
 Do not load:
 
@@ -134,11 +134,11 @@ This step must be completed in Fabric.
 
 From the Lakehouse:
 
-1. Confirm the 14 objects appear under **Tables → dbo**.
+1. Confirm the 13 report-model objects appear under **Tables → dbo**.
 2. Select **New semantic model** in the Lakehouse ribbon.
 3. Name it `Ecommerce Journey Diagnostics Model`.
 4. Save it in the same workspace as the Lakehouse.
-5. Select all 14 dbo tables in the checklist.
+5. Select all 13 dbo tables in the checklist.
 6. Select **Confirm**.
 
 The resulting semantic model uses Direct Lake over the Lakehouse tables. The
@@ -314,7 +314,7 @@ for the Fabric-only route.
 2. The date slicer filters the daily trend and daily residual only.
 3. The driver-level slicer defaults to `Category + price`.
 4. Full-month KPI cards do not change under date or block selections.
-6. Clearing selections restores every value in the QA table.
+5. Clearing selections restores every value in the QA table.
 
 Disable cross-highlighting where a selection would create a partial numerator
 with an incompatible full-month denominator.

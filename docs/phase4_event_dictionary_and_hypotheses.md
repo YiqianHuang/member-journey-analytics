@@ -9,7 +9,7 @@ bands before Phase 5 calculates funnel outcomes.
 
 ## 2026-07-23 methodology amendment
 
-The canonical contract is `docs/PROJECT_HANDOFF.md`; the dated decision record
+The canonical contract is `docs/ANALYSIS_CONTRACT.md`; the dated decision record
 is `docs/CHANGELOG.md`. This amendment changes terminology and explicitly
 defines the Phase 5 analysis architecture. The 2026-07-27 amendment retains H1
 and H2 as diagnostic-question identifiers, retires the unsupported numerical

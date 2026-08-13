@@ -22,7 +22,7 @@ creating a second metric-calculation path.
   reproducible evidence-handoff table.
 
 The data covers October 1–31, 2019 UTC. The current validated analytical run
-was built at `2026-07-28T21:43:33+00:00`. Every table is aggregate; no raw user
+was built at `2026-08-11T01:39:47+00:00`. Every table is aggregate; no raw user
 or session identifier is exported.
 
 ## Fabric completion status

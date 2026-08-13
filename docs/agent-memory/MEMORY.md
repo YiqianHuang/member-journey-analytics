@@ -1,7 +1,7 @@
 # E-commerce Journey Diagnostics — Project Handoff Memory
 
 This file is a durable handoff for future Codex windows.
-`docs/PROJECT_HANDOFF.md` and `docs/CHANGELOG.md` control project methodology.
+`docs/ANALYSIS_CONTRACT.md` and `docs/CHANGELOG.md` control project methodology.
 Current source, executed notebooks, reports, and tests take precedence over
 memory if they conflict.
 
@@ -9,7 +9,7 @@ memory if they conflict.
 
 - Date: 2026-08-12
 - Status: completed
-- Source: README.md; docs/PROJECT_HANDOFF.md; reports/phase5/run_metadata.csv; explicit user decision
+- Source: README.md; docs/ANALYSIS_CONTRACT.md; reports/phase5/run_metadata.csv; explicit user decision
 - Review after: 2026-08-31
 
 The repository is `member-journey-analytics`, with remote
@@ -71,7 +71,7 @@ Phase 5 framework.
 
 - Date: 2026-07-23
 - Status: active
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; explicit user decisions on 2026-07-23
+- Source: docs/ANALYSIS_CONTRACT.md; docs/CHANGELOG.md; explicit user decisions on 2026-07-23
 - Review after: 2026-08-15
 
 Phase 5 uses valid sessions as the only analytical unit. A valid session has a
@@ -137,7 +137,7 @@ result does not prove a causal defect or specific fix.
 
 - Date: 2026-08-10
 - Status: active
-- Source: docs/PROJECT_HANDOFF.md; docs/CHANGELOG.md; docs/phase9_business_driver_diagnostics.md; reports/phase9/; explicit user decision on 2026-08-10
+- Source: docs/ANALYSIS_CONTRACT.md; docs/CHANGELOG.md; docs/phase9_business_driver_diagnostics.md; reports/phase9/; explicit user decision on 2026-08-10
 - Review after: 2026-09-10
 
 Phase 9/9.1 is complete. The project conclusion stops at session-level

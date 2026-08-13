@@ -5,6 +5,15 @@ log.
 
 ## 2026-08-12
 
+### Analysis contract file renamed for portfolio readers
+
+- `docs/PROJECT_HANDOFF.md` is renamed to `docs/ANALYSIS_CONTRACT.md`. The
+  file remains the binding source for metric definitions, funnel grain, QA
+  rules, and claim boundaries; only the public-facing name changes.
+- Historical work-stage IDs (3, 4, 5, 9, 10) are kept in folder and script
+  names so provenance hashes stay valid. README maps those IDs to the five
+  completed stages.
+
 ### Fabric report finalized and synchronized to a three-page closeout
 
 - The final Fabric report contains exactly three pages: Executive overview,

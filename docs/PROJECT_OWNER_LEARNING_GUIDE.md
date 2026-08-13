@@ -210,7 +210,7 @@ Read in this order:
 
 1. `README.md`
    - business question, project narrative, major findings, and boundaries;
-2. `docs/PROJECT_HANDOFF.md`
+2. `docs/ANALYSIS_CONTRACT.md`
    - highest-priority analytical contract;
 3. `docs/phase3_data_quality.md`
    - whether the event data is safe to use and how weaknesses are handled;
@@ -298,7 +298,7 @@ Open other report files only when tracing a specific claim.
 ### Trace 1: Why is VtoC 6.17%?
 
 ```text
-PROJECT_HANDOFF definition
+ANALYSIS_CONTRACT definition
 -> sql/05_session_funnel.sql
 -> reports/phase5/funnel_metrics.csv
 -> DAX [VtoC Rate]
@@ -429,7 +429,7 @@ Be able to answer these without reading the documentation:
 
 ### Session 1: business question and data contract
 
-Read `README.md` and `PROJECT_HANDOFF.md`. Draw:
+Read `README.md` and `ANALYSIS_CONTRACT.md`. Draw:
 
 ```text
 event -> valid session -> ordered funnel -> observed loss

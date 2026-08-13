@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 TEXT_TARGETS = [
     ROOT / "README.md",
-    ROOT / "docs" / "PROJECT_HANDOFF.md",
+    ROOT / "docs" / "ANALYSIS_CONTRACT.md",
     ROOT / "docs" / "phase4_event_dictionary_and_hypotheses.md",
     ROOT / "sql" / "04_event_dictionary_replay.sql",
     ROOT / "scripts" / "build_phase4_notebook.py",
@@ -146,7 +146,7 @@ def main() -> int:
 
     contract_targets = [
         ROOT / "README.md",
-        ROOT / "docs" / "PROJECT_HANDOFF.md",
+        ROOT / "docs" / "ANALYSIS_CONTRACT.md",
         ROOT / "docs" / "phase4_event_dictionary_and_hypotheses.md",
     ]
     for path in contract_targets:
@@ -353,7 +353,7 @@ def main() -> int:
                     f"{evidence['evidence_strength']}"
                 )
 
-    handoff = read_text(ROOT / "docs" / "PROJECT_HANDOFF.md")
+    contract = read_text(ROOT / "docs" / "ANALYSIS_CONTRACT.md")
     required_relationships = [
         "View sessions ≥ VtoC sessions",
         "VtoC sessions ≥ VtoCtoP sessions",
@@ -361,8 +361,8 @@ def main() -> int:
         "VtoP sessions ≥ VtoCtoP sessions",
     ]
     for relationship in required_relationships:
-        if relationship not in handoff:
-            errors.append(f"PROJECT_HANDOFF.md is missing QA rule: {relationship}")
+        if relationship not in contract:
+            errors.append(f"ANALYSIS_CONTRACT.md is missing QA rule: {relationship}")
 
     if errors:
         print("Analysis contract validation failed:")

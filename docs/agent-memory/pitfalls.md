@@ -4,7 +4,7 @@
 
 - Date: 2026-07-24
 - Status: active
-- Source: docs/PROJECT_HANDOFF.md; docs/phase4_event_dictionary_and_hypotheses.md
+- Source: docs/ANALYSIS_CONTRACT.md; docs/phase4_event_dictionary_and_hypotheses.md
 - Review after: 2026-08-31
 
 A weak funnel transition identifies where observed same-session progression is
@@ -20,7 +20,7 @@ ideas as hypotheses for a future test.
 
 - Date: 2026-07-24
 - Status: active
-- Source: README.md; docs/PROJECT_HANDOFF.md; reports/phase4/metric_preregistration.csv
+- Source: README.md; docs/ANALYSIS_CONTRACT.md; reports/phase4/metric_preregistration.csv
 - Review after: 2026-08-31
 
 Phase 5 funnel rates are session-level measures. Recovery and post-purchase
@@ -47,7 +47,7 @@ any display ordering within a tied second as a presentation convention.
 
 - Date: 2026-07-24
 - Status: active
-- Source: reports/phase3/session_summary.csv; docs/PROJECT_HANDOFF.md
+- Source: reports/phase3/session_summary.csv; docs/ANALYSIS_CONTRACT.md
 - Review after: 2026-08-31
 
 A supplied `user_session` is a telemetry boundary, not proof that every event
@@ -131,7 +131,7 @@ a zero-percent removal rate or use the absence as evidence for H2.
 
 - Date: 2026-07-24
 - Status: active
-- Source: docs/PROJECT_HANDOFF.md; explicit user decision on 2026-07-24
+- Source: docs/ANALYSIS_CONTRACT.md; explicit user decision on 2026-07-24
 - Review after: 2026-08-31
 
 Trying several reasonable definitions and publishing only the most favorable
